@@ -1,6 +1,6 @@
 interface ChoiceGroupProps {
   label: string
-  options: { id: string; label: string }[]
+  options: { id: string; label: string; disabled?: boolean }[]
   value: string
   onChange: (id: string) => void
 }
@@ -15,6 +15,7 @@ export function ChoiceGroup({ label, options, value, onChange }: ChoiceGroupProp
           type="button"
           className="button"
           aria-pressed={option.id === value}
+          disabled={option.disabled}
           onClick={() => onChange(option.id)}
         >
           {option.label}

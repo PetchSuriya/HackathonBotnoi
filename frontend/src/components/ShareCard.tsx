@@ -1,0 +1,33 @@
+interface SharePart {
+  label: string
+  value: number
+  color: 'success' | 'second' | 'failed'
+}
+
+/** สัดส่วนเป็นแถบซ้อน รายการแรกรับเศษจากการปัด เพื่อให้รวมได้ 100% */
+export function ShareCard({ title, parts }: { title: string; parts: SharePart[] }) {
+  const total = parts.reduce((sum, part) => sum + part.value, 0)
+  const percents = parts.map((part) => (total ? Math.round((part.value / total) * 100) : 0))
+  if (total) percents[0] = 100 - percents.slice(1).reduce((sum, percent) => sum + percent, 0)
+
+  return (
+    <article className="panel share-card">
+      <h2>{title}</h2>
+      <div className="share-bar" aria-hidden="true">
+        {parts.map(
+          (part) => part.value > 0 && <i key={part.label} className={part.color} style={{ flexGrow: part.value }} />,
+        )}
+      </div>
+      <ul>
+        {parts.map((part, i) => (
+          <li key={part.label}>
+            <i className={part.color} />
+            <span>{part.label}</span>
+            <strong>{percents[i]}%</strong>
+            <span className="muted">{part.value.toLocaleString()} สาย</span>
+          </li>
+        ))}
+      </ul>
+    </article>
+  )
+}

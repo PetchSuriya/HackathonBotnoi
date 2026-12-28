@@ -14,6 +14,12 @@ export const LINKS = {
   privacy: '#top',
 }
 
+// บัญชีทดลองสำหรับ mockup เท่านั้น ทุกคนเห็นได้ในโค้ดหน้าเว็บ ห้ามใส่บัญชีจริง
+export const DEMO_ACCOUNT = {
+  email: 'demo@botnoi.test',
+  password: 'demo1234',
+}
+
 export interface LinkItem {
   label: string
   href: string
