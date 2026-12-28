@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { AccountNav } from '../components/AccountNav'
 import { ApiKeys } from '../components/ApiKeys'
 import { AppShell } from '../components/AppShell'
 import { ChoiceGroup } from '../components/ChoiceGroup'
@@ -19,30 +18,22 @@ export function AccountDevelopers() {
   const [keys, setKeys] = useState(INITIAL_KEYS)
 
   return (
-    <AppShell page="บัญชี">
+    <AppShell page="Developers">
       {(notify) => (
         <>
           <p className="row muted">
-            บัญชี <span className="tag">ข้อมูลจำลอง</span>
+            Developers <span className="tag">ข้อมูลจำลอง</span>
           </p>
-          <h1>บัญชี · Developers</h1>
+          <h1>Developers</h1>
+          <p className="muted dev-intro">เชื่อมระบบของคุณกับ BOTNOI ผ่าน API</p>
 
-          <div className="calls-container">
-            <div className="account">
-              <AccountNav current="Developers" notify={notify} />
-
-              <div className="account-content">
-                <ChoiceGroup label="ส่วนของ Developers" options={TABS} value={tab} onChange={setTab} />
-                {tab === 'overview' && (
-                  <DeveloperOverview
-                    onOpenTab={setTab}
-                    onOpenDoc={(name) => notify(`เอกสาร ${name} ยังไม่เปิดใช้งานในตัวอย่างนี้`)}
-                  />
-                )}
-                {tab === 'keys' && <ApiKeys keys={keys} onChange={setKeys} />}
-                {tab === 'log' && <RequestLog />}
-              </div>
-            </div>
+          <div className="calls-container account-content">
+            <ChoiceGroup label="ส่วนของ Developers" options={TABS} value={tab} onChange={setTab} />
+            {tab === 'overview' && (
+              <DeveloperOverview onOpenTab={setTab} onOpenDoc={(name) => notify(`เอกสาร ${name} ยังไม่เปิดใช้งานในตัวอย่างนี้`)} />
+            )}
+            {tab === 'keys' && <ApiKeys keys={keys} onChange={setKeys} notify={notify} />}
+            {tab === 'log' && <RequestLog />}
           </div>
         </>
       )}

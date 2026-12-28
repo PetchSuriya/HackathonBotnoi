@@ -5,7 +5,7 @@ import type { NavIconName } from './Icons'
 
 export type Mode = 'voice' | 'chat'
 
-export type PageName = 'Dashboard' | 'Analysis' | 'Agents' | 'Chatbots' | 'Chat test' | 'Tools' | 'Knowledge' | 'ช่องทาง' | 'โทรออก' | 'บัญชี'
+export type PageName = 'Dashboard' | 'Analysis' | 'Agents' | 'Chatbots' | 'Chat test' | 'Tools' | 'Knowledge' | 'ช่องทาง' | 'โทรออก' | 'Developers' | 'บัญชี'
 
 /** ไม่ใส่ href ถ้ายังไม่มีหน้าปลายทาง */
 const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]> = {
@@ -17,6 +17,7 @@ const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]>
     { label: 'Knowledge', icon: 'knowledge', href: '/knowledge.html' },
     { label: 'ช่องทาง', icon: 'channels', href: '/channels.html' },
     { label: 'โทรออก', icon: 'call', href: '/outbound.html' },
+    { label: 'Developers', icon: 'code', href: '/developers.html' },
     { label: 'บัญชี', icon: 'settings', href: '/billing.html' },
   ],
   chat: [

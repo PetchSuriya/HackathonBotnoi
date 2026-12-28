@@ -530,6 +530,13 @@ section.cta { max-width: none; background: var(--surface); }
 .dev-credentials dl > div { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 4px 0; }
 .dev-credentials dt { flex: 0 0 160px; font-weight: 500; }
 .dev-credentials dd { margin: 0; }
+.dashboard h1:has(+ .dev-intro) { margin-bottom: 0; }
+.other-credentials { margin-top: 40px; }
+.other-credentials .dev-credentials { display: grid; gap: 12px; margin-top: 16px; }
+.key-details { margin: 0; }
+.key-details > div { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 4px 0; }
+.key-details dt { flex: 0 0 100px; color: var(--muted); }
+.key-details dd { margin: 0; }
 .dev-docs { margin-top: 20px; }
 .dev-head { margin: 24px 0 12px; }
 .log-table tbody th, .log-table td:last-child { white-space: normal; overflow-wrap: anywhere; }

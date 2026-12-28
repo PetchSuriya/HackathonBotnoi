@@ -75,6 +75,9 @@ export const INITIAL_KEYS: ApiKey[] = [
   { id: 'server', name: 'เซิร์ฟเวอร์หลัก', prefix: 'demo_7f3a', created: '12 พ.ย. 2569', lastUsed: '30 พ.ย. 19:46' },
 ]
 
+/** token ของหน้าเว็บนี้ ใช้กับระบบจริงไม่ได้ */
+export const ACCESS_TOKEN = { value: 'demo_session_token', expires: '30 พ.ย. 2569 20:46' }
+
 /** key จำลอง ใช้กับระบบจริงไม่ได้ */
 export const createDemoKey = () => `demo_${crypto.randomUUID().replaceAll('-', '')}`
 

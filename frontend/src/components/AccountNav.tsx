@@ -6,7 +6,6 @@ const ACCOUNT_PAGES: { label: string; href?: string }[] = [
   { label: 'สมาชิก', href: '/members.html' },
   { label: 'แพ็กเกจและเครดิต', href: '/billing.html' },
   { label: 'Audit log' },
-  { label: 'Developers', href: '/developers.html' },
   { label: 'การแจ้งเตือน' },
   { label: 'ธีม / ภาษา' },
 ]
