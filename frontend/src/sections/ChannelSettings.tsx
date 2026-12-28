@@ -6,10 +6,19 @@ import { NavIcon } from '../components/Icons'
 import { UsageMeter } from '../components/UsageMeter'
 import { CONCURRENT_CALLS, INITIAL_CHANNELS, PHONE_ID, getStatusLabel } from '../data/channels'
 import type { Channel } from '../data/channels'
+import { loadNumbers } from '../data/telephony'
+
+// จำนวนเบอร์มาจากหน้าตั้งค่าเบอร์โทรศัพท์
+const getChannels = () =>
+  INITIAL_CHANNELS.map((channel) =>
+    channel.id === PHONE_ID
+      ? { ...channel, lines: loadNumbers().map(({ number, agent }) => ({ label: number, agent })) }
+      : channel,
+  )
 
 /** Mockup: ยังไม่ได้เชื่อมกับระบบภายนอกจริง รีเฟรชหน้าแล้วกลับเป็นค่าเดิม */
 export function ChannelSettings() {
-  const [channels, setChannels] = useState(INITIAL_CHANNELS)
+  const [channels, setChannels] = useState(getChannels)
   const [editing, setEditing] = useState<Channel | null>(null)
   const { active, max } = CONCURRENT_CALLS
 

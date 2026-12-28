@@ -43,7 +43,7 @@ export const CHAT_CHANNELS: ChatChannel[] = [
 
 export const INITIAL_CONNECTIONS: Record<string, Connections> = {
   แชทร้านค้า: { line: '@shopname', website: '' },
-  แชทหลังการขาย: { line: '', website: '' },
+  แชทหลังการขาย: { line: '@shopcare', website: 'www.example.com' },
 }
 
 export const CHAT_AGENTS = Object.keys(INITIAL_CONNECTIONS)

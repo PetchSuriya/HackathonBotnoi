@@ -5,7 +5,7 @@ import type { NavIconName } from './Icons'
 
 export type Mode = 'voice' | 'chat'
 
-export type PageName = 'Dashboard' | 'Analysis' | 'Agents' | 'Tools' | 'Knowledge' | 'ช่องทาง'
+export type PageName = 'Dashboard' | 'Analysis' | 'Agents' | 'Chatbots' | 'Chat test' | 'Tools' | 'Knowledge' | 'ช่องทาง' | 'โทรออก' | 'บัญชี'
 
 /** ไม่ใส่ href ถ้ายังไม่มีหน้าปลายทาง */
 const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]> = {
@@ -16,18 +16,18 @@ const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]>
     { label: 'Tools', icon: 'tools', href: '/tools.html' },
     { label: 'Knowledge', icon: 'knowledge', href: '/knowledge.html' },
     { label: 'ช่องทาง', icon: 'channels', href: '/channels.html' },
-    { label: 'โทรออก', icon: 'call' },
-    { label: 'ตั้งค่า', icon: 'settings' },
+    { label: 'โทรออก', icon: 'call', href: '/outbound.html' },
+    { label: 'บัญชี', icon: 'settings', href: '/billing.html' },
   ],
   chat: [
     { label: 'Dashboard', icon: 'dashboard' },
     { label: 'Analysis', icon: 'analysis' },
-    { label: 'Chatbots', icon: 'agents' },
-    { label: 'Chat test', icon: 'test' },
+    { label: 'Chatbots', icon: 'agents', href: '/chatbots.html' },
+    { label: 'Chat test', icon: 'test', href: '/chat-test.html' },
     { label: 'ช่องทาง', icon: 'channels', href: '/chat-channels.html' },
     { label: 'Tools', icon: 'tools' },
     { label: 'Knowledge', icon: 'knowledge' },
-    { label: 'ตั้งค่า', icon: 'settings' },
+    { label: 'บัญชี', icon: 'settings' },
   ],
 }
 

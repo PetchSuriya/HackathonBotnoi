@@ -4,17 +4,22 @@ import { NavIcon } from '../components/Icons'
 import { Select } from '../components/Select'
 import { BotnoiNumberSetup, PbxSetup, TeamSetup } from '../components/SetupPanels'
 import { AGENTS } from '../data/dashboard'
-import { FREE_NUMBERS, INITIAL_NUMBERS, SETUP_OPTIONS } from '../data/telephony'
-import type { SetupId } from '../data/telephony'
+import { FREE_NUMBERS, SETUP_OPTIONS, loadNumbers, saveNumbers } from '../data/telephony'
+import type { PhoneNumber, SetupId } from '../data/telephony'
 
-/** Mockup: ยังไม่ได้เปิดเบอร์หรือเชื่อมต่อจริง รีเฟรชแล้วกลับเป็นค่าเดิม */
+/** Mockup: ยังไม่ได้เปิดเบอร์หรือเชื่อมต่อจริง เบอร์ที่แก้จะจำไว้จนกว่าจะปิดแท็บ */
 export function TelephonySetup() {
-  const [numbers, setNumbers] = useState(INITIAL_NUMBERS)
+  const [numbers, setNumbers] = useState(loadNumbers)
   const [setup, setSetup] = useState<SetupId | null>(null)
   const panelHeading = useRef<HTMLHeadingElement>(null)
 
   const option = SETUP_OPTIONS.find((item) => item.id === setup)
   const freeNumbers = FREE_NUMBERS.filter((free) => !numbers.some((item) => item.number === free))
+
+  const updateNumbers = (next: PhoneNumber[]) => {
+    setNumbers(next)
+    saveNumbers(next)
+  }
 
   const chooseSetup = (id: SetupId) => {
     setSetup(id)
@@ -76,7 +81,7 @@ export function TelephonySetup() {
                 <BotnoiNumberSetup
                   freeNumbers={freeNumbers}
                   onAdd={(added) => {
-                    setNumbers([...numbers, added])
+                    updateNumbers([...numbers, added])
                     notify(`เริ่มใช้ ${added.number} กับ ${added.agent} แล้ว (จำลอง)`)
                   }}
                 />
@@ -92,13 +97,25 @@ export function TelephonySetup() {
               {numbers.map((item) => (
                 <li key={item.number}>
                   <strong>{item.number}</strong>
-                  <span className="muted">{item.outbound ? 'รับสายและโทรออก' : 'รับสายอย่างเดียว'}</span>
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      aria-label={`ใช้ ${item.number} โทรออก`}
+                      checked={item.outbound}
+                      onChange={(event) => {
+                        const outbound = event.target.checked
+                        updateNumbers(numbers.map((other) => (other === item ? { ...item, outbound } : other)))
+                        notify(`${outbound ? 'เปิด' : 'ปิด'}โทรออกของ ${item.number} แล้ว`)
+                      }}
+                    />
+                    ใช้โทรออก
+                  </label>
                   <Select
                     label="Agent ที่รับสาย"
                     options={AGENTS}
                     value={item.agent}
                     onChange={(agent) => {
-                      setNumbers(numbers.map((other) => (other === item ? { ...item, agent } : other)))
+                      updateNumbers(numbers.map((other) => (other === item ? { ...item, agent } : other)))
                       notify(`${item.number} เปลี่ยนให้ ${agent} รับสายแล้ว`)
                     }}
                   />

@@ -9,7 +9,7 @@ const HISTORY_DAYS = 366
 export const ALL = 'ทั้งหมด'
 export const AGENTS = ['น้องบอทน้อย', 'ฝ่ายขาย', 'บริการลูกค้า']
 export const SOURCES = ['Outbound', 'Preview']
-export const CREDIT_LEFT = 12480
+export const CREDIT_LEFT = 5000
 
 export type Granularity = 'hour' | 'day' | 'week' | 'month'
 

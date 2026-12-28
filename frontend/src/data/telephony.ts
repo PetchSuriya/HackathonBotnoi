@@ -34,11 +34,31 @@ export interface PhoneNumber {
   outbound: boolean
 }
 
-export const INITIAL_NUMBERS: PhoneNumber[] = PHONE_LINES.map((line) => ({
+const INITIAL_NUMBERS: PhoneNumber[] = PHONE_LINES.map((line) => ({
   number: line.label,
   agent: line.agent,
-  outbound: true,
+  outbound: false,
 }))
+
+// Mockup: จำเบอร์ไว้ในแท็บนี้ เพื่อให้หน้าช่องทาง ตั้งค่าเบอร์ และโทรออกเห็นข้อมูลตรงกัน
+const STORAGE_KEY = 'botnoi-demo-numbers'
+
+export function loadNumbers(): PhoneNumber[] {
+  try {
+    const saved = sessionStorage.getItem(STORAGE_KEY)
+    return saved ? JSON.parse(saved) : INITIAL_NUMBERS
+  } catch {
+    return INITIAL_NUMBERS
+  }
+}
+
+export function saveNumbers(numbers: PhoneNumber[]) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(numbers))
+  } catch {
+    // เบราว์เซอร์ปิดการเก็บข้อมูล หน้านี้ยังใช้ได้ แต่หน้าอื่นจะไม่เห็นเบอร์ที่แก้
+  }
+}
 
 export const FREE_NUMBERS = ['02-xxx-1001', '02-xxx-1002', '02-xxx-1003']
 
