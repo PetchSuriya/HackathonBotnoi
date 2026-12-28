@@ -5,6 +5,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   build: {
-    rolldownOptions: { input: ['index.html', 'login.html', 'dashboard.html', 'analysis.html', 'agents.html', 'tools.html', 'knowledge.html', 'channels.html'] },
+    rolldownOptions: { input: ['index.html', 'login.html', 'dashboard.html', 'analysis.html', 'agents.html', 'tools.html', 'knowledge.html', 'channels.html', 'telephony.html', 'chat-channels.html'] },
   },
 })

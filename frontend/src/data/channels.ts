@@ -18,6 +18,11 @@ export const CONCURRENT_CALLS = { active: 0, max: 1 }
 
 export const PHONE_ID = 'phone'
 
+export const PHONE_LINES: Channel['lines'] = [
+  { label: '02-xxx-1188', agent: AGENTS[0] },
+  { label: '02-xxx-4520', agent: AGENTS[1] },
+]
+
 export const INITIAL_CHANNELS: Channel[] = [
   {
     id: PHONE_ID,
@@ -25,10 +30,7 @@ export const INITIAL_CHANNELS: Channel[] = [
     description: 'ลูกค้าโทรเข้าเบอร์ของคุณ แล้ว Agent รับสายให้ทันที',
     icon: 'phone',
     status: 'connected',
-    lines: [
-      { label: '02-xxx-1188', agent: AGENTS[0] },
-      { label: '02-xxx-4520', agent: AGENTS[1] },
-    ],
+    lines: PHONE_LINES,
   },
   {
     id: 'web',

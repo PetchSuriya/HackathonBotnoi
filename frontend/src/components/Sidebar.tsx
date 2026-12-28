@@ -3,24 +3,39 @@ import { ChoiceGroup } from './ChoiceGroup'
 import { NavIcon } from './Icons'
 import type { NavIconName } from './Icons'
 
-const PAGES = [
-  { label: 'Dashboard', icon: 'dashboard', href: '/dashboard.html' },
-  { label: 'Analysis', icon: 'analysis', href: '/analysis.html' },
-  { label: 'Agents', icon: 'agents', href: '/agents.html' },
-  { label: 'Tools', icon: 'tools', href: '/tools.html' },
-  { label: 'Knowledge', icon: 'knowledge', href: '/knowledge.html' },
-  { label: 'ช่องทาง', icon: 'channels', href: '/channels.html' },
-] as const
+export type Mode = 'voice' | 'chat'
 
-export type PageName = (typeof PAGES)[number]['label']
+export type PageName = 'Dashboard' | 'Analysis' | 'Agents' | 'Tools' | 'Knowledge' | 'ช่องทาง'
 
-// เมนูที่ยังไม่มีหน้าปลายทาง
-const OTHER_PAGES: { label: string; icon: NavIconName }[] = [
-  { label: 'โทรออก', icon: 'call' },
-  { label: 'ตั้งค่า', icon: 'settings' },
-]
+/** ไม่ใส่ href ถ้ายังไม่มีหน้าปลายทาง */
+const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]> = {
+  voice: [
+    { label: 'Dashboard', icon: 'dashboard', href: '/dashboard.html' },
+    { label: 'Analysis', icon: 'analysis', href: '/analysis.html' },
+    { label: 'Agents', icon: 'agents', href: '/agents.html' },
+    { label: 'Tools', icon: 'tools', href: '/tools.html' },
+    { label: 'Knowledge', icon: 'knowledge', href: '/knowledge.html' },
+    { label: 'ช่องทาง', icon: 'channels', href: '/channels.html' },
+    { label: 'โทรออก', icon: 'call' },
+    { label: 'ตั้งค่า', icon: 'settings' },
+  ],
+  chat: [
+    { label: 'Dashboard', icon: 'dashboard' },
+    { label: 'Analysis', icon: 'analysis' },
+    { label: 'Chatbots', icon: 'agents' },
+    { label: 'Chat test', icon: 'test' },
+    { label: 'ช่องทาง', icon: 'channels', href: '/chat-channels.html' },
+    { label: 'Tools', icon: 'tools' },
+    { label: 'Knowledge', icon: 'knowledge' },
+    { label: 'ตั้งค่า', icon: 'settings' },
+  ],
+}
+
+/** หน้าแรกที่ไปเมื่อสลับโหมด */
+const MODE_HOME: Record<Mode, string> = { voice: '/channels.html', chat: '/chat-channels.html' }
 
 type Props = {
+  mode: Mode
   page: PageName
   /** จอเล็ก: เมนูเลื่อนออกมาทับหน้าจอ */
   open: boolean
@@ -29,7 +44,7 @@ type Props = {
 }
 
 /** จอใหญ่พับเหลือแต่ไอคอนได้ จอเล็กเป็นเมนูที่เลื่อนออกมาจากด้านซ้าย */
-export function Sidebar({ page, open, onClose, onNotice }: Props) {
+export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
   const [collapsed, setCollapsed] = useState(false)
   const closeButton = useRef<HTMLButtonElement>(null)
 
@@ -93,29 +108,30 @@ export function Sidebar({ page, open, onClose, onNotice }: Props) {
               { id: 'voice', label: 'Voice' },
               { id: 'chat', label: 'Chat' },
             ]}
-            value="voice"
+            value={mode}
             onChange={(id) => {
-              if (id !== 'chat') return
-              onClose()
-              onNotice('โหมด Chat ')
+              if (id !== mode) window.location.assign(MODE_HOME[id as Mode])
             }}
           />
         </div>
         {item('ค้นหา', 'search', 'การค้นหา')}
         <nav aria-label="เมนูหลัก">
-          {PAGES.map(({ label, icon, href }) => (
-            <a
-              key={label}
-              className="side-item"
-              href={href}
-              aria-current={label === page ? 'page' : undefined}
-              title={collapsed ? label : undefined}
-            >
-              <NavIcon name={icon} />
-              <span>{label}</span>
-            </a>
-          ))}
-          {OTHER_PAGES.map(({ label, icon }) => item(label, icon, `หน้า ${label} `))}
+          {MENUS[mode].map(({ label, icon, href }) =>
+            href ? (
+              <a
+                key={label}
+                className="side-item"
+                href={href}
+                aria-current={label === page ? 'page' : undefined}
+                title={collapsed ? label : undefined}
+              >
+                <NavIcon name={icon} />
+                <span>{label}</span>
+              </a>
+            ) : (
+              item(label, icon, `หน้า ${label} ${mode === 'chat' ? 'ของโหมด Chat ' : ''}`)
+            ),
+          )}
         </nav>
         <div className="side-foot">
           {item('การแจ้งเตือน', 'bell', 'การแจ้งเตือน')}

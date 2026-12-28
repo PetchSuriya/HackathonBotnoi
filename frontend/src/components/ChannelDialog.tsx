@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { PHONE_ID } from '../data/channels'
 import type { Channel } from '../data/channels'
 import { AGENTS } from '../data/dashboard'
 import { Dialog } from './Dialog'
@@ -11,11 +10,10 @@ interface ChannelDialogProps {
   onDisconnect: () => void
 }
 
-/** ใช้ทั้งตอนเชื่อมต่อครั้งแรกและตอนตั้งค่า */
+/** ใช้ทั้งตอนเชื่อมต่อครั้งแรกและตอนตั้งค่า ยกเว้นเบอร์โทรศัพท์ที่มีหน้าตั้งค่าแยก */
 export function ChannelDialog({ channel, onCancel, onSave, onDisconnect }: ChannelDialogProps) {
   const [lines, setLines] = useState(channel.lines)
   const connected = channel.status === 'connected'
-  const isPhone = channel.id === PHONE_ID
 
   return (
     <Dialog title={connected ? `ตั้งค่า ${channel.name}` : `เชื่อมต่อ ${channel.name}`} onClose={onCancel}>
@@ -25,7 +23,7 @@ export function ChannelDialog({ channel, onCancel, onSave, onDisconnect }: Chann
           onSave(lines)
         }}
       >
-        <p className="muted">{isPhone ? 'เลือก Agent ที่รับสายของแต่ละเบอร์' : 'เลือก Agent ที่จะรับสายจากช่องทางนี้'}</p>
+        <p className="muted">เลือก Agent ที่จะรับสายจากช่องทางนี้</p>
         {lines.map((line, index) => (
           <label key={line.label} className="field">
             {line.label}
@@ -41,7 +39,7 @@ export function ChannelDialog({ channel, onCancel, onSave, onDisconnect }: Chann
             </select>
           </label>
         ))}
-        {connected && !isPhone && (
+        {connected && (
           <button type="button" className="text-button disconnect" onClick={onDisconnect}>
             ยกเลิกการเชื่อมต่อ
           </button>

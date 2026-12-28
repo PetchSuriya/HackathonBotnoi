@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { AppShell } from '../components/AppShell'
+import { ChannelCard } from '../components/ChannelCard'
 import { ChannelDialog } from '../components/ChannelDialog'
 import { NavIcon } from '../components/Icons'
 import { UsageMeter } from '../components/UsageMeter'
-import { CONCURRENT_CALLS, INITIAL_CHANNELS, getStatusLabel } from '../data/channels'
+import { CONCURRENT_CALLS, INITIAL_CHANNELS, PHONE_ID, getStatusLabel } from '../data/channels'
 import type { Channel } from '../data/channels'
 
 /** Mockup: ยังไม่ได้เชื่อมกับระบบภายนอกจริง รีเฟรชหน้าแล้วกลับเป็นค่าเดิม */
@@ -42,18 +43,20 @@ export function ChannelSettings() {
 
           <ul className="channel-cards">
             {channels.map((channel) => (
-              <li key={channel.id} className={channel.status}>
-                <div className="channel-head">
-                  <span className="channel-icon">
-                    <NavIcon name={channel.icon} />
-                  </span>
-                  <div>
-                    <h2>{channel.name}</h2>
-                    <span className="channel-status">{getStatusLabel(channel)}</span>
-                  </div>
-                </div>
-                <p className="muted">{channel.description}</p>
-                {channel.status !== 'soon' && (
+              <ChannelCard
+                key={channel.id}
+                name={channel.name}
+                description={channel.description}
+                icon={<NavIcon name={channel.icon} />}
+                status={channel.status}
+                statusLabel={getStatusLabel(channel)}
+              >
+                {channel.id === PHONE_ID && (
+                  <a className="button" href="/telephony.html" aria-label={`ตั้งค่า ${channel.name}`}>
+                    ตั้งค่า
+                  </a>
+                )}
+                {channel.id !== PHONE_ID && channel.status !== 'soon' && (
                   <button
                     type="button"
                     className={channel.status === 'connected' ? 'button' : 'button primary'}
@@ -63,7 +66,7 @@ export function ChannelSettings() {
                     {channel.status === 'connected' ? 'ตั้งค่า' : 'เชื่อมต่อ'}
                   </button>
                 )}
-              </li>
+              </ChannelCard>
             ))}
           </ul>
 
