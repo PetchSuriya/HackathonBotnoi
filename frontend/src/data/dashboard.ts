@@ -51,7 +51,7 @@ export interface Point {
   failed: number
 }
 
-interface CallRecord {
+export interface CallRecord {
   time: number
   agent: string
   source: string
@@ -62,7 +62,7 @@ interface CallRecord {
   analysisFailed: number
 }
 
-function noise(seed: number) {
+export function noise(seed: number) {
   const value = Math.sin(seed * 12.9898) * 43758.5453
   return value - Math.floor(value)
 }
@@ -108,6 +108,9 @@ function select({ agent, source }: Filter, start: number, end: number) {
       (source === ALL || record.source === source),
   )
 }
+
+/** ข้อมูลรายชั่วโมงของช่วงล่าสุด ใช้สร้างรายการสายในหน้า Analysis */
+export const getRecords = (agent: string, days: number) => select({ agent, source: ALL }, END - days * DAY, END)
 
 const sum = (records: CallRecord[], pick: (record: CallRecord) => number) =>
   records.reduce((result, record) => result + pick(record), 0)
@@ -171,3 +174,6 @@ export function getSeries(filter: Filter, days: number, granularity: Granularity
   }
   return points
 }
+
+export const formatDuration = (seconds: number) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`

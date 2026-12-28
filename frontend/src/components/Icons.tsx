@@ -74,6 +74,8 @@ const NAV_PATHS = {
   dashboard: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
   analysis: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
   agents: 'M5 9h14v10H5zM12 9V5M9 13v2M15 13v2M2 13v3M22 13v3',
+  tools: 'M20 7a5 5 0 0 1-6.5 5L7 18.5a2.1 2.1 0 0 1-3-3L10.5 9A5 5 0 0 1 16 3.5L13.5 6.5l3 3z',
+  knowledge: 'M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z',
   channels: 'M4 5h16v11H11l-5 4v-4H4z',
   call: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1zM15 4h5v5M20 4l-5 5',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',

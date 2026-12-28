@@ -1,16 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChoiceGroup } from './ChoiceGroup'
 import { NavIcon } from './Icons'
 import type { NavIconName } from './Icons'
 
+const PAGES = [
+  { label: 'Dashboard', icon: 'dashboard', href: '/dashboard.html' },
+  { label: 'Analysis', icon: 'analysis', href: '/analysis.html' },
+] as const
+
+export type PageName = (typeof PAGES)[number]['label']
+
+// เมนูที่ยังไม่มีหน้าปลายทาง
 const OTHER_PAGES: { label: string; icon: NavIconName }[] = [
-  { label: 'Analysis', icon: 'analysis' },
   { label: 'Agents', icon: 'agents' },
+  { label: 'Tools', icon: 'tools' },
+  { label: 'Knowledge', icon: 'knowledge' },
   { label: 'ช่องทาง', icon: 'channels' },
   { label: 'โทรออก', icon: 'call' },
   { label: 'ตั้งค่า', icon: 'settings' },
 ]
 
 type Props = {
+  page: PageName
   /** จอเล็ก: เมนูเลื่อนออกมาทับหน้าจอ */
   open: boolean
   onClose: () => void
@@ -18,7 +29,7 @@ type Props = {
 }
 
 /** จอใหญ่พับเหลือแต่ไอคอนได้ จอเล็กเป็นเมนูที่เลื่อนออกมาจากด้านซ้าย */
-export function Sidebar({ open, onClose, onNotice }: Props) {
+export function Sidebar({ page, open, onClose, onNotice }: Props) {
   const [collapsed, setCollapsed] = useState(false)
   const closeButton = useRef<HTMLButtonElement>(null)
 
@@ -75,13 +86,36 @@ export function Sidebar({ open, onClose, onNotice }: Props) {
             <NavIcon name="close" />
           </button>
         </div>
+        <div className="segmented">
+          <ChoiceGroup
+            label="ประเภทบอท"
+            options={[
+              { id: 'voice', label: 'Voice' },
+              { id: 'chat', label: 'Chat' },
+            ]}
+            value="voice"
+            onChange={(id) => {
+              if (id !== 'chat') return
+              onClose()
+              onNotice('โหมด Chat ')
+            }}
+          />
+        </div>
         {item('ค้นหา', 'search', 'การค้นหา')}
         <nav aria-label="เมนูหลัก">
-          <a className="side-item" href="/dashboard.html" aria-current="page" title={collapsed ? 'Dashboard' : undefined}>
-            <NavIcon name="dashboard" />
-            <span>Dashboard</span>
-          </a>
-          {OTHER_PAGES.map((page) => item(page.label, page.icon, `หน้า ${page.label} `))}
+          {PAGES.map(({ label, icon, href }) => (
+            <a
+              key={label}
+              className="side-item"
+              href={href}
+              aria-current={label === page ? 'page' : undefined}
+              title={collapsed ? label : undefined}
+            >
+              <NavIcon name={icon} />
+              <span>{label}</span>
+            </a>
+          ))}
+          {OTHER_PAGES.map(({ label, icon }) => item(label, icon, `หน้า ${label} `))}
         </nav>
         <div className="side-foot">
           {item('การแจ้งเตือน', 'bell', 'การแจ้งเตือน')}
