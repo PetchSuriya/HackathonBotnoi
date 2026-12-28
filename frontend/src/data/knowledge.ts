@@ -1,5 +1,6 @@
 // ข้อมูลจำลองของหน้า Knowledge
 // TODO: เปลี่ยนให้ดึง อัปโหลด และบันทึกผ่าน API จริง
+import { CHAT_AGENTS } from './chatChannels'
 import { AGENTS } from './dashboard'
 import { createStore } from './storage'
 
@@ -33,7 +34,7 @@ const INITIAL_SETS: KnowledgeSet[] = [
   {
     id: 'products',
     name: 'คู่มือสินค้า',
-    agents: [AGENTS[0]],
+    agents: [AGENTS[0], CHAT_AGENTS[0]],
     files: [
       { id: 'manual', name: 'คู่มือ.pdf', size: 2.1 * MB, status: 'พร้อมใช้' },
       { id: DEMO_PROCESSING_FILE, name: 'ราคา.docx', size: 0.4 * MB, status: 'กำลังประมวลผล' },
@@ -43,7 +44,7 @@ const INITIAL_SETS: KnowledgeSet[] = [
   {
     id: 'refund',
     name: 'นโยบายคืนเงิน',
-    agents: [AGENTS[2]],
+    agents: [AGENTS[2], CHAT_AGENTS[1]],
     files: [
       { id: 'policy', name: 'นโยบายคืนเงิน.pdf', size: 1.6 * MB, status: 'พร้อมใช้' },
       { id: 'steps', name: 'ขั้นตอนขอคืนเงิน.docx', size: 0.7 * MB, status: 'พร้อมใช้' },

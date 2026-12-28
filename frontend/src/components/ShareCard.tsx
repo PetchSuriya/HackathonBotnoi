@@ -5,7 +5,7 @@ interface SharePart {
 }
 
 /** สัดส่วนเป็นแถบซ้อน รายการแรกรับเศษจากการปัด เพื่อให้รวมได้ 100% */
-export function ShareCard({ title, parts }: { title: string; parts: SharePart[] }) {
+export function ShareCard({ title, unit, parts }: { title: string; unit: string; parts: SharePart[] }) {
   const total = parts.reduce((sum, part) => sum + part.value, 0)
   const percents = parts.map((part) => (total ? Math.round((part.value / total) * 100) : 0))
   if (total) percents[0] = 100 - percents.slice(1).reduce((sum, percent) => sum + percent, 0)
@@ -24,7 +24,7 @@ export function ShareCard({ title, parts }: { title: string; parts: SharePart[] 
             <i className={part.color} />
             <span>{part.label}</span>
             <strong>{percents[i]}%</strong>
-            <span className="muted">{part.value.toLocaleString()} สาย</span>
+            <span className="muted">{part.value.toLocaleString()} {unit}</span>
           </li>
         ))}
       </ul>

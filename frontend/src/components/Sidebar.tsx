@@ -22,14 +22,14 @@ const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]>
     { label: 'บัญชี', icon: 'settings', href: '/members.html' },
   ],
   chat: [
-    { label: 'Dashboard', icon: 'dashboard' },
-    { label: 'Analysis', icon: 'analysis' },
+    { label: 'Dashboard', icon: 'dashboard', href: '/chat-dashboard.html' },
+    { label: 'Analysis', icon: 'analysis', href: '/chat-analysis.html' },
     { label: 'Chatbots', icon: 'agents', href: '/chatbots.html' },
     { label: 'Chat test', icon: 'test', href: '/chat-test.html' },
     { label: 'ช่องทาง', icon: 'channels', href: '/chat-channels.html' },
-    { label: 'Tools', icon: 'tools' },
-    { label: 'Knowledge', icon: 'knowledge' },
-    { label: 'บัญชี', icon: 'settings' },
+    { label: 'Tools', icon: 'tools', href: '/chat-tools.html' },
+    { label: 'Knowledge', icon: 'knowledge', href: '/chat-knowledge.html' },
+    { label: 'บัญชี', icon: 'settings', href: '/chat-members.html' },
   ],
 }
 

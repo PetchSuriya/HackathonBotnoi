@@ -3,13 +3,14 @@ import { AppShell } from '../components/AppShell'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { NavIcon } from '../components/Icons'
+import type { Mode } from '../components/Sidebar'
 import { ToolForm } from '../components/ToolForm'
 import { EMPTY_TOOL, TOOL_EXAMPLES, TOOL_TABS, describeTool, loadTools, saveTools, tabOf } from '../data/tools'
 import { useReloadOnReturn } from '../data/storage'
 import type { Tool, ToolTab, ToolValues } from '../data/tools'
 
 /** Mockup: Tool ที่แก้จะจำไว้จนกว่าจะปิดแท็บ ผูกกับ Agent ได้ที่หน้าแก้ไข Agent */
-export function Tools() {
+export function Tools({ mode = 'voice' }: { mode?: Mode }) {
   const [tools, setTools] = useState(loadTools)
   const [tab, setTab] = useState<ToolTab>('api')
   /** ค่าเริ่มต้นของฟอร์ม ถ้าเป็น Tool ที่มี id คือกำลังแก้ไข */
@@ -44,7 +45,7 @@ export function Tools() {
   }
 
   return (
-    <AppShell page="Tools">
+    <AppShell mode={mode} page="Tools">
       {(notify) => (
         <>
           <p className="row muted">
@@ -56,6 +57,10 @@ export function Tools() {
               + เพิ่ม Tool
             </button>
           </div>
+
+          {mode === 'chat' && (
+            <p className="muted shared-note">Tools ใช้ร่วมกันทั้งฝั่ง Voice และ Chat แก้ที่นี่แล้วมีผลกับทุก Agent ที่ใช้อยู่</p>
+          )}
 
           <ChoiceGroup label="ประเภท Tool" options={TOOL_TABS} value={tab} onChange={(id) => setTab(id as ToolTab)} />
 
@@ -131,6 +136,7 @@ export function Tools() {
 
           {form && (
             <ToolForm
+              mode={mode}
               title={editingId ? 'แก้ไข Tool' : newToolLabel}
               isNew={!editingId}
               initial={form}

@@ -1,11 +1,10 @@
-// ข้อมูลจำลองทั้งหมดของหน้า Dashboard สุ่มแบบคงที่ ค่าเท่าเดิมทุกครั้งที่เปิด
+// ข้อมูลจำลองทั้งหมดของหน้า Dashboard ฝั่ง Voice และตัวสร้างที่ฝั่ง Chat ใช้ร่วมกัน สุ่มแบบคงที่ ค่าเท่าเดิมทุกครั้งที่เปิด
 // TODO: เปลี่ยน summarize / getSeries ให้ดึงจาก API จริง
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 const END = Date.UTC(2026, 11, 1) // วันสุดท้ายของข้อมูลคือ 30 พ.ย. 2026
 const HISTORY_DAYS = 366
-const LONGEST_CALL_MINUTES = 6
 
 export const ALL = 'ทั้งหมด'
 export const AGENTS = ['น้องบอทน้อย', 'ฝ่ายขาย', 'บริการลูกค้า']
@@ -72,26 +71,44 @@ export function noise(seed: number) {
   return value - Math.floor(value)
 }
 
-function createRecords() {
+interface ActivityConfig {
+  agents: string[]
+  sources: string[]
+  /** ตัวตั้งต้นของการสุ่ม เปลี่ยนแล้วตัวเลขทั้งชุดจะเปลี่ยน */
+  seed: number
+  /** ชั่วโมงแรกและชั่วโมงสุดท้ายที่มีข้อมูล */
+  hours: [number, number]
+  /** จำนวนเฉลี่ยต่อชั่วโมง ของแต่ละ agent แยกตามแหล่ง */
+  volumes: number[][]
+  /** อัตราสำเร็จของแต่ละ agent */
+  rates: number[]
+  averageSeconds: number[]
+  /** เวลาเฉลี่ยที่ลดลงเมื่อเวลาผ่านไป */
+  secondsTrend: number
+  /** เว้นช่วงไม่ให้แต่ละรายการซ้อนกัน 0 คือซ้อนกันได้ */
+  longestMinutes: number
+}
+
+function createRecords({ agents, sources, seed: firstSeed, hours, volumes, rates, averageSeconds: averages, secondsTrend, longestMinutes }: ActivityConfig) {
   const records: CallRecord[] = []
-  let seed = 39000 // ชุดที่สัปดาห์ล่าสุดดีกว่าช่วงก่อนเล็กน้อย
+  let seed = firstSeed
   for (let hour = 0; hour < HISTORY_DAYS * 24; hour++) {
     const time = END - HISTORY_DAYS * DAY + hour * HOUR
     const date = new Date(time)
     const hourOfDay = date.getUTCHours()
-    if (hourOfDay < 8 || hourOfDay > 19) continue
+    if (hourOfDay < hours[0] || hourOfDay > hours[1]) continue
     const weekday = date.getUTCDay()
     const dayWeight = weekday === 0 ? 0.35 : weekday === 6 ? 0.55 : 1
     const hourWeight = 0.45 + 0.55 * Math.abs(Math.sin(((hourOfDay - 7) / 13) * Math.PI * 2))
     const isLastWeek = hour >= (HISTORY_DAYS - 7) * 24
     const growth = 0.7 + (0.5 * hour) / (HISTORY_DAYS * 24)
 
-    const hourRecords = AGENTS.flatMap((agent, a) =>
-      SOURCES.map((source, s): CallRecord => {
-        const volume = [0.6, 0.44, 0.33][a] * [1, 0.45][s] * dayWeight * hourWeight * growth
+    const hourRecords = agents.flatMap((agent, a) =>
+      sources.map((source, s): CallRecord => {
+        const volume = volumes[a][s] * dayWeight * hourWeight * growth
         const total = Math.floor(volume + noise(seed++))
-        const rate = [0.78, 0.66, 0.72][a] + 0.08 * (growth - 0.7) * 2 + (isLastWeek ? 0.04 : 0)
-        const averageSeconds = ([128, 164, 146][a] - 24 * (growth - 0.7)) * (0.6 + 0.8 * noise(seed++))
+        const rate = rates[a] + 0.08 * (growth - 0.7) * 2 + (isLastWeek ? 0.04 : 0)
+        const averageSeconds = (averages[a] - secondsTrend * (growth - 0.7)) * (0.6 + 0.8 * noise(seed++))
         const record = { time, agent, source, total, success: 0, seconds: Math.round(total * averageSeconds), waiting: 0, analysisFailed: 0, minutes: [] as number[] }
         for (let i = 0; i < total; i++) {
           if (noise(seed++) < rate) record.success++
@@ -102,53 +119,20 @@ function createRecords() {
         return record
       }),
     )
-    // รับได้ทีละสาย จึงแบ่งชั่วโมงเป็นช่วงเท่า ๆ กันให้แต่ละสายไม่ซ้อนกัน
+    // แบ่งชั่วโมงเป็นช่วงเท่า ๆ กันเพื่อไม่ให้แต่ละสายซ้อนกัน
     const order = hourRecords
       .flatMap((record) => Array.from({ length: record.total }, () => record))
       .map((record) => ({ record, position: noise(seed++) }))
       .sort((x, y) => x.position - y.position)
     const slot = 60 / order.length
-    order.forEach(({ record }, i) => record.minutes.push(Math.floor(i * slot + noise(seed++) * (slot - LONGEST_CALL_MINUTES))))
+    order.forEach(({ record }, i) => record.minutes.push(Math.floor(i * slot + noise(seed++) * (slot - longestMinutes))))
     records.push(...hourRecords)
   }
   return records
 }
 
-const RECORDS = createRecords()
-
-function select({ agent, source }: Filter, start: number, end: number) {
-  return RECORDS.filter(
-    (record) =>
-      record.time >= start &&
-      record.time < end &&
-      (agent === ALL || record.agent === agent) &&
-      (source === ALL || record.source === source),
-  )
-}
-
-/** ข้อมูลรายชั่วโมงของช่วงล่าสุด ใช้สร้างรายการสายในหน้า Analysis */
-export const getRecords = (agent: string, days: number) => select({ agent, source: ALL }, END - days * DAY, END)
-
 const sum = (records: CallRecord[], pick: (record: CallRecord) => number) =>
   records.reduce((result, record) => result + pick(record), 0)
-
-/** periodsAgo = 1 คือช่วงก่อนหน้าที่ยาวเท่ากัน */
-export function summarize(filter: Filter, days: number, periodsAgo = 0): Summary {
-  const end = END - periodsAgo * days * DAY
-  const records = select(filter, end - days * DAY, end)
-  const total = sum(records, (r) => r.total)
-  const success = sum(records, (r) => r.success)
-  const waiting = sum(records, (r) => r.waiting)
-  const analysisFailed = sum(records, (r) => r.analysisFailed)
-  return {
-    total,
-    success,
-    failed: total - success,
-    seconds: sum(records, (r) => r.seconds),
-    bySource: SOURCES.map((source) => sum(records, (r) => (r.source === source ? r.total : 0))),
-    analysis: { done: total - waiting - analysisFailed, waiting, failed: analysisFailed },
-  }
-}
 
 const formatDate = (time: number, options: Intl.DateTimeFormatOptions) =>
   new Date(time).toLocaleDateString('th-TH', { timeZone: 'UTC', ...options })
@@ -178,19 +162,70 @@ function getBuckets(days: number, granularity: Granularity) {
   return buckets
 }
 
-export function getSeries(filter: Filter, days: number, granularity: Granularity): Point[] {
-  const records = select(filter, END - days * DAY, END)
-  const buckets = getBuckets(days, granularity)
-  const points = buckets.map(({ label, tick }) => ({ label, tick, total: 0, success: 0, failed: 0 }))
-  let index = 0
-  for (const record of records) {
-    while (record.time >= buckets[index].end) index++
-    points[index].total += record.total
-    points[index].success += record.success
-    points[index].failed += record.total - record.success
+/** ข้อมูลทั้งชุดของฝั่ง Voice หรือ Chat พร้อมฟังก์ชันสรุป */
+export function createActivity(config: ActivityConfig) {
+  const records = createRecords(config)
+
+  function select({ agent, source }: Filter, start: number, end: number) {
+    return records.filter(
+      (record) =>
+        record.time >= start &&
+        record.time < end &&
+        (agent === ALL || record.agent === agent) &&
+        (source === ALL || record.source === source),
+    )
   }
-  return points
+
+  /** ข้อมูลรายชั่วโมงของช่วงล่าสุด ใช้สร้างรายการในหน้า Analysis */
+  const getRecords = (agent: string, days: number) => select({ agent, source: ALL }, END - days * DAY, END)
+
+  /** periodsAgo = 1 คือช่วงก่อนหน้าที่ยาวเท่ากัน */
+  function summarize(filter: Filter, days: number, periodsAgo = 0): Summary {
+    const end = END - periodsAgo * days * DAY
+    const selected = select(filter, end - days * DAY, end)
+    const total = sum(selected, (r) => r.total)
+    const success = sum(selected, (r) => r.success)
+    const waiting = sum(selected, (r) => r.waiting)
+    const analysisFailed = sum(selected, (r) => r.analysisFailed)
+    return {
+      total,
+      success,
+      failed: total - success,
+      seconds: sum(selected, (r) => r.seconds),
+      bySource: config.sources.map((source) => sum(selected, (r) => (r.source === source ? r.total : 0))),
+      analysis: { done: total - waiting - analysisFailed, waiting, failed: analysisFailed },
+    }
+  }
+
+  function getSeries(filter: Filter, days: number, granularity: Granularity): Point[] {
+    const selected = select(filter, END - days * DAY, END)
+    const buckets = getBuckets(days, granularity)
+    const points = buckets.map(({ label, tick }) => ({ label, tick, total: 0, success: 0, failed: 0 }))
+    let index = 0
+    for (const record of selected) {
+      while (record.time >= buckets[index].end) index++
+      points[index].total += record.total
+      points[index].success += record.success
+      points[index].failed += record.total - record.success
+    }
+    return points
+  }
+
+  return { getRecords, summarize, getSeries }
 }
+
+export const voiceActivity = createActivity({
+  agents: AGENTS,
+  sources: SOURCES,
+  seed: 39000, // ชุดที่สัปดาห์ล่าสุดดีกว่าช่วงก่อนเล็กน้อย
+  hours: [8, 19],
+  volumes: [0.6, 0.44, 0.33].map((volume) => [1, 0.45].map((share) => volume * share)),
+  rates: [0.78, 0.66, 0.72],
+  averageSeconds: [128, 164, 146],
+  secondsTrend: 24,
+  longestMinutes: 6,
+})
+export const { getRecords, summarize, getSeries } = voiceActivity
 
 export const formatDuration = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`

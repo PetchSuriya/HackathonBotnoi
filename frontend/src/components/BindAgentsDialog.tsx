@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { loadAgents } from '../data/agents'
+import { loadAgentsOf } from '../data/chatbots'
 import { Dialog } from './Dialog'
+import type { Mode } from './Sidebar'
 
 interface BindAgentsDialogProps {
+  mode: Mode
   setName: string
   initial: string[]
   onCancel: () => void
   onSave: (agents: string[]) => void
 }
 
-export function BindAgentsDialog({ setName, initial, onCancel, onSave }: BindAgentsDialogProps) {
-  const [names] = useState(() => loadAgents().map((agent) => agent.name))
+export function BindAgentsDialog({ mode, setName, initial, onCancel, onSave }: BindAgentsDialogProps) {
+  const [names] = useState(() => loadAgentsOf(mode).map((agent) => agent.name))
   const [selected, setSelected] = useState(initial)
 
   return (
@@ -18,7 +20,9 @@ export function BindAgentsDialog({ setName, initial, onCancel, onSave }: BindAge
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          onSave(names.filter((agent) => selected.includes(agent)))
+          // รายการนี้มีแค่ Agent ของฝั่งที่เปิดอยู่ จึงคงที่ผูกไว้จากอีกฝั่ง
+          const others = initial.filter((agent) => !names.includes(agent))
+          onSave([...names.filter((agent) => selected.includes(agent)), ...others])
         }}
       >
         <fieldset>

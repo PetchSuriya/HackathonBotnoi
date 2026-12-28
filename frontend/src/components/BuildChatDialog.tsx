@@ -1,117 +1,187 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { BUILD_QUESTIONS } from '../data/chatbots'
+import { draftFromAnswers, getBuildQuestions, suggestName } from '../data/buildChat'
+import type { AgentDraft } from '../data/buildChat'
 import { Dialog } from './Dialog'
+import type { Mode } from './Sidebar'
+
+const TYPING_TIME = 700
 
 interface BuildChatDialogProps {
-  /** สิ่งที่ผู้ใช้เล่าไว้ก่อนเริ่มคุย */
-  idea: string
+  mode: Mode
+  /** สิ่งที่ผู้ใช้เล่าไว้ก่อนเริ่มคุย ใช้เป็นคำตอบของคำถามแรก */
+  idea?: string
   existingNames: string[]
   onCancel: () => void
-  onCreate: (name: string) => void
+  onCreate: (name: string, draft: AgentDraft) => void
 }
 
 /** บทสนทนาจำลอง ถามตามลำดับที่กำหนดไว้ ยังไม่ได้ใช้ AI จริง */
-export function BuildChatDialog({ idea, existingNames, onCancel, onCreate }: BuildChatDialogProps) {
-  const [answers, setAnswers] = useState<string[]>([])
+export function BuildChatDialog({ mode, idea = '', existingNames, onCancel, onCreate }: BuildChatDialogProps) {
+  const [answers, setAnswers] = useState<string[]>(idea ? [idea] : [])
+  const [typing, setTyping] = useState(false)
+  const [message, setMessage] = useState('')
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const log = useRef<HTMLUListElement>(null)
   const reply = useRef<HTMLDivElement>(null)
-  const question = BUILD_QUESTIONS[answers.length]
+
+  const questions = getBuildQuestions(mode)
+  const question = questions[answers.length]
+  const draft = question ? null : draftFromAnswers(mode, answers)
+
+  useEffect(() => {
+    if (!typing) return
+    const timer = setTimeout(() => setTyping(false), TYPING_TIME)
+    return () => clearTimeout(timer)
+  }, [typing])
 
   // ทุกคำตอบเปลี่ยนชุดปุ่มด้านล่าง จึงเลื่อนไปข้อความล่าสุดและย้ายโฟกัสตาม
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight })
-    reply.current?.querySelector<HTMLElement>('input, button')?.focus()
-  }, [answers.length])
+    if (typing) log.current?.focus({ preventScroll: true })
+    else reply.current?.querySelector<HTMLElement>('input, button')?.focus()
+  }, [answers.length, typing])
 
-  const lines = [
-    { mine: true, text: idea },
-    ...BUILD_QUESTIONS.slice(0, answers.length + 1).flatMap(({ text }, index) => [
-      { mine: false, text },
-      ...(index < answers.length ? [{ mine: true, text: answers[index] }] : []),
-    ]),
-    ...(question ? [] : [{ mine: false, text: `พร้อมแล้วครับ จะสร้าง “${answers.at(-1)}” เป็นแบบร่างให้ แก้ไขต่อได้ก่อนเผยแพร่` }]),
-  ]
+  const lines = questions.slice(0, answers.length + 1).flatMap(({ text }, index) => [
+    ...(typing && index === answers.length ? [] : [{ mine: false, text }]),
+    ...(index < answers.length ? [{ mine: true, text: answers[index] }] : []),
+  ])
+  if (draft && !typing) lines.push({ mine: false, text: 'ครบแล้วค่ะ ตรวจสรุปด้านล่าง ถ้าถูกต้องกด “สร้าง Agent” ได้เลย' })
+
+  const answer = (text: string) => {
+    const next = [...answers, text]
+    setAnswers(next)
+    setMessage('')
+    setError('')
+    setTyping(true)
+    if (next.length === questions.length) setName(suggestName(next[1], existingNames))
+  }
+
+  const goBack = () => {
+    setAnswers(answers.slice(0, -1))
+    setMessage('')
+    setError('')
+    setTyping(false)
+  }
+
+  const fail = (problem: string) => {
+    setError(problem)
+    reply.current?.querySelector('input')?.focus()
+  }
+
+  const submitAnswer = (event: FormEvent) => {
+    event.preventDefault()
+    if (message.trim()) answer(message.trim())
+    else fail('พิมพ์คำตอบ หรือเลือกจากตัวเลือกด้านบน')
+  }
 
   const submitName = (event: FormEvent) => {
     event.preventDefault()
     const trimmed = name.trim()
-    const problem = !trimmed ? 'กรุณาตั้งชื่อ agent' : existingNames.includes(trimmed) ? 'มี agent ชื่อนี้แล้ว ลองใช้ชื่ออื่น' : ''
-    setError(problem)
-    if (problem) reply.current?.querySelector('input')?.focus()
-    else setAnswers([...answers, trimmed])
+    if (!trimmed) fail('กรุณาตั้งชื่อ Agent')
+    else if (existingNames.includes(trimmed)) fail('มี Agent ชื่อนี้แล้ว ลองใช้ชื่ออื่น')
+    else if (draft) onCreate(trimmed, draft)
   }
 
+  const errorText = (
+    <p id="build-reply-error" className="field-error" role="alert">
+      {error}
+    </p>
+  )
+
   return (
-    <Dialog title="สร้าง agent แชทด้วยการคุย" onClose={onCancel}>
-      <ul ref={log} className="call-lines" role="log" aria-label="บทสนทนา" tabIndex={0}>
+    <Dialog title={mode === 'chat' ? 'สร้าง Agent แชทด้วยการคุย' : 'สร้าง Agent ด้วยการคุย'} onClose={onCancel}>
+      <ul ref={log} className="call-lines build-lines" role="log" aria-label="บทสนทนา" tabIndex={0}>
         {lines.map((line, index) => (
           <li key={index} className={line.mine ? 'mine' : undefined}>
             <span className="visually-hidden">{line.mine ? 'คุณ' : 'ผู้ช่วย'}: </span>
             <p>{line.text}</p>
           </li>
         ))}
+        {typing && <li className="muted">ผู้ช่วยกำลังพิมพ์…</li>}
       </ul>
 
       <div ref={reply} className="build-reply">
-        {question?.options && (
-          <div className="row" role="group" aria-label={question.text}>
-            {question.options.map((option) => (
-              <button key={option} type="button" className="button" onClick={() => setAnswers([...answers, option])}>
-                {option}
+        {!typing && question && (
+          <>
+            <div className="row" role="group" aria-label="คำตอบที่แนะนำ">
+              {question.options.map((option) => (
+                <button key={option} type="button" className="button" onClick={() => answer(option)}>
+                  {option}
+                </button>
+              ))}
+            </div>
+            <form className="build-form" onSubmit={submitAnswer} noValidate>
+              <input
+                type="text"
+                aria-label={`คำตอบ: ${question.label}`}
+                placeholder={question.placeholder}
+                autoComplete="off"
+                maxLength={300}
+                value={message}
+                aria-invalid={Boolean(error)}
+                aria-describedby="build-reply-error"
+                onChange={(event) => {
+                  setMessage(event.target.value)
+                  setError('')
+                }}
+              />
+              <button type="submit" className="button primary">
+                ส่ง
               </button>
-            ))}
-          </div>
+            </form>
+            {errorText}
+          </>
         )}
-        {question && !question.options && (
-          <form className="build-form" onSubmit={submitName} noValidate>
-            <input
-              type="text"
-              aria-label="ชื่อ agent"
-              placeholder="เช่น แชทร้านกาแฟ"
-              maxLength={60}
-              value={name}
-              aria-invalid={Boolean(error)}
-              aria-describedby="build-name-error"
-              onChange={(event) => {
-                setName(event.target.value)
-                setError('')
-              }}
-            />
-            <button type="submit" className="button primary">
-              ส่ง
-            </button>
+        {!typing && draft && (
+          <form id="build-create" onSubmit={submitName} noValidate>
+            <label className="field">
+              ชื่อ Agent
+              <input
+                type="text"
+                maxLength={60}
+                value={name}
+                aria-invalid={Boolean(error)}
+                aria-describedby="build-reply-error"
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setError('')
+                }}
+              />
+            </label>
+            {errorText}
+            <dl className="build-summary" aria-label="สรุปสิ่งที่จะสร้าง">
+              {[
+                ...questions.map(({ label }, index) => [label, answers[index]]),
+                ...(mode === 'voice' ? [['เสียงพูด', draft.voice]] : []),
+                ['คำทักทาย', draft.greeting],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
           </form>
-        )}
-        <p id="build-name-error" className="field-error" role="alert">
-          {error}
-        </p>
-        {!question && (
-          <button type="button" className="button primary" onClick={() => onCreate(answers[answers.length - 1])}>
-            สร้างแบบร่าง
-          </button>
         )}
       </div>
 
       <p className="muted field-hint">บทสนทนานี้เป็นตัวอย่าง คำถามกำหนดไว้ล่วงหน้า</p>
       <div className="dialog-actions">
-        {answers.length > 0 && (
-          <button
-            type="button"
-            className="button"
-            onClick={() => {
-              setAnswers(answers.slice(0, -1))
-              setError('')
-            }}
-          >
+        {answers.length > (idea ? 1 : 0) && (
+          <button type="button" className="button" onClick={goBack}>
             ย้อนกลับ
           </button>
         )}
         <button type="button" className="button" onClick={onCancel}>
           ยกเลิก
         </button>
+        {!typing && draft && (
+          <button type="submit" form="build-create" className="button primary">
+            สร้าง Agent
+          </button>
+        )}
       </div>
     </Dialog>
   )

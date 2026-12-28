@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react'
 import { AgentActions } from '../components/AgentActions'
 import { AppShell } from '../components/AppShell'
+import { BuildChatDialog } from '../components/BuildChatDialog'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { CreateAgentDialog } from '../components/CreateAgentDialog'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { Dialog } from '../components/Dialog'
 import { createAgent, deleteAgent, getAgentNumbers, getAgentUrl, getAgentUses, loadAgents, saveAgents } from '../data/agents'
 import type { Agent } from '../data/agents'
+import { getAllAgentNames } from '../data/chatbots'
 import { useReloadOnReturn } from '../data/storage'
 
 const VIEWS = [
@@ -32,6 +34,7 @@ export function Agents() {
   const [query, setQuery] = useState('')
   const [view, setView] = useState('table')
   const [creating, setCreating] = useState(false)
+  const [chatting, setChatting] = useState(false)
   const [deleting, setDeleting] = useState<Agent | null>(null)
   const createButton = useRef<HTMLButtonElement>(null)
 
@@ -164,12 +167,32 @@ export function Agents() {
 
             {creating && (
               <CreateAgentDialog
-                existingNames={agents.map((agent) => agent.name)}
+                existingNames={getAllAgentNames()}
                 onCancel={() => setCreating(false)}
+                onChat={() => {
+                  setCreating(false)
+                  setChatting(true)
+                }}
                 onCreate={(name, description, start, text) => {
                   const agent = createAgent(name, description, text)
                   saveAgents([agent, ...agents])
                   window.location.assign(`${getAgentUrl(agent.id)}&created=${start}`)
+                }}
+              />
+            )}
+            {chatting && (
+              <BuildChatDialog
+                mode="voice"
+                existingNames={getAllAgentNames()}
+                onCancel={() => {
+                  setChatting(false)
+                  // ปุ่มที่เปิดบทสนทนาหายไปพร้อมป๊อปอัปแรกแล้ว
+                  requestAnimationFrame(() => createButton.current?.focus())
+                }}
+                onCreate={(name, { description, greeting, prompt, voice, language }) => {
+                  const agent = createAgent(name, description, { greeting, prompt, voice, language })
+                  saveAgents([agent, ...agents])
+                  window.location.assign(`${getAgentUrl(agent.id)}&created=chat`)
                 }}
               />
             )}

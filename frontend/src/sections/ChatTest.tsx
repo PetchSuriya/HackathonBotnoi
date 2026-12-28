@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AppShell } from '../components/AppShell'
 import { Select } from '../components/Select'
-import { CHAT_AGENTS } from '../data/chatChannels'
+import { loadChatAgents } from '../data/chatbots'
+import { useReloadOnReturn } from '../data/storage'
 import { INITIAL_CHATS, getReply, getSuggestions } from '../data/chatTest'
 import type { ChatLine, TestChat } from '../data/chatTest'
 
@@ -9,22 +10,36 @@ const REPLY_DELAY = 700
 
 /** เลือก agent จากลิงก์ ?agent= ที่มาจากหน้า Chatbots */
 function getInitialAgent() {
-  const agent = new URLSearchParams(window.location.search).get('agent')
-  return agent && CHAT_AGENTS.includes(agent) ? agent : CHAT_AGENTS[0]
+  const agents = loadChatAgents()
+  const id = new URLSearchParams(window.location.search).get('agent')
+  return agents.find((agent) => agent.id === id) ?? agents[0]
 }
+
+const createChat = (agent: string): TestChat => ({ id: crypto.randomUUID(), agent, title: '', lines: [] })
+
+/** agent ที่เพิ่งสร้างยังไม่มีประวัติ จึงเริ่มด้วยแชทว่าง */
+const getInitialChats = () => [
+  ...INITIAL_CHATS,
+  ...loadChatAgents()
+    .filter((agent) => !INITIAL_CHATS.some((chat) => chat.agent === agent.id))
+    .map((agent) => createChat(agent.id)),
+]
 
 /** Mockup: คำตอบกำหนดไว้ล่วงหน้า ไม่ได้เรียก agent หรือเครื่องมือจริง */
 export function ChatTest() {
-  const [chats, setChats] = useState(INITIAL_CHATS)
-  const [agent, setAgent] = useState(getInitialAgent)
-  const [activeId, setActiveId] = useState(() => INITIAL_CHATS.find((chat) => chat.agent === agent)?.id)
+  const [chats, setChats] = useState(getInitialChats)
+  const [agents] = useState(loadChatAgents)
+  const [{ id: agentId, name: agent }, setAgent] = useState(getInitialAgent)
+  const [activeId, setActiveId] = useState(() => chats.find((chat) => chat.agent === agentId)?.id)
   const [message, setMessage] = useState('')
   const log = useRef<HTMLUListElement>(null)
   const input = useRef<HTMLInputElement>(null)
 
-  const agentChats = chats.filter((chat) => chat.agent === agent)
+  const agentChats = chats.filter((chat) => chat.agent === agentId)
   const active = agentChats.find((chat) => chat.id === activeId) ?? agentChats[0]
   const waiting = active.lines.at(-1)?.from === 'user'
+
+  useReloadOnReturn()
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight })
@@ -40,13 +55,13 @@ export function ChatTest() {
     if (!text.trim() || waiting) return
     addLine(active.id, { from: 'user', text: text.trim() })
     setMessage('')
-    setTimeout(() => addLine(active.id, getReply(agent, text)), REPLY_DELAY)
+    setTimeout(() => addLine(active.id, getReply(agentId, text)), REPLY_DELAY)
   }
 
   const startNewChat = () => {
     // มีแชทว่างอยู่แล้วก็ใช้อันนั้น ไม่สร้างซ้ำ
     const empty = agentChats.find((chat) => !chat.lines.length)
-    const chat: TestChat = empty ?? { id: crypto.randomUUID(), agent, title: '', lines: [] }
+    const chat = empty ?? createChat(agentId)
     if (!empty) setChats([chat, ...chats])
     setActiveId(chat.id)
     setMessage('')
@@ -62,10 +77,10 @@ export function ChatTest() {
         <h1>ทดสอบแชท</h1>
         <Select
           label="Agent"
-          options={CHAT_AGENTS}
+          options={agents.map((item) => item.name)}
           value={agent}
           onChange={(name) => {
-            setAgent(name)
+            setAgent(agents.find((item) => item.name === name) ?? agents[0])
             setMessage('')
           }}
         />
@@ -107,7 +122,7 @@ export function ChatTest() {
               <div className="test-empty">
                 <p>ลองถามแบบที่ลูกค้าจะถาม {agent}</p>
                 <div className="row center">
-                  {getSuggestions(agent).map((question) => (
+                  {getSuggestions(agentId).map((question) => (
                     <button key={question} type="button" className="button" onClick={() => send(question)}>
                       {question}
                     </button>

@@ -11,6 +11,7 @@ export interface ChatLine {
 
 export interface TestChat {
   id: string
+  /** id ของ agent */
   agent: string
   /** ว่างจนกว่าจะส่งข้อความแรก */
   title: string
@@ -41,13 +42,20 @@ const REPLIES: Record<string, Reply[]> = {
   ],
 }
 
+/** ใช้กับ agent ที่สร้างเอง ซึ่งยังไม่มีบทตอบเฉพาะ */
+const COMMON_REPLIES: Reply[] = [
+  { question: 'ช่วยเรื่องอะไรได้บ้าง', keywords: ['ช่วย', 'ทำอะไร'], text: 'สอบถามข้อมูลหรือฝากเรื่องถึงทีมงานได้เลยค่ะ อยากให้ช่วยเรื่องไหนคะ?' },
+  { question: 'ขอคุยกับเจ้าหน้าที่', keywords: ['เจ้าหน้าที่', 'พนักงาน'], text: 'ส่งเรื่องให้เจ้าหน้าที่แล้วค่ะ จะติดต่อกลับภายในวันนี้' },
+]
+const getReplies = (agent: string) => REPLIES[agent] ?? COMMON_REPLIES
+
 const FALLBACK = 'ขออภัยค่ะ เรื่องนี้ยังไม่มีข้อมูล ให้ทีมงานติดต่อกลับดีไหมคะ?'
 
-export const getSuggestions = (agent: string) => REPLIES[agent].map((reply) => reply.question)
+export const getSuggestions = (agent: string) => getReplies(agent).map((reply) => reply.question)
 
 export function getReply(agent: string, message: string): ChatLine {
   const text = `${message.toLowerCase()} `
-  const match = REPLIES[agent].find(({ keywords }) => keywords.some((keyword) => text.includes(keyword)))
+  const match = getReplies(agent).find(({ keywords }) => keywords.some((keyword) => text.includes(keyword)))
   return { from: 'agent', text: match?.text ?? FALLBACK, tool: match?.tool }
 }
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { getPublishedNames } from '../data/agents'
+import { loadAgentsOf } from '../data/chatbots'
 import {
   EMPTY_TOOL,
   FIELD_STEPS,
@@ -18,6 +18,7 @@ import type { ToolErrors, ToolField, ToolStep, ToolValues } from '../data/tools'
 import { FormDrawer } from './FormDrawer'
 import { FormSteps } from './FormSteps'
 import { HttpFields } from './HttpFields'
+import type { Mode } from './Sidebar'
 import { ToolParameters } from './ToolParameters'
 import { ToolReview } from './ToolReview'
 
@@ -35,6 +36,7 @@ const FIELD_ERRORS: Partial<Record<keyof ToolValues, ToolField[]>> = {
 }
 
 interface ToolFormProps {
+  mode: Mode
   title: string
   isNew: boolean
   initial: ToolValues
@@ -44,8 +46,12 @@ interface ToolFormProps {
 }
 
 /** ฟอร์ม Tool แบ่งเป็นขั้นตามประเภท ส่วน MCP มีไม่กี่ช่องจึงอยู่หน้าเดียว */
-export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave }: ToolFormProps) {
-  const [agentNames] = useState(getPublishedNames)
+export function ToolForm({ mode, title, isNew, initial, existingNames, onClose, onSave }: ToolFormProps) {
+  // รวม Agent ที่เลือกไว้แล้วจากอีกฝั่งด้วย บันทึกแล้วจะได้ไม่หลุด
+  const [agentNames] = useState(() => {
+    const published = loadAgentsOf(mode).filter((agent) => agent.status === 'เผยแพร่แล้ว')
+    return [...new Set([...published.map((agent) => agent.name), ...initial.agents])]
+  })
   const [values, setValues] = useState(initial)
   /** รหัสที่พิมพ์ใหม่ ไม่ส่งออกไปนอกฟอร์ม */
   const [secret, setSecret] = useState('')
@@ -265,6 +271,7 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
 
         {step === 'request' && (
           <HttpFields
+            mode={mode}
             values={values}
             secret={secret}
             errors={errors}

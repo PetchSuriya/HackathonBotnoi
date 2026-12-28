@@ -2,10 +2,11 @@ import { useRef, useState } from 'react'
 import { AccountNav } from '../components/AccountNav'
 import { AppShell } from '../components/AppShell'
 import { InviteMemberDialog } from '../components/InviteMemberDialog'
+import type { Mode } from '../components/Sidebar'
 import { INITIAL_MEMBERS, SEATS } from '../data/members'
 
 /** Mockup: ไม่มีการส่งอีเมลจริง รีเฟรชแล้วกลับเป็นค่าเดิม */
-export function Members() {
+export function Members({ mode = 'voice' }: { mode?: Mode }) {
   const [members, setMembers] = useState(INITIAL_MEMBERS)
   const [inviting, setInviting] = useState(false)
   const inviteButton = useRef<HTMLButtonElement>(null)
@@ -13,7 +14,7 @@ export function Members() {
   const full = members.length >= SEATS
 
   return (
-    <AppShell page="บัญชี">
+    <AppShell mode={mode} page="บัญชี">
       {(notify) => (
         <>
           <p className="row muted">
@@ -23,7 +24,7 @@ export function Members() {
 
           <div className="calls-container">
             <div className="account">
-              <AccountNav current="สมาชิก" notify={notify} />
+              <AccountNav mode={mode} current="สมาชิก" notify={notify} />
 
               <section className="account-content" aria-labelledby="members-heading">
                 <div className="row between members-head">

@@ -3,6 +3,8 @@ import type { FormEvent, ReactNode } from 'react'
 import { AgentBindings } from '../components/AgentBindings'
 import { AppShell } from '../components/AppShell'
 import { ChoiceGroup } from '../components/ChoiceGroup'
+import { TestCallDrawer } from '../components/TestCallDrawer'
+import type { Mode } from '../components/Sidebar'
 import {
   LANGUAGES,
   MAX_PROMPT,
@@ -10,14 +12,17 @@ import {
   SPEEDS,
   TEMPLATES,
   VOICES,
+  agentStore,
   getAgentErrors,
   getAgentNumbers,
+  getAgentUrl,
   getTemplateText,
   getValues,
-  loadAgents,
   updateAgent,
 } from '../data/agents'
 import type { Agent, AgentField, AgentValues } from '../data/agents'
+import { chatAgentStore, getAllAgentNames } from '../data/chatbots'
+import type { ChatAgent } from '../data/chatbots'
 import { loadSets } from '../data/knowledge'
 import { useReloadOnReturn } from '../data/storage'
 import { loadTools } from '../data/tools'
@@ -29,31 +34,38 @@ const focusField = (id: AgentField) => document.getElementById(`agent-${id}`)?.f
 const snapshot = (values: AgentValues) => JSON.stringify({ ...values, tools: values.tools.toSorted(), sets: values.sets.toSorted() })
 
 const CREATED_NOTES: Record<string, string> = {
-  chat: 'สร้างแบบร่างแล้ว การคุยเพื่อสร้างยังไม่เปิดใช้งานในตัวอย่างนี้ จึงร่างคำสั่งจากคำอธิบายให้ก่อน',
+  chat: 'สร้างแบบร่างจากที่คุยกันแล้ว ตรวจคำทักทายและคำสั่งก่อนเผยแพร่',
   template: 'สร้างแบบร่างจาก template แล้ว ปรับข้อความให้เข้ากับธุรกิจของคุณก่อนเผยแพร่',
   manual: 'สร้างแบบร่างแล้ว ใส่คำทักทายและคำสั่ง แล้วเผยแพร่ได้เลย',
 }
 
-/** Mockup: ค่าที่บันทึกจะจำไว้จนกว่าจะปิดแท็บ */
+const LIST: Record<Mode, { label: 'Agents' | 'Chatbots'; href: string }> = {
+  voice: { label: 'Agents', href: '/agents.html' },
+  chat: { label: 'Chatbots', href: '/chatbots.html' },
+}
+
+/** หน้านี้ใช้ทั้งสองฝั่ง ฝั่ง Chat มี &mode=chat ใน URL Mockup: ค่าที่บันทึกจะจำไว้จนกว่าจะปิดแท็บ */
 export function AgentEdit() {
-  const [agent] = useState(() => {
-    const id = new URLSearchParams(window.location.search).get('id')
-    return loadAgents().find((item) => item.id === id)
+  const [{ mode, agent }] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    const mode: Mode = params.get('mode') === 'chat' ? 'chat' : 'voice'
+    const agents: (Agent | ChatAgent)[] = mode === 'chat' ? chatAgentStore.load() : agentStore.load()
+    return { mode, agent: agents.find((item) => item.id === params.get('id')) }
   })
   useReloadOnReturn()
 
   return (
-    <AppShell page="Agents">
+    <AppShell mode={mode} page={LIST[mode].label}>
       {(notify) =>
         agent ? (
-          <AgentEditor initial={agent} notify={notify} />
+          <AgentEditor mode={mode} initial={agent} notify={notify} />
         ) : (
           <>
-            <Breadcrumb>ไม่พบ Agent</Breadcrumb>
+            <Breadcrumb mode={mode}>ไม่พบ Agent</Breadcrumb>
             <h1 className="setup-title">ไม่พบ Agent นี้</h1>
             <p className="muted">อาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง</p>
             <p className="agent-missing">
-              <a className="button primary" href="/agents.html">
+              <a className="button primary" href={LIST[mode].href}>
                 ดู Agent ทั้งหมด
               </a>
             </p>
@@ -64,12 +76,12 @@ export function AgentEdit() {
   )
 }
 
-function Breadcrumb({ children }: { children: ReactNode }) {
+function Breadcrumb({ mode, children }: { mode: Mode; children: ReactNode }) {
   return (
     <p className="row muted">
       <span>
-        <a className="crumb" href="/agents.html">
-          Agents
+        <a className="crumb" href={LIST[mode].href}>
+          {LIST[mode].label}
         </a>{' '}
         / {children}
       </span>
@@ -78,7 +90,7 @@ function Breadcrumb({ children }: { children: ReactNode }) {
   )
 }
 
-function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: string) => void }) {
+function AgentEditor({ mode, initial, notify }: { mode: Mode; initial: Agent | ChatAgent; notify: (message: string) => void }) {
   const [agent, setAgent] = useState(initial)
   const [saved, setSaved] = useState(() => getValues(initial))
   const [values, setValues] = useState(saved)
@@ -86,10 +98,13 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
   const [createdNote, setCreatedNote] = useState(() => CREATED_NOTES[new URLSearchParams(window.location.search).get('created') ?? ''])
   const [tools] = useState(loadTools)
   const [sets] = useState(loadSets)
+  const [testing, setTesting] = useState(false)
 
+  const isChat = mode === 'chat'
   const published = agent.status === 'เผยแพร่แล้ว'
   const isDirty = snapshot(values) !== snapshot(saved)
-  const numbers = getAgentNumbers(agent.name)
+  /** ฝั่ง Voice คือเบอร์ที่รับสาย ฝั่ง Chat คือช่องทางที่เลือกไว้ */
+  const channels = 'channels' in agent ? agent.channels : getAgentNumbers(agent.name)
 
   const change = (next: Partial<AgentValues>) => {
     setValues({ ...values, ...next })
@@ -112,9 +127,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
       greeting: values.greeting.trim(),
       prompt: values.prompt.trim(),
     }
-    const otherNames = loadAgents()
-      .filter((item) => item.id !== agent.id)
-      .map((item) => item.name)
+    const otherNames = getAllAgentNames().filter((name) => name !== agent.name)
     const found = getAgentErrors(cleaned, otherNames, publish)
     setErrors(found)
     const firstError = REQUIRED_FIELDS.find((field) => found[field.id])
@@ -122,16 +135,25 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
       focusField(firstError.id)
       return
     }
-    setAgent(updateAgent(agent, cleaned, publish ? 'เผยแพร่แล้ว' : 'แบบร่าง'))
+    const status = publish ? 'เผยแพร่แล้ว' : 'แบบร่าง'
+    setAgent('channels' in agent ? updateAgent(agent, cleaned, status, chatAgentStore) : updateAgent(agent, cleaned, status, agentStore))
     setSaved(cleaned)
     setValues(cleaned)
     if (createdNote) {
       setCreatedNote('')
-      window.history.replaceState(null, '', `?id=${encodeURIComponent(agent.id)}`)
+      window.history.replaceState(null, '', getAgentUrl(agent.id, mode))
     }
     if (!publish) notify(`บันทึกแบบร่าง “${cleaned.name}” แล้ว`)
-    else if (published) notify(`บันทึก “${cleaned.name}” แล้ว สายถัดไปจะใช้ค่าใหม่`)
-    else notify(`เผยแพร่ “${cleaned.name}” แล้ว เลือกเบอร์ให้รับสายได้เลย`)
+    else if (published) notify(`บันทึก “${cleaned.name}” แล้ว ${isChat ? 'แชท' : 'สาย'}ถัดไปจะใช้ค่าใหม่`)
+    else notify(`เผยแพร่ “${cleaned.name}” แล้ว ${isChat ? 'เชื่อมช่องทางให้ตอบแชท' : 'เลือกเบอร์ให้รับสาย'}ได้เลย`)
+  }
+
+  // ต้องมีคำทักทายและคำสั่งก่อน จึงมีอะไรให้ทดสอบ
+  const startTest = () => {
+    const { greeting, prompt } = getAgentErrors({ ...values, greeting: values.greeting.trim(), prompt: values.prompt.trim() }, [], true)
+    if (!greeting && !prompt) return setTesting(true)
+    setErrors({ ...errors, ...(greeting && { greeting }), ...(prompt && { prompt }) })
+    focusField(greeting ? 'greeting' : 'prompt')
   }
 
   const handleSubmit = (event: FormEvent) => {
@@ -153,13 +175,18 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
 
   return (
     <>
-      <Breadcrumb>{agent.name}</Breadcrumb>
+      <Breadcrumb mode={mode}>{agent.name}</Breadcrumb>
       <div className="row agent-title">
         <h1>{agent.name}</h1>
         <span className={`result ${published ? 'success' : 'draft'}`}>
           <i />
           {agent.status}
         </span>
+        {!isChat && (
+          <button type="button" className="button test-call-button" onClick={startTest}>
+            ทดสอบโทร
+          </button>
+        )}
       </div>
       {createdNote && <p className="agent-note">{createdNote}</p>}
 
@@ -197,7 +224,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                   onChange={(event) => change({ greeting: event.target.value })}
                 />
               </label>
-              <p className="muted field-hint">ประโยคแรกที่ Agent พูดเมื่อเริ่มสาย</p>
+              <p className="muted field-hint">{isChat ? 'ข้อความแรกที่ Agent ส่งเมื่อเริ่มแชท' : 'ประโยคแรกที่ Agent พูดเมื่อเริ่มสาย'}</p>
               {fieldError('greeting')}
               <label className="field">
                 คำสั่ง (prompt)
@@ -216,7 +243,8 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                 </span>
               </p>
               {fieldError('prompt')}
-              {!values.prompt.trim() && (
+              {/* ตัวอย่างชุดนี้เขียนไว้สำหรับคุยทางโทรศัพท์ */}
+              {!isChat && !values.prompt.trim() && (
                 <div className="row prompt-templates" role="group" aria-label="เริ่มจากตัวอย่าง">
                   <span className="muted">เริ่มจากตัวอย่าง:</span>
                   {TEMPLATES.map((template) => (
@@ -238,18 +266,20 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
             </section>
 
             <section aria-labelledby="agent-voice">
-              <h2 id="agent-voice">เสียงและภาษา</h2>
+              <h2 id="agent-voice">{isChat ? 'ภาษา' : 'เสียงและภาษา'}</h2>
               <div className="field-pair">
+                {!isChat && (
+                  <label className="field">
+                    เสียงพูด
+                    <select value={values.voice} onChange={(event) => change({ voice: event.target.value })}>
+                      {VOICES.map((voice) => (
+                        <option key={voice}>{voice}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label className="field">
-                  เสียงพูด
-                  <select value={values.voice} onChange={(event) => change({ voice: event.target.value })}>
-                    {VOICES.map((voice) => (
-                      <option key={voice}>{voice}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="field">
-                  ภาษา
+                  {isChat ? 'ภาษาที่ใช้ตอบ' : 'ภาษา'}
                   <select value={values.language} onChange={(event) => change({ language: event.target.value })}>
                     {LANGUAGES.map((language) => (
                       <option key={language}>{language}</option>
@@ -257,17 +287,21 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                   </select>
                 </label>
               </div>
-              <button type="button" className="text-button" onClick={() => notify('การฟังตัวอย่างเสียงยังไม่เปิดใช้งานในตัวอย่างนี้')}>
-                ฟังตัวอย่างเสียง
-              </button>
-              <h3>ความเร็วในการพูด</h3>
-              <ChoiceGroup label="ความเร็วในการพูด" options={toOptions(SPEEDS)} value={values.speed} onChange={(speed) => change({ speed })} />
+              {!isChat && (
+                <>
+                  <button type="button" className="text-button" onClick={() => notify('การฟังตัวอย่างเสียงยังไม่เปิดใช้งานในตัวอย่างนี้')}>
+                    ฟังตัวอย่างเสียง
+                  </button>
+                  <h3>ความเร็วในการพูด</h3>
+                  <ChoiceGroup label="ความเร็วในการพูด" options={toOptions(SPEEDS)} value={values.speed} onChange={(speed) => change({ speed })} />
+                </>
+              )}
             </section>
 
             <section aria-labelledby="agent-tools">
               <div className="row between">
                 <h2 id="agent-tools">Tools</h2>
-                <a className="crumb" href="/tools.html">
+                <a className="crumb" href={isChat ? '/chat-tools.html' : '/tools.html'}>
                   จัดการ Tools
                 </a>
               </div>
@@ -292,7 +326,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
             <section aria-labelledby="agent-knowledge">
               <div className="row between">
                 <h2 id="agent-knowledge">Knowledge</h2>
-                <a className="crumb" href="/knowledge.html">
+                <a className="crumb" href={isChat ? '/chat-knowledge.html' : '/knowledge.html'}>
                   จัดการ Knowledge
                 </a>
               </div>
@@ -334,18 +368,21 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                 <span>{values.sets.length ? `${values.sets.length} ชุด` : 'ไม่ใช้'}</span>
               </li>
             </ul>
-            <h2>เบอร์ที่รับสาย</h2>
-            {numbers.length > 0 && (
+            <h2>{isChat ? 'ช่องทาง' : 'เบอร์ที่รับสาย'}</h2>
+            {channels.length > 0 && (
               <ul>
-                {numbers.map((number) => (
-                  <li key={number}>{number}</li>
+                {channels.map((channel) => (
+                  <li key={channel}>{channel}</li>
                 ))}
               </ul>
             )}
-            {!numbers.length && <p className="muted">{published ? 'ยังไม่มีเบอร์' : 'เผยแพร่ก่อน แล้วจึงเลือกเบอร์ให้ Agent นี้ได้'}</p>}
-            {published && (
-              <a className="crumb" href="/telephony.html">
-                ตั้งค่าเบอร์โทรศัพท์
+            {!channels.length && isChat && <p className="muted">ยังไม่ได้เลือกช่องทาง</p>}
+            {!channels.length && !isChat && (
+              <p className="muted">{published ? 'ยังไม่มีเบอร์' : 'เผยแพร่ก่อน แล้วจึงเลือกเบอร์ให้ Agent นี้ได้'}</p>
+            )}
+            {(published || isChat) && (
+              <a className="crumb" href={isChat ? '/chat-channels.html' : '/telephony.html'}>
+                {isChat ? 'ตั้งค่าช่องทาง' : 'ตั้งค่าเบอร์โทรศัพท์'}
               </a>
             )}
           </aside>
@@ -378,6 +415,8 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
           </button>
         </div>
       </form>
+
+      {testing && <TestCallDrawer values={values} onClose={() => setTesting(false)} />}
     </>
   )
 }

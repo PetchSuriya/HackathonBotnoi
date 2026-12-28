@@ -5,6 +5,7 @@ import { CreateSetDialog } from '../components/CreateSetDialog'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { FileDrop } from '../components/FileDrop'
 import { NavIcon } from '../components/Icons'
+import type { Mode } from '../components/Sidebar'
 import { UsageMeter } from '../components/UsageMeter'
 import { DEMO_PROCESSING_FILE, MAX_FILES, MAX_STORAGE, checkFiles, formatMegabytes, formatSize, getUsage, loadSets, saveSets } from '../data/knowledge'
 import type { KnowledgeFile, KnowledgeSet } from '../data/knowledge'
@@ -13,7 +14,7 @@ import { useReloadOnReturn } from '../data/storage'
 const PROCESSING_TIME = 3000
 
 /** Mockup: ไฟล์ไม่ได้ถูกอัปโหลดหรืออ่านเนื้อหา ใช้แค่ชื่อกับขนาด และจำไว้จนกว่าจะปิดแท็บ */
-export function Knowledge() {
+export function Knowledge({ mode = 'voice' }: { mode?: Mode }) {
   const [sets, setSets] = useState(loadSets)
   const [selectedId, setSelectedId] = useState(sets[0].id)
   const [errors, setErrors] = useState<string[]>([])
@@ -66,7 +67,7 @@ export function Knowledge() {
   }
 
   return (
-    <AppShell page="Knowledge">
+    <AppShell mode={mode} page="Knowledge">
       {(notify) => (
         <>
           <p className="row muted">
@@ -78,6 +79,10 @@ export function Knowledge() {
               + สร้างชุดความรู้
             </button>
           </div>
+
+          {mode === 'chat' && (
+            <p className="muted shared-note">ชุดความรู้และพื้นที่ใช้ร่วมกันทั้งฝั่ง Voice และ Chat แก้ที่นี่แล้วมีผลกับทุก Agent ที่ใช้อยู่</p>
+          )}
 
           <div className="usages">
             <UsageMeter
@@ -199,6 +204,7 @@ export function Knowledge() {
           )}
           {dialog === 'bind' && (
             <BindAgentsDialog
+              mode={mode}
               setName={selected.name}
               initial={selected.agents}
               onCancel={() => setDialog(null)}

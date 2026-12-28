@@ -26,7 +26,7 @@ export const RECENT_CALLS: OutboundCall[] = getCalls(ALL, 1)
   .slice(0, 5)
   .map((call) => ({
     id: call.id,
-    phone: call.phone,
+    phone: call.contact,
     agent: call.agent,
     time: formatTime(call.time),
     status: call.result,

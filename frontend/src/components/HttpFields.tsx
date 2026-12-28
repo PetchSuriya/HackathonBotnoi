@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { AUTH_TYPES, METHODS } from '../data/tools'
 import type { AuthType, HeaderRow, ToolErrors, ToolValues } from '../data/tools'
 import { NavIcon } from './Icons'
+import type { Mode } from './Sidebar'
 
 interface HttpFieldsProps {
+  mode: Mode
   values: ToolValues
   secret: string
   errors: ToolErrors
@@ -12,7 +14,7 @@ interface HttpFieldsProps {
 }
 
 /** การเรียก API: URL การยืนยันตัวตน headers และเวลารอ */
-export function HttpFields({ values, secret, errors, onChange, onSecretChange }: HttpFieldsProps) {
+export function HttpFields({ mode, values, secret, errors, onChange, onSecretChange }: HttpFieldsProps) {
   const { auth, headers } = values
   const [moreOpen, setMoreOpen] = useState(headers.length > 0)
   const authType = AUTH_TYPES.find((item) => item.id === auth.type) ?? AUTH_TYPES[0]
@@ -169,7 +171,7 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
           />
         </label>
         <p id="tool-timeout-hint" className="muted field-hint">
-          ลูกค้าต้องรอในสายระหว่างนี้
+          {mode === 'chat' ? 'ลูกค้าต้องรอคำตอบในแชทระหว่างนี้' : 'ลูกค้าต้องรอในสายระหว่างนี้'}
         </p>
         <p id="tool-timeout-error" className="field-error" role="alert">
           {errors.timeout}

@@ -1,6 +1,6 @@
 import { Fragment, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { START_OPTIONS, TEMPLATES, draftFromDescription, getTemplateText } from '../data/agents'
+import { START_OPTIONS, TEMPLATES, getTemplateText } from '../data/agents'
 import type { StartText } from '../data/agents'
 import { ChoiceGroup } from './ChoiceGroup'
 import { Dialog } from './Dialog'
@@ -10,20 +10,24 @@ interface CreateAgentDialogProps {
   manual?: boolean
   existingNames: string[]
   onCancel: () => void
+  /** เลือกคุยเพื่อสร้าง ชื่อและรายละเอียดจะถามในบทสนทนา */
+  onChat?: () => void
   /** text คือคำทักทายและคำสั่งตั้งต้นตามวิธีเริ่มที่เลือก */
   onCreate: (name: string, description: string, start: string, text: StartText) => void
 }
 
-export function CreateAgentDialog({ manual = false, existingNames, onCancel, onCreate }: CreateAgentDialogProps) {
+export function CreateAgentDialog({ manual = false, existingNames, onCancel, onChat, onCreate }: CreateAgentDialogProps) {
   const [start, setStart] = useState(START_OPTIONS[0].id)
   const [template, setTemplate] = useState(TEMPLATES[0])
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [error, setError] = useState('')
+  const chatting = !manual && start === 'chat'
   const nameInput = useRef<HTMLInputElement>(null)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
+    if (chatting) return onChat?.()
     const trimmed = name.trim()
     const problem = !trimmed ? 'กรุณาตั้งชื่อ Agent' : existingNames.includes(trimmed) ? 'มี Agent ชื่อนี้แล้ว ลองใช้ชื่ออื่น' : ''
     if (problem) {
@@ -32,7 +36,7 @@ export function CreateAgentDialog({ manual = false, existingNames, onCancel, onC
       return
     }
     const detail = description.trim()
-    const text = start === 'template' ? getTemplateText(template) : start === 'chat' ? draftFromDescription(detail) : { greeting: '', prompt: '' }
+    const text = start === 'template' ? getTemplateText(template) : { greeting: '', prompt: '' }
     onCreate(trimmed, detail, start, text)
   }
 
@@ -64,36 +68,40 @@ export function CreateAgentDialog({ manual = false, existingNames, onCancel, onC
           </fieldset>
         )}
 
-        <label className="field">
-          ชื่อ Agent
-          <input
-            ref={nameInput}
-            type="text"
-            placeholder="เช่น ผู้ช่วยฝ่ายขาย"
-            maxLength={60}
-            value={name}
-            aria-invalid={Boolean(error)}
-            aria-describedby="agent-name-error"
-            onChange={(event) => {
-              setName(event.target.value)
-              setError('')
-            }}
-          />
-        </label>
-        <p id="agent-name-error" className="field-error" role="alert">
-          {error}
-        </p>
-        <label className="field">
-          คำอธิบาย (ไม่บังคับ)
-          <input type="text" maxLength={120} value={description} onChange={(event) => setDescription(event.target.value)} />
-        </label>
+        {!chatting && (
+          <>
+            <label className="field">
+              ชื่อ Agent
+              <input
+                ref={nameInput}
+                type="text"
+                placeholder="เช่น ผู้ช่วยฝ่ายขาย"
+                maxLength={60}
+                value={name}
+                aria-invalid={Boolean(error)}
+                aria-describedby="agent-name-error"
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setError('')
+                }}
+              />
+            </label>
+            <p id="agent-name-error" className="field-error" role="alert">
+              {error}
+            </p>
+            <label className="field">
+              คำอธิบาย (ไม่บังคับ)
+              <input type="text" maxLength={120} value={description} onChange={(event) => setDescription(event.target.value)} />
+            </label>
+          </>
+        )}
 
         <div className="dialog-actions">
           <button type="button" className="button" onClick={onCancel}>
             ยกเลิก
           </button>
           <button type="submit" className="button primary">
-            {manual ? 'สร้างแบบร่าง' : 'ถัดไป'}
+            {chatting ? 'เริ่มคุย' : manual ? 'สร้างแบบร่าง' : 'ถัดไป'}
           </button>
         </div>
       </form>

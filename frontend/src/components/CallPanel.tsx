@@ -1,26 +1,30 @@
 import { useEffect, useState } from 'react'
 import type { Ref } from 'react'
-import { formatTime, getCallDetail } from '../data/analysis'
-import type { Call } from '../data/analysis'
+import { formatTime } from '../data/analysis'
+import type { Call, CallDetail } from '../data/analysis'
 import { formatDuration } from '../data/dashboard'
+import { CallLines, CallSummary } from './CallDetails'
 import { PauseIcon, PlayIcon } from './Icons'
 import { ResultLabel } from './ResultLabel'
+import type { Mode } from './Sidebar'
 
 const ANALYSIS_MESSAGE = {
-  waiting: 'กำลังรอวิเคราะห์สายนี้ ผลจะแสดงเมื่อเสร็จ',
-  failed: 'วิเคราะห์สายนี้ไม่สำเร็จ แต่ยังอ่านบทสนทนาได้ด้านล่าง',
+  waiting: 'กำลังรอวิเคราะห์ ผลจะแสดงเมื่อเสร็จ',
+  failed: 'วิเคราะห์ไม่สำเร็จ แต่ยังอ่านบทสนทนาได้ด้านล่าง',
 }
 
 interface CallPanelProps {
+  mode: Mode
   call: Call
+  detail: CallDetail
   headingRef: Ref<HTMLHeadingElement>
 }
 
 /** ใช้ key={call.id} เพื่อให้ตัวเล่นเสียงเริ่มใหม่เมื่อเปลี่ยนสาย */
-export function CallPanel({ call, headingRef }: CallPanelProps) {
+export function CallPanel({ mode, call, detail, headingRef }: CallPanelProps) {
   const [playing, setPlaying] = useState(false)
   const [position, setPosition] = useState(0)
-  const { summary, fields, lines } = getCallDetail(call)
+  const { summary, fields, lines } = detail
   const ended = position >= call.seconds
   const isPlaying = playing && !ended
   const started = playing || position > 0
@@ -39,64 +43,53 @@ export function CallPanel({ call, headingRef }: CallPanelProps) {
   }
 
   return (
-    <aside className="call-panel" aria-label="รายละเอียดสาย">
+    <aside className="call-panel" aria-label={mode === 'chat' ? 'รายละเอียดแชท' : 'รายละเอียดสาย'}>
       <h2 ref={headingRef} tabIndex={-1}>
         {call.topic}
       </h2>
       <p className="muted">
-        {call.phone} · {formatTime(call.time)}
+        {call.contact} · {formatTime(call.time)}
       </p>
       <p className="row">
         <ResultLabel result={call.result} />
         <span className="muted">{call.agent}</span>
       </p>
 
-      <div className="call-player">
-        <button type="button" aria-label={isPlaying ? 'หยุดชั่วคราว' : 'เล่นเสียง'} onClick={togglePlay}>
-          {isPlaying ? <PauseIcon /> : <PlayIcon />}
-        </button>
-        <input
-          type="range"
-          aria-label="ตำแหน่งเสียง"
-          aria-valuetext={`${formatDuration(position)} จาก ${formatDuration(call.seconds)}`}
-          min={0}
-          max={call.seconds}
-          value={position}
-          onChange={(event) => setPosition(Number(event.target.value))}
-        />
-        <span>
-          {formatDuration(position)} / {formatDuration(call.seconds)}
-        </span>
-      </div>
-      <p className="muted call-note">ตัวอย่างนี้ยังไม่มีเสียงจริง</p>
+      {mode === 'chat' ? (
+        <p className="muted call-note">
+          {call.source} · ตอบเฉลี่ย {call.seconds} วิ
+        </p>
+      ) : (
+        <>
+          <div className="call-player">
+            <button type="button" aria-label={isPlaying ? 'หยุดชั่วคราว' : 'เล่นเสียง'} onClick={togglePlay}>
+              {isPlaying ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <input
+              type="range"
+              aria-label="ตำแหน่งเสียง"
+              aria-valuetext={`${formatDuration(position)} จาก ${formatDuration(call.seconds)}`}
+              min={0}
+              max={call.seconds}
+              value={position}
+              onChange={(event) => setPosition(Number(event.target.value))}
+            />
+            <span>
+              {formatDuration(position)} / {formatDuration(call.seconds)}
+            </span>
+          </div>
+          <p className="muted call-note">ตัวอย่างนี้ยังไม่มีเสียงจริง</p>
+        </>
+      )}
 
       {call.analysis === 'done' ? (
-        <>
-          <h3>สรุป</h3>
-          <p>{summary}</p>
-          <h3>ข้อมูลที่สกัดได้</h3>
-          <dl>
-            {fields.map((field) => (
-              <div key={field.label}>
-                <dt>{field.label}</dt>
-                <dd>{field.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </>
+        <CallSummary summary={summary} fields={fields} />
       ) : (
         <p className="analysis-message">{ANALYSIS_MESSAGE[call.analysis]}</p>
       )}
 
       <h3>บทสนทนา</h3>
-      <ol className="call-lines" tabIndex={0} aria-label="บทสนทนา">
-        {lines.map((line, i) => (
-          <li key={i} className={line.speaker === 'ลูกค้า' ? 'mine' : undefined} aria-current={i === activeLine || undefined}>
-            <span className="muted">{line.speaker}</span>
-            <p>{line.text}</p>
-          </li>
-        ))}
-      </ol>
+      <CallLines lines={lines} activeLine={activeLine} />
     </aside>
   )
 }

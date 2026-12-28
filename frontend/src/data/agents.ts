@@ -1,5 +1,6 @@
 // ข้อมูลจำลองของหน้า Agents ชื่อและจำนวนสายตรงกับหน้า Dashboard
 // TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
+import type { Mode } from '../components/Sidebar'
 import { loadCampaigns, saveCampaigns } from './campaigns'
 import { AGENTS, ALL, summarize } from './dashboard'
 import { loadSets, saveSets } from './knowledge'
@@ -38,15 +39,15 @@ export const VOICES = ['ผู้หญิง · สดใส', 'ผู้หญ
 export const MAX_PROMPT = 4000
 
 export const START_OPTIONS = [
-  { id: 'chat', title: 'คุยเพื่อสร้าง (แนะนำ)', detail: 'เล่าว่าอยากให้ทำอะไร แล้วระบบสร้างให้' },
+  { id: 'chat', title: 'คุยเพื่อสร้าง (แนะนำ)', detail: 'ตอบคำถามสั้น ๆ 4 ข้อ แล้วระบบร่างให้' },
   { id: 'template', title: 'เริ่มจาก template', detail: 'บริการลูกค้า · นัดหมาย · ขาย · เก็บข้อมูล' },
   { id: 'manual', title: 'สร้างเอง', detail: 'ตั้งค่าทุกอย่างเอง' },
 ]
 
 export type StartText = Pick<Agent, 'greeting' | 'prompt'>
 
-const writePrompt = (duty: string, rules: string[]) => `หน้าที่: ${duty}\n\nกติกา\n${rules.map((rule) => `- ${rule}`).join('\n')}`
-const CLOSING_RULE = 'ตอบสั้น ครั้งละไม่เกิน 2 ประโยค'
+export const writePrompt = (duty: string, rules: string[]) => `หน้าที่: ${duty}\n\nกติกา\n${rules.map((rule) => `- ${rule}`).join('\n')}`
+export const CLOSING_RULE = 'ตอบสั้น ครั้งละไม่เกิน 2 ประโยค'
 
 const TEMPLATE_TEXTS: Record<string, StartText> = {
   บริการลูกค้า: {
@@ -85,12 +86,6 @@ const TEMPLATE_TEXTS: Record<string, StartText> = {
 
 export const TEMPLATES = Object.keys(TEMPLATE_TEXTS)
 export const getTemplateText = (template: string) => TEMPLATE_TEXTS[template]
-
-/** จำลองการร่างคำสั่งจากสิ่งที่ผู้ใช้เล่า */
-export const draftFromDescription = (description: string): StartText => ({
-  greeting: 'สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ',
-  prompt: description ? writePrompt(description, ['ถ้าไม่มีข้อมูล ให้บอกตรง ๆ แล้วขอเบอร์ติดต่อกลับ', CLOSING_RULE]) : '',
-})
 
 const DEFAULTS = { voice: VOICES[0], speed: 'ปกติ', language: 'ไทย' }
 const callsToday = (agent: string) => summarize({ agent, source: ALL }, 1).total
@@ -140,7 +135,8 @@ const INITIAL_AGENTS: Agent[] = [
   },
 ]
 
-export const { load: loadAgents, save: saveAgents } = createStore('botnoi-demo-agents', INITIAL_AGENTS)
+export const agentStore = createStore('botnoi-demo-agents', INITIAL_AGENTS)
+export const { load: loadAgents, save: saveAgents } = agentStore
 
 /** Agent ที่รับสายหรือโทรออกได้ แบบร่างยังใช้ไม่ได้ */
 export const getPublishedNames = () =>
@@ -153,7 +149,7 @@ export const getAgentNumbers = (name: string) =>
     .filter((item) => item.agent === name)
     .map((item) => item.number)
 
-export const createAgent = (name: string, description: string, text: StartText): Agent => ({
+export const createAgent = (name: string, description: string, text: StartText & Partial<AgentFields>): Agent => ({
   ...DEFAULTS,
   ...text,
   id: crypto.randomUUID(),
@@ -164,7 +160,8 @@ export const createAgent = (name: string, description: string, text: StartText):
   edited: 'วันนี้',
 })
 
-export const getAgentUrl = (id: string) => `/agent.html?id=${encodeURIComponent(id)}`
+export const getAgentUrl = (id: string, mode: Mode = 'voice') =>
+  `/agent.html?id=${encodeURIComponent(id)}${mode === 'chat' ? '&mode=chat' : ''}`
 
 export function getValues({ name, description, greeting, prompt, voice, speed, language }: Agent): AgentValues {
   const tools = loadTools().filter((tool) => tool.usedBy.includes(name))
@@ -218,11 +215,17 @@ function bindAgent(name: string, tools: string[], sets: string[]) {
   saveSets(loadSets().map((set) => ({ ...set, agents: bind(set.agents, sets.includes(set.id)) })))
 }
 
-export function updateAgent(agent: Agent, { tools, sets, ...fields }: AgentValues, status: Agent['status']): Agent {
+interface AgentStore<T> {
+  load: () => T[]
+  save: (agents: T[]) => void
+}
+
+/** store คือที่เก็บของฝั่ง Voice หรือ Chat ที่ Agent นี้อยู่ */
+export function updateAgent<T extends Agent>(agent: T, { tools, sets, ...fields }: AgentValues, status: Agent['status'], store: AgentStore<T>): T {
   const updated = { ...agent, ...fields, status, edited: 'วันนี้' }
   if (agent.name !== updated.name) renameAgent(agent.name, updated.name)
   bindAgent(updated.name, tools, sets)
-  saveAgents(loadAgents().map((item) => (item.id === agent.id ? updated : item)))
+  store.save(store.load().map((item) => (item.id === agent.id ? updated : item)))
   return updated
 }
 

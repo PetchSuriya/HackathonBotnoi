@@ -1,6 +1,7 @@
-// สายจำลองรายสาย แตกจากข้อมูลชุดเดียวกับหน้า Dashboard จำนวนสายจึงตรงกันทั้งสองหน้า
+// สายจำลองรายสาย และตัวสร้างที่ฝั่ง Chat ใช้ร่วมกัน แตกจากข้อมูลชุดเดียวกับหน้า Dashboard จำนวนสายจึงตรงกันทั้งสองหน้า
 // TODO: เปลี่ยน getCalls / getCallDetail ให้ดึงจาก API จริง
 import { AGENTS, SOURCES, getRecords, noise } from './dashboard'
+import type { CallRecord } from './dashboard'
 
 export type Result = 'สำเร็จ' | 'ส่งต่อ' | 'ไม่สำเร็จ'
 export const RESULTS: Result[] = ['สำเร็จ', 'ส่งต่อ', 'ไม่สำเร็จ']
@@ -8,7 +9,10 @@ export const RESULTS: Result[] = ['สำเร็จ', 'ส่งต่อ', '�
 export interface Call {
   id: string
   time: number
-  phone: string
+  /** เบอร์โทร หรือชื่อในช่องทางแชท */
+  contact: string
+  /** แหล่งสาย หรือช่องทางแชท */
+  source: string
   customer: string
   agent: string
   result: Result
@@ -26,6 +30,24 @@ export interface CallDetail {
   summary: string
   fields: { label: string; value: string }[]
   lines: Line[]
+}
+
+interface Outcome {
+  need: string
+  summary: (topic: string) => string
+}
+
+interface AnalysisConfig {
+  agents: string[]
+  sources: string[]
+  getRecords: (agent: string, days: number) => CallRecord[]
+  getContact: (seed: number, source: string, name: string) => Pick<Call, 'contact' | 'customer'>
+  /** เรียงตาม agents */
+  topics: Topic[][]
+  /** ตอนจบเมื่อส่งต่อหรือไม่สำเร็จ ลูกค้าเริ่มก่อน */
+  transferred: string[]
+  failed: string[]
+  outcomes: Record<Exclude<Result, 'สำเร็จ'>, Outcome>
 }
 
 interface Topic {
@@ -101,80 +123,101 @@ const FAILED = ['ตอนนี้ไม่สะดวกคุย', 'ให�
 const NAMES = ['กานต์', 'พลอย', 'ภูมิ', 'มินตรา', 'ธันวา', 'ฟ้า', 'ณัฐ', 'อรุณ', 'ใบเตย', 'ชลธี']
 const PREFIXES = ['081', '089', '062', '095', '098']
 
-const ALL_TOPICS = TOPICS.flat()
-const findTopic = (name: string) => ALL_TOPICS.find((topic) => topic.name === name) ?? ALL_TOPICS[0]
 const pick = <T,>(items: T[], seed: number) => items[Math.floor(noise(seed) * items.length)]
 
-export function getCalls(agent: string, days: number): Call[] {
-  const calls = getRecords(agent, days).flatMap((record) => {
-    const a = AGENTS.indexOf(record.agent)
-    const base = (record.time / 3_600_000) * 600 + a * 200 + SOURCES.indexOf(record.source) * 100
-    const weights = Array.from({ length: record.total }, (_, i) => 0.6 + 0.8 * noise(base + i))
-    const weightSum = weights.reduce((total, weight) => total + weight, 0)
+/** รายการและรายละเอียดของฝั่ง Voice หรือ Chat */
+export function createAnalysis({ agents, sources, getRecords, getContact, topics, transferred, failed, outcomes }: AnalysisConfig) {
+  const allTopics = topics.flat()
+  const findTopic = (name: string) => allTopics.find((topic) => topic.name === name) ?? allTopics[0]
 
-    return weights.map((weight, i): Call => {
-      const seed = base + i
-      const failedResult: Result = noise(seed + 0.1) < 0.4 ? 'ส่งต่อ' : 'ไม่สำเร็จ'
-      // เลื่อนลำดับ เพื่อไม่ให้สายที่รอวิเคราะห์ไปกองอยู่ที่ผลการโทรแบบเดียว
-      const order = (i + Math.floor(record.total / 2)) % record.total
-      return {
-        id: String(seed),
-        time: record.time + record.minutes[i] * 60_000,
-        phone: `${pick(PREFIXES, seed + 0.3)}-xxx-${String(Math.floor(noise(seed + 0.4) * 10_000)).padStart(4, '0')}`,
-        customer: `คุณ${pick(NAMES, seed + 0.5)}`,
-        agent: record.agent,
-        result: i < record.success ? 'สำเร็จ' : failedResult,
-        seconds: Math.round((record.seconds * weight) / weightSum),
-        topic: pick(TOPICS[a], seed + 0.6).name,
-        analysis: order < record.waiting ? 'waiting' : order < record.waiting + record.analysisFailed ? 'failed' : 'done',
-      }
+  function getCalls(agent: string, days: number): Call[] {
+    const calls = getRecords(agent, days).flatMap((record) => {
+      const a = agents.indexOf(record.agent)
+      const base = (record.time / 3_600_000) * 600 + a * 200 + sources.indexOf(record.source) * 100
+      const weights = Array.from({ length: record.total }, (_, i) => 0.6 + 0.8 * noise(base + i))
+      const weightSum = weights.reduce((total, weight) => total + weight, 0)
+
+      return weights.map((weight, i): Call => {
+        const seed = base + i
+        const failedResult: Result = noise(seed + 0.1) < 0.4 ? 'ส่งต่อ' : 'ไม่สำเร็จ'
+        // เลื่อนลำดับ เพื่อไม่ให้สายที่รอวิเคราะห์ไปกองอยู่ที่ผลการโทรแบบเดียว
+        const order = (i + Math.floor(record.total / 2)) % record.total
+        return {
+          id: String(seed),
+          time: record.time + record.minutes[i] * 60_000,
+          ...getContact(seed, record.source, `คุณ${pick(NAMES, seed + 0.5)}`),
+          source: record.source,
+          agent: record.agent,
+          result: i < record.success ? 'สำเร็จ' : failedResult,
+          seconds: Math.round((record.seconds * weight) / weightSum),
+          topic: pick(topics[a], seed + 0.6).name,
+          analysis: order < record.waiting ? 'waiting' : order < record.waiting + record.analysisFailed ? 'failed' : 'done',
+        }
+      })
     })
-  })
-  return calls.sort((a, b) => b.time - a.time)
-}
-
-function getTexts(topic: Topic, result: Result) {
-  const ending = { สำเร็จ: topic.success, ส่งต่อ: TRANSFERRED, ไม่สำเร็จ: FAILED }[result]
-  return [...topic.opening, ...ending]
-}
-
-export function getCallDetail(call: Call): CallDetail {
-  const topic = findTopic(call.topic)
-  const summary = {
-    สำเร็จ: topic.summary,
-    ส่งต่อ: `ลูกค้าฟังเรื่อง${topic.name}แล้วมีรายละเอียดอยากถามเพิ่ม จึงโอนสายให้เจ้าหน้าที่`,
-    ไม่สำเร็จ: `ติดต่อเรื่อง${topic.name} แต่ลูกค้าไม่สะดวกคุย และขอไม่ให้โทรกลับ`,
-  }[call.result]
-  const need = { สำเร็จ: topic.need, ส่งต่อ: 'คุยกับเจ้าหน้าที่', ไม่สำเร็จ: 'ไม่ให้โทรกลับ' }[call.result]
-  const feeling = { สำเร็จ: 'พอใจ', ส่งต่อ: 'เป็นกลาง', ไม่สำเร็จ: 'ไม่พอใจ' }[call.result]
-  return {
-    summary,
-    fields: [
-      { label: 'ชื่อ', value: call.customer },
-      { label: 'ความต้องการ', value: need },
-      { label: 'นัดหมาย', value: call.result === 'สำเร็จ' ? topic.appointment : 'ไม่มี' },
-      { label: 'ความรู้สึก', value: feeling },
-    ],
-    lines: getTexts(topic, call.result).map((text, i) => ({ speaker: i % 2 ? 'ลูกค้า' : 'บอท', text })),
+    return calls.sort((a, b) => b.time - a.time)
   }
+
+  function getTexts(topic: Topic, result: Result) {
+    const ending = { สำเร็จ: topic.success, ส่งต่อ: transferred, ไม่สำเร็จ: failed }[result]
+    return [...topic.opening, ...ending]
+  }
+
+  function getCallDetail(call: Call): CallDetail {
+    const topic = findTopic(call.topic)
+    const outcome = call.result === 'สำเร็จ' ? null : outcomes[call.result]
+    const summary = outcome ? outcome.summary(topic.name) : topic.summary
+    const need = outcome ? outcome.need : topic.need
+    const feeling = { สำเร็จ: 'พอใจ', ส่งต่อ: 'เป็นกลาง', ไม่สำเร็จ: 'ไม่พอใจ' }[call.result]
+    return {
+      summary,
+      fields: [
+        { label: 'ชื่อ', value: call.customer },
+        { label: 'ความต้องการ', value: need },
+        { label: 'นัดหมาย', value: call.result === 'สำเร็จ' ? topic.appointment : 'ไม่มี' },
+        { label: 'ความรู้สึก', value: feeling },
+      ],
+      lines: getTexts(topic, call.result).map((text, i) => ({ speaker: i % 2 ? 'ลูกค้า' : 'บอท', text })),
+    }
+  }
+
+  /** ค้นจากเบอร์ (มีหรือไม่มีขีดก็ได้) ชื่อ หัวข้อ และคำในบทสนทนา */
+  function searchCalls(calls: Call[], query: string) {
+    const text = query.trim().toLowerCase()
+    if (!text) return calls
+    const digits = text.replaceAll('-', '')
+    const matched = new Set(
+      allTopics.flatMap((topic) =>
+        RESULTS.filter((result) => [topic.name, ...getTexts(topic, result)].some((line) => line.toLowerCase().includes(text))).map(
+          (result) => topic.name + result,
+        ),
+      ),
+    )
+    return calls.filter(
+      (call) => matched.has(call.topic + call.result) || (digits && call.contact.replaceAll('-', '').toLowerCase().includes(digits)),
+    )
+  }
+
+  return { getCalls, getCallDetail, searchCalls }
 }
 
-/** ค้นจากเบอร์ (มีหรือไม่มีขีดก็ได้) หัวข้อ และคำในบทสนทนา */
-export function searchCalls(calls: Call[], query: string) {
-  const text = query.trim().toLowerCase()
-  if (!text) return calls
-  const digits = text.replaceAll('-', '')
-  const matched = new Set(
-    ALL_TOPICS.flatMap((topic) =>
-      RESULTS.filter((result) => [topic.name, ...getTexts(topic, result)].some((line) => line.toLowerCase().includes(text))).map(
-        (result) => topic.name + result,
-      ),
-    ),
-  )
-  return calls.filter(
-    (call) => matched.has(call.topic + call.result) || (digits && call.phone.replaceAll('-', '').includes(digits)),
-  )
-}
+export const voiceAnalysis = createAnalysis({
+  agents: AGENTS,
+  sources: SOURCES,
+  getRecords,
+  getContact: (seed, _source, name) => ({
+    contact: `${pick(PREFIXES, seed + 0.3)}-xxx-${String(Math.floor(noise(seed + 0.4) * 10_000)).padStart(4, '0')}`,
+    customer: name,
+  }),
+  topics: TOPICS,
+  transferred: TRANSFERRED,
+  failed: FAILED,
+  outcomes: {
+    ส่งต่อ: { need: 'คุยกับเจ้าหน้าที่', summary: (topic) => `ลูกค้าฟังเรื่อง${topic}แล้วมีรายละเอียดอยากถามเพิ่ม จึงโอนสายให้เจ้าหน้าที่` },
+    ไม่สำเร็จ: { need: 'ไม่ให้โทรกลับ', summary: (topic) => `ติดต่อเรื่อง${topic} แต่ลูกค้าไม่สะดวกคุย และขอไม่ให้โทรกลับ` },
+  },
+})
+export const { getCalls, getCallDetail, searchCalls } = voiceAnalysis
 
 export const formatTime = (time: number) =>
   new Date(time).toLocaleString('th-TH', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })

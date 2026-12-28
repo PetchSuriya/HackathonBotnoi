@@ -615,6 +615,15 @@ section.cta { max-width: none; background: var(--surface); }
 .build-form input::placeholder { color: var(--muted); opacity: 1; }
 .build-form input[aria-invalid='true'] { border-color: var(--danger); }
 .build-reply { margin-top: 16px; }
+.dialog .build-lines { max-height: min(340px, 36dvh); }
+/* ตอนสรุป ย่อบทสนทนาให้เห็นปุ่มสร้างโดยไม่ต้องเลื่อนมาก */
+.dialog .build-lines:has(+ .build-reply .build-summary) { max-height: 104px; }
+.build-reply .build-form { flex-wrap: nowrap; margin-top: 12px; }
+.build-reply .build-form input { flex-basis: 0; }
+.build-summary { margin: 16px 0 0; padding: 14px 18px; border-radius: 16px; background: var(--surface); }
+.build-summary > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 12px; padding: 4px 0; }
+.build-summary dt { color: var(--muted); }
+.build-summary dd { margin: 0; overflow-wrap: anywhere; }
 .call-lines li { overflow-wrap: anywhere; }
 .dashboard .bot-heading { margin: 28px 0 12px; }
 .bot-cards li > p:not(.muted) { margin: 8px 0 20px; }
@@ -732,6 +741,20 @@ section.cta { max-width: none; background: var(--surface); }
 /* Agent edit */
 .agent-title { margin: 12px 0 0; }
 .agent-title h1 { overflow-wrap: anywhere; }
+/* หมายเหตุของหน้าที่ใช้ร่วมกันสองฝั่ง */
+.shared-note { margin: 4px 0 20px; }
+
+/* ทดสอบโทร */
+.test-call-button { margin-left: auto; }
+.test-call-status { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px; padding: 18px 20px; border-radius: 16px; background: var(--surface); }
+.test-call-status strong { font-size: 1.15rem; }
+.test-call-time { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.test-call-status .waveform, .test-call-status p { grid-column: 1 / -1; min-width: 0; }
+.test-call { display: flex; flex-direction: column; }
+.test-call > * { flex: none; }
+.test-call > .call-lines { flex: 1; align-content: start; min-height: 200px; max-height: none; margin-top: 16px; }
+.test-call .call-panel { margin-top: 16px; }
+.dashboard .test-call .call-panel h2 { padding: 0; }
 .agent-note { margin-top: 12px; padding: 12px 18px; border-radius: 16px; background: var(--raised); }
 .agent-missing { margin-top: 24px; }
 .agent-uses li { display: flex; align-items: center; min-height: 44px; }
