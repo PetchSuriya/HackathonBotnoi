@@ -1,25 +1,25 @@
-/* ชุดรวม: เปลี่ยนสีทั้งเว็บได้จากตัวแปรชุดนี้ (ชุดเดิมอยู่ใน theme-backups) */
+/* ธีมฟ้า-ขาว: เปลี่ยนสีทั้งเว็บได้จากตัวแปรชุดนี้ (ชุดเดิมอยู่ใน theme-backups) */
 :root {
   color-scheme: light;
-  --bg: #f6f4eb;
-  --surface: #ffffff;
-  --raised: #e3eff6;
-  --line: #91c8e4;
-  --text: #0b2c39;
-  --muted: #48626e;
-  /* ลิงก์ ไอคอน และตัวเลขเน้น */
-  --accent: #005f92;
+  --bg: #ffffff;
+  --surface: #f2f8fd;
+  --raised: #e1f0fb;
+  --line: #c5dcec;
+  --text: #152f4b;
+  --muted: #586a80;
+  /* ลิงก์ ไอคอน และตัวเลขเน้น (เข้มกว่า brand เพื่อให้อ่านง่าย) */
+  --accent: #0b6cab;
   --on-accent: #ffffff;
   /* ปุ่มหลักและจุดเน้น ใช้คู่กับตัวอักษรเข้มเสมอ */
-  --brand: #fda4af;
-  --brand-hover: #fb8f9d;
-  --on-brand: #0b2c39;
+  --brand: #159ce9;
+  --brand-hover: #21c7e8;
+  --on-brand: #152f4b;
   /* ขอบปุ่มและช่องตัวเลือก */
-  --mid: #4682a9;
+  --mid: #718296;
   /* คลื่นเสียง ไม่ใช้กับตัวอักษร */
-  --voice: #01b1d6;
+  --voice: #21c7e8;
   /* ป้ายยอดนิยม */
-  --highlight: #e7d595;
+  --highlight: #21c7e8;
   --radius: 16px;
 }
 
@@ -201,7 +201,32 @@ section.cta { max-width: none; background: var(--surface); }
 .site-footer { padding-block: 56px 96px; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 48px; }
 .footer-grid li { margin-top: 8px; color: var(--muted); }
-.floating { position: fixed; right: 24px; bottom: 24px; z-index: 5; box-shadow: 0 8px 24px rgb(11 44 57 / 0.2); }
+.floating { position: fixed; right: 24px; bottom: 24px; z-index: 5; box-shadow: 0 8px 24px rgb(21 47 75 / 0.2); }
+
+/* Login */
+.login-page { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
+.login-page header { padding-block: 24px; }
+.login { display: grid; grid-template-columns: 1fr minmax(0, 440px); align-items: center; gap: clamp(32px, 8vw, 120px); padding-block: 24px 64px; }
+.login h1 { margin: 20px 0 12px; font-size: clamp(1.8rem, 4vw, 3rem); }
+.login .lead { margin: 0; }
+.login-card { padding: 32px; border: 1px solid var(--line); }
+.login-card h2 { margin-bottom: 16px; font-size: 1.5rem; }
+.login-card form { display: grid; }
+.login-card label { margin: 12px 0 6px; font-weight: 500; }
+.login-card input { width: 100%; min-height: 48px; padding: 8px 16px; border: 1px solid var(--mid); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; }
+.login-card input::placeholder { color: var(--muted); opacity: 1; }
+.login-card .button { min-height: 48px; }
+.password-field { position: relative; }
+.login-card .password-field input { padding-right: 52px; }
+.password-field button { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
+.text-button { padding: 4px 0; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 500; cursor: pointer; }
+.text-button:hover { text-decoration: underline; }
+.forgot { justify-self: end; margin: 6px 0 14px; }
+.divider { display: flex; align-items: center; gap: 16px; margin: 16px 0; color: var(--muted); }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.social { display: grid; gap: 12px; }
+.social .button { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.login-notice { min-height: 1.7em; margin: 12px 0 4px; color: var(--accent); text-align: center; }
 
 @media (max-width: 960px) {
   .menu-toggle { display: block; }
@@ -221,6 +246,9 @@ section.cta { max-width: none; background: var(--surface); }
   .news-featured .placeholder { min-height: 200px; }
   .news-item { grid-template-columns: 110px 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
+  .login { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; }
+  .login .lead { display: none; }
+  .login-card { padding: 24px 20px; }
   .hero .transcript { padding: 18px 20px; }
   .hero .transcript p { grid-template-columns: 1fr; gap: 0; }
 }

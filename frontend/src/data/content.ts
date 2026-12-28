@@ -3,7 +3,7 @@
 
 // TODO: เปลี่ยนเป็น URL จริงเมื่อมีหน้าปลายทาง
 export const LINKS = {
-  login: '#top',
+  login: '/login.html',
   startFree: '#cta',
   bookDemo: '#cta',
   contactSales: '#cta',
