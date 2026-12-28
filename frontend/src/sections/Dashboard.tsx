@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AreaChart } from '../components/AreaChart'
 import { ChoiceGroup } from '../components/ChoiceGroup'
-import { BellIcon } from '../components/Icons'
+import { NavIcon } from '../components/Icons'
 import { Select } from '../components/Select'
 import { ShareCard } from '../components/ShareCard'
+import { Sidebar } from '../components/Sidebar'
 import { AGENTS, ALL, CREDIT_LEFT, METRICS, RANGES, SOURCES, getSeries, summarize } from '../data/dashboard'
 import type { Granularity, Metric } from '../data/dashboard'
 
-const OTHER_PAGES = ['Analysis', 'Agents', 'ช่องทาง', 'โทรออก', 'ตั้งค่า']
 const GRANULARITIES: { id: Granularity; label: string }[] = [
   { id: 'hour', label: 'ชม.' },
   { id: 'day', label: 'วัน' },
@@ -43,6 +43,16 @@ export function Dashboard() {
   const [preferredGranularity, setPreferredGranularity] = useState<Granularity>('day')
   const [metric, setMetric] = useState<Metric>('total')
   const [notice, setNotice] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  // ปิดเมนูแล้วคืนโฟกัสให้ปุ่มที่ใช้เปิด
+  useEffect(() => {
+    if (!menuOpen) return
+    const button = menuButton.current
+    return () => button?.focus()
+  }, [menuOpen])
 
   const range = RANGES.find((item) => item.label === rangeLabel) ?? RANGES[0]
   const granularity = range.granularities.includes(preferredGranularity) ? preferredGranularity : range.granularities[0]
@@ -64,143 +74,132 @@ export function Dashboard() {
 
   return (
     <div className="dashboard">
-      <header className="topbar">
-        <a className="logo" href="/">
-          BOTNOI
-        </a>
-        <nav aria-label="เมนูหลัก">
-          <a href="/dashboard.html" aria-current="page">
-            Dashboard
-          </a>
-          {OTHER_PAGES.map((page) => (
-            <button key={page} type="button" onClick={() => showNotice(`หน้า ${page} `)}>
-              {page}
-            </button>
-          ))}
-        </nav>
-        <div className="topbar-actions">
-          <button type="button" className="button" onClick={() => showNotice('การค้นหา')}>
-            ค้นหา
-          </button>
+      <Sidebar open={menuOpen} onClose={closeMenu} onNotice={showNotice} />
+
+      <div className="dashboard-body" inert={menuOpen}>
+        <header className="mobile-bar">
           <button
+            ref={menuButton}
             type="button"
-            className="button round"
-            aria-label="การแจ้งเตือน"
-            onClick={() => showNotice('การแจ้งเตือน')}
+            className="side-toggle"
+            aria-label="เปิดเมนู"
+            aria-expanded={menuOpen}
+            aria-controls="sidebar"
+            onClick={() => setMenuOpen(true)}
           >
-            <BellIcon />
+            <NavIcon name="menu" />
           </button>
-          <button type="button" className="round avatar" aria-label="บัญชีผู้ใช้" onClick={() => showNotice('เมนูบัญชี')}>
-            ก
-          </button>
-        </div>
-      </header>
+          <a className="logo" href="/">
+            BOTNOI
+          </a>
+        </header>
 
-      <main className="container">
-        <p className="row muted">
-          Dashboard <span className="tag">ข้อมูลจำลอง</span>
-        </p>
-        <h1>{getHeadline(rate, rateChange)}</h1>
+        <main className="container">
+          <p className="row muted">
+            Dashboard <span className="tag">ข้อมูลจำลอง</span>
+          </p>
+          <h1>{getHeadline(rate, rateChange)}</h1>
 
-        <div className="filters">
-          <div className="row">
-            <Select label="ช่วงเวลา" options={RANGES.map((item) => item.label)} value={range.label} onChange={setRangeLabel} />
-            <Select label="Agent" options={[ALL, ...AGENTS]} value={agent} onChange={setAgent} />
-            <Select label="แหล่งสาย" options={[ALL, ...SOURCES]} value={source} onChange={setSource} />
+          <div className="filters">
+            <div className="row">
+              <Select label="ช่วงเวลา" options={RANGES.map((item) => item.label)} value={range.label} onChange={setRangeLabel} />
+              <Select label="Agent" options={[ALL, ...AGENTS]} value={agent} onChange={setAgent} />
+              <Select label="แหล่งสาย" options={[ALL, ...SOURCES]} value={source} onChange={setSource} />
+            </div>
+            <div className="segmented">
+              <ChoiceGroup
+                label="ความละเอียดของกราฟ"
+                options={GRANULARITIES.map((item) => ({ ...item, disabled: !range.granularities.includes(item.id) }))}
+                value={granularity}
+                onChange={(id) => setPreferredGranularity(id as Granularity)}
+              />
+            </div>
           </div>
-          <div className="segmented">
-            <ChoiceGroup
-              label="ความละเอียดของกราฟ"
-              options={GRANULARITIES.map((item) => ({ ...item, disabled: !range.granularities.includes(item.id) }))}
-              value={granularity}
-              onChange={(id) => setPreferredGranularity(id as Granularity)}
-            />
-          </div>
-        </div>
 
-        <section className="kpis" aria-label="ตัวเลขสำคัญ">
-          <div>
-            <h2>สายทั้งหมด</h2>
-            <p className="kpi">{current.total.toLocaleString()}</p>
-            <Delta value={percentChange(current.total, previous.total)} unit="%" />
-          </div>
-          <div>
-            <h2>เวลาคุยเฉลี่ย</h2>
-            <p className="kpi">{formatDuration(duration)}</p>
-            <Delta value={percentChange(duration, previous.seconds / previous.total)} unit="%" />
-          </div>
-          <div>
-            <h2>สำเร็จ</h2>
-            <p className="kpi">{rate}%</p>
-            <Delta value={rateChange} unit=" จุด" />
-          </div>
-          <div>
-            <h2>ค่าใช้จ่าย</h2>
-            <p className="kpi">฿{Math.round((current.seconds / 60) * BAHT_PER_MINUTE).toLocaleString()}</p>
-            <p className="muted">เครดิตเหลือ {CREDIT_LEFT.toLocaleString()}</p>
-          </div>
-        </section>
+          <section className="kpis" aria-label="ตัวเลขสำคัญ">
+            <div>
+              <h2>สายทั้งหมด</h2>
+              <p className="kpi">{current.total.toLocaleString()}</p>
+              <Delta value={percentChange(current.total, previous.total)} unit="%" />
+            </div>
+            <div>
+              <h2>เวลาคุยเฉลี่ย</h2>
+              <p className="kpi">{formatDuration(duration)}</p>
+              <Delta value={percentChange(duration, previous.seconds / previous.total)} unit="%" />
+            </div>
+            <div>
+              <h2>สำเร็จ</h2>
+              <p className="kpi">{rate}%</p>
+              <Delta value={rateChange} unit=" จุด" />
+            </div>
+            <div>
+              <h2>ค่าใช้จ่าย</h2>
+              <p className="kpi">฿{Math.round((current.seconds / 60) * BAHT_PER_MINUTE).toLocaleString()}</p>
+              <p className="muted">เครดิตเหลือ {CREDIT_LEFT.toLocaleString()}</p>
+            </div>
+          </section>
 
-        <section className="chart-card">
-          <div className="row between">
-            <h2>จำนวนสายตามเวลา</h2>
-            <ChoiceGroup label="ประเภทสาย" options={METRICS} value={metric} onChange={(id) => setMetric(id as Metric)} />
-          </div>
-          <AreaChart label="กราฟจำนวนสายตามเวลา" points={points} metric={metric} />
-          <details>
-            <summary>ดูเป็นตาราง</summary>
-            <div className="table-scroll" tabIndex={0} role="region" aria-label="ตารางจำนวนสายตามเวลา">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">เวลา</th>
-                    {METRICS.map((item) => (
-                      <th key={item.id} scope="col">
-                        {item.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {points.map((point) => (
-                    <tr key={point.label}>
-                      <th scope="row">{point.label}</th>
+          <section className="chart-card">
+            <div className="row between">
+              <h2>จำนวนสายตามเวลา</h2>
+              <ChoiceGroup label="ประเภทสาย" options={METRICS} value={metric} onChange={(id) => setMetric(id as Metric)} />
+            </div>
+            <AreaChart label="กราฟจำนวนสายตามเวลา" points={points} metric={metric} />
+            <details>
+              <summary>ดูเป็นตาราง</summary>
+              <div className="table-scroll" tabIndex={0} role="region" aria-label="ตารางจำนวนสายตามเวลา">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">เวลา</th>
                       {METRICS.map((item) => (
-                        <td key={item.id}>{point[item.id].toLocaleString()}</td>
+                        <th key={item.id} scope="col">
+                          {item.label}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        </section>
+                  </thead>
+                  <tbody>
+                    {points.map((point) => (
+                      <tr key={point.label}>
+                        <th scope="row">{point.label}</th>
+                        {METRICS.map((item) => (
+                          <td key={item.id}>{point[item.id].toLocaleString()}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </section>
 
-        <section className="shares" aria-label="สัดส่วนสาย">
-          <ShareCard
-            title="แหล่งสาย"
-            parts={[
-              { label: SOURCES[0], value: current.bySource[0], color: 'success' },
-              { label: SOURCES[1], value: current.bySource[1], color: 'second' },
-            ]}
-          />
-          <ShareCard
-            title="ผลการโทร"
-            parts={[
-              { label: 'สำเร็จ', value: current.success, color: 'success' },
-              { label: 'ไม่สำเร็จ', value: current.failed, color: 'failed' },
-            ]}
-          />
-          <ShareCard
-            title="การวิเคราะห์"
-            parts={[
-              { label: 'เสร็จ', value: current.analysis.done, color: 'success' },
-              { label: 'รอ', value: current.analysis.waiting, color: 'second' },
-              { label: 'ล้มเหลว', value: current.analysis.failed, color: 'failed' },
-            ]}
-          />
-        </section>
-      </main>
+          <section className="shares" aria-label="สัดส่วนสาย">
+            <ShareCard
+              title="แหล่งสาย"
+              parts={[
+                { label: SOURCES[0], value: current.bySource[0], color: 'success' },
+                { label: SOURCES[1], value: current.bySource[1], color: 'second' },
+              ]}
+            />
+            <ShareCard
+              title="ผลการโทร"
+              parts={[
+                { label: 'สำเร็จ', value: current.success, color: 'success' },
+                { label: 'ไม่สำเร็จ', value: current.failed, color: 'failed' },
+              ]}
+            />
+            <ShareCard
+              title="การวิเคราะห์"
+              parts={[
+                { label: 'เสร็จ', value: current.analysis.done, color: 'success' },
+                { label: 'รอ', value: current.analysis.waiting, color: 'second' },
+                { label: 'ล้มเหลว', value: current.analysis.failed, color: 'failed' },
+              ]}
+            />
+          </section>
+        </main>
+      </div>
 
       <p className={notice ? 'toast' : undefined} role="status">
         {notice}
