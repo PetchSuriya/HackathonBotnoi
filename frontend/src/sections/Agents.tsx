@@ -3,7 +3,7 @@ import { AgentActions } from '../components/AgentActions'
 import { AppShell } from '../components/AppShell'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { CreateAgentDialog } from '../components/CreateAgentDialog'
-import { Dialog } from '../components/Dialog'
+import { DeleteDialog } from '../components/DeleteDialog'
 import { INITIAL_AGENTS } from '../data/agents'
 import type { Agent } from '../data/agents'
 
@@ -184,30 +184,20 @@ export function Agents() {
               />
             )}
             {deleting && (
-              <Dialog title={`ลบ “${deleting.name}” ไหม?`} onClose={() => setDeleting(null)}>
-                <p>
-                  {deleting.status === 'เผยแพร่แล้ว' && 'Agent นี้เผยแพร่อยู่ เมื่อลบแล้วจะหยุดรับสายทันที '}
-                  การลบย้อนกลับไม่ได้
-                </p>
-                <div className="dialog-actions">
-                  <button type="button" className="button" onClick={() => setDeleting(null)}>
-                    ยกเลิก
-                  </button>
-                  <button
-                    type="button"
-                    className="button danger"
-                    onClick={() => {
-                      setAgents(agents.filter((agent) => agent !== deleting))
-                      setDeleting(null)
-                      notify(`ลบ “${deleting.name}” แล้ว`)
-                      // แถวเดิมหายไปแล้ว จึงย้ายโฟกัสมาที่ปุ่มสร้างแทน
-                      requestAnimationFrame(() => createButton.current?.focus())
-                    }}
-                  >
-                    ลบ Agent
-                  </button>
-                </div>
-              </Dialog>
+              <DeleteDialog
+                name={deleting.name}
+                confirmLabel="ลบ Agent"
+                onCancel={() => setDeleting(null)}
+                onConfirm={() => {
+                  setAgents(agents.filter((agent) => agent !== deleting))
+                  setDeleting(null)
+                  notify(`ลบ “${deleting.name}” แล้ว`)
+                  // แถวเดิมหายไปแล้ว จึงย้ายโฟกัสมาที่ปุ่มสร้างแทน
+                  requestAnimationFrame(() => createButton.current?.focus())
+                }}
+              >
+                {deleting.status === 'เผยแพร่แล้ว' && 'Agent นี้เผยแพร่อยู่ เมื่อลบแล้วจะหยุดรับสายทันที'}
+              </DeleteDialog>
             )}
           </>
         )
