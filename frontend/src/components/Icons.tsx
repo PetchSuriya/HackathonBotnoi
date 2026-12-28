@@ -89,6 +89,7 @@ const NAV_PATHS = {
   logout: 'M10 4H5v16h5M9 12h11M16 8l4 4-4 4',
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
   key: 'M3 16a5 5 0 1 0 10 0 5 5 0 1 0-10 0M11.5 12.5 20 4M16 8l3 3',
+  card: 'M3 6h18v13H3zM3 10.5h18M7 15h4',
   menu: 'M4 6h16M4 12h16M4 18h16',
   close: 'M6 6l12 12M18 6 6 18',
   collapse: 'M11 6l-6 6 6 6M19 6l-6 6 6 6',

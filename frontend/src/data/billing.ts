@@ -7,6 +7,11 @@ export const BALANCE = { total: CREDIT_LEFT, plan: 0, topUp: CREDIT_LEFT }
 // TODO: ใส่อัตราจริง ค่านี้คำนวณย้อนจาก wireframe (5,000 เครดิต ≈ 16–27 นาที)
 const CREDITS_PER_MINUTE = { most: 300, least: 185 }
 const CALL_MINUTES = 3
+// TODO: ยืนยันอัตราเติมเงิน ค่านี้คำนวณจากหน้าจริง (5,000 เครดิต ≈ ฿166.67)
+const CREDITS_PER_BAHT = 30
+
+/** มูลค่าเครดิตเป็นบาท ตามราคาเติมเงิน */
+export const creditValue = (credits: number) => (credits / CREDITS_PER_BAHT).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /** นาทีที่โทรได้ ช่วงต่ำ–สูงขึ้นกับโมเดลเสียง */
 export const creditMinutes = (credits: number) => ({
@@ -30,26 +35,33 @@ export interface Offer {
   id: string
   name: string
   price: string
+  /** ต่อท้ายราคา เช่น / เดือน */
+  period?: string
   detail: string
   popular?: boolean
   contact?: boolean
 }
 
-// TODO: ใส่จำนวนนาทีและเครดิตจริงแทน [x]
+const createTopUp = (baht: number): Offer => {
+  const credits = baht * CREDITS_PER_BAHT
+  return {
+    id: `topup-${baht}`,
+    name: `เติม ${baht.toLocaleString()} บาท`,
+    price: `฿${baht.toLocaleString()}`,
+    detail: `${credits.toLocaleString()} เครดิต ≈ ${estimate(credits).minutes} นาที`,
+  }
+}
+
+// TODO: ใส่จำนวนเครดิตของแพ็กเกจรายเดือน
 export const OFFERS: Record<Billing, Offer[]> = {
   monthly: [
-    { id: 'lite', name: 'Lite', price: '฿990 / เดือน', detail: '≈ [x] นาทีต่อเดือน' },
-    { id: 'starter', name: 'Starter', price: '฿2,900 / เดือน', detail: '≈ [x] นาทีต่อเดือน' },
-    { id: 'growth', name: 'Growth', price: '฿9,900 / เดือน', detail: '≈ [x] นาทีต่อเดือน', popular: true },
-    { id: 'enterprise', name: 'Enterprise', price: '฿50,000', detail: '≈ [x] นาทีต่อเดือน', contact: true },
+    { id: 'lite', name: 'Lite', price: '฿990', period: '/ เดือน', detail: 'ก้าวแรกของทีมเล็ก' },
+    { id: 'starter', name: 'Starter', price: '฿2,900', period: '/ เดือน', detail: 'ธุรกิจ SME ที่เริ่มทำแคมเปญ' },
+    { id: 'growth', name: 'Growth', price: '฿9,900', period: '/ เดือน', detail: 'ขยายแคมเปญให้ใหญ่ขึ้น', popular: true },
+    { id: 'enterprise', name: 'Enterprise', price: '฿50,000', detail: 'ให้ทีมขายจัดแพ็กเกจให้พอดี', contact: true },
   ],
   // TODO: ยอดเติมเงินเป็นค่าสมมติ wireframe ยังไม่ได้กำหนด
-  topup: [
-    { id: 'topup-500', name: 'เติม 500 บาท', price: '฿500', detail: '≈ [x] เครดิต' },
-    { id: 'topup-1000', name: 'เติม 1,000 บาท', price: '฿1,000', detail: '≈ [x] เครดิต' },
-    { id: 'topup-3000', name: 'เติม 3,000 บาท', price: '฿3,000', detail: '≈ [x] เครดิต' },
-    { id: 'topup-10000', name: 'เติม 10,000 บาท', price: '฿10,000', detail: '≈ [x] เครดิต' },
-  ],
+  topup: [500, 1000, 3000, 10000].map(createTopUp),
 }
 
 export const QUESTIONS = [

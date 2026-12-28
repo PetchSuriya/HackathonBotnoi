@@ -1,19 +1,20 @@
 import { QUESTIONS } from '../data/billing'
 import type { Answers, Recommendation } from '../data/billing'
 import { ChoiceGroup } from './ChoiceGroup'
+import { Dialog } from './Dialog'
 
 interface PlanFinderProps {
   answers: Answers
   recommendation: Recommendation | null
   onAnswer: (answers: Answers) => void
   onShow: (recommendation: Recommendation) => void
+  onClose: () => void
 }
 
 /** คำถาม 3 ข้อช่วยเลือกแพ็กเกจ */
-export function PlanFinder({ answers, recommendation, onAnswer, onShow }: PlanFinderProps) {
+export function PlanFinder({ answers, recommendation, onAnswer, onShow, onClose }: PlanFinderProps) {
   return (
-    <section className="finder" aria-labelledby="finder-heading">
-      <h2 id="finder-heading">ไม่แน่ใจว่าแบบไหน? ตอบ 3 ข้อ</h2>
+    <Dialog title="ตอบ 3 ข้อ แล้วเราจะแนะนำให้" onClose={onClose}>
       <div className="finder-questions">
         {QUESTIONS.map((question) => (
           <div key={question.id}>
@@ -27,22 +28,23 @@ export function PlanFinder({ answers, recommendation, onAnswer, onShow }: PlanFi
           </div>
         ))}
       </div>
-      <div className="finder-result">
-        <p role="status" className={recommendation ? undefined : 'muted'}>
-          {recommendation ? (
-            <>
-              แนะนำ <strong>{recommendation.name}</strong> · {recommendation.reason}
-            </>
-          ) : (
-            'ตอบครบแล้วจะแนะนำแบบที่เหมาะให้ตรงนี้'
-          )}
-        </p>
-        {recommendation && (
-          <button type="button" className="text-button" onClick={() => onShow(recommendation)}>
-            ดูตัวเลือกนี้ →
-          </button>
+      <p role="status" className={recommendation ? 'finder-result' : 'finder-result muted'}>
+        {recommendation ? (
+          <>
+            แนะนำ <strong>{recommendation.name}</strong> · {recommendation.reason}
+          </>
+        ) : (
+          'ตอบครบแล้วจะแนะนำแบบที่เหมาะให้ตรงนี้'
         )}
+      </p>
+      <div className="dialog-actions">
+        <button type="button" className="button" onClick={onClose}>
+          ปิด
+        </button>
+        <button type="button" className="button primary" disabled={!recommendation} onClick={() => recommendation && onShow(recommendation)}>
+          ดูตัวเลือกนี้
+        </button>
       </div>
-    </section>
+    </Dialog>
   )
 }

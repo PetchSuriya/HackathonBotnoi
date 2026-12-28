@@ -4,7 +4,6 @@ const ACCOUNT_PAGES: { label: string; href?: string }[] = [
   { label: 'ความปลอดภัย (2FA)' },
   { label: 'Workspace' },
   { label: 'สมาชิก', href: '/members.html' },
-  { label: 'แพ็กเกจและเครดิต', href: '/billing.html' },
   { label: 'Audit log' },
   { label: 'การแจ้งเตือน' },
   { label: 'ธีม / ภาษา' },
