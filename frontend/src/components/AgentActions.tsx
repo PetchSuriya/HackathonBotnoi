@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 interface AgentActionsProps {
   name: string
-  onEdit: () => void
+  editHref: string
   onDelete: () => void
 }
 
 /** ปุ่มแก้ไข และเมนู ··· ที่ใช้ลบ */
-export function AgentActions({ name, onEdit, onDelete }: AgentActionsProps) {
+export function AgentActions({ name, editHref, onDelete }: AgentActionsProps) {
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -32,9 +32,9 @@ export function AgentActions({ name, onEdit, onDelete }: AgentActionsProps) {
 
   return (
     <div className="agent-actions">
-      <button type="button" className="text-button" aria-label={`แก้ไข ${name}`} onClick={onEdit}>
+      <a className="crumb" aria-label={`แก้ไข ${name}`} href={editHref}>
         แก้ไข
-      </button>
+      </a>
       <div ref={menu} className="more">
         <button
           ref={toggle}

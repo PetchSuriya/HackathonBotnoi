@@ -729,6 +729,44 @@ section.cta { max-width: none; background: var(--surface); }
   .review dt { grid-column: 1 / -1; }
 }
 
+/* Agent edit */
+.agent-title { margin: 12px 0 0; }
+.agent-title h1 { overflow-wrap: anywhere; }
+.agent-note { margin-top: 12px; padding: 12px 18px; border-radius: 16px; background: var(--raised); }
+.agent-missing { margin-top: 24px; }
+.agent-uses li { display: flex; align-items: center; min-height: 44px; }
+.agent-edit, .agent-sections { display: grid; gap: 20px; }
+.agent-edit { align-items: start; }
+.agent-sections > section, .agent-summary { padding: 24px; border: 1px solid var(--line); border-radius: 24px; }
+.agent-edit h2 { margin: 0; font-size: 1.2rem; }
+.agent-edit h3 { margin: 16px 0 8px; font-size: 1rem; }
+.agent-edit .field textarea { margin-bottom: 0; }
+.agent-edit .field [aria-invalid='true'] { border-color: var(--danger); }
+.agent-edit .field-pair + .text-button { min-height: 44px; margin-top: 8px; }
+.agent-edit .crumb { display: inline-flex; align-items: center; min-height: 44px; }
+.prompt-hint { margin-top: 6px; font-size: 0.9rem; }
+.prompt-templates { margin-top: 12px; }
+.bindings { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; border: 0; }
+.bindings .muted { overflow-wrap: anywhere; }
+.agent-summary { background: var(--surface); }
+.agent-summary ul { margin: 8px 0; }
+.agent-summary ul + h2 { margin-top: 24px; }
+.agent-summary li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+/* จอแคบติดขอบล่างเสมอ จึงบันทึกได้โดยไม่ต้องเลื่อนจนสุด */
+.save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; margin-top: 20px; padding: 14px 0; border-top: 1px solid var(--line); background: var(--bg); }
+.save-bar p { margin-right: auto; }
+html:has(.save-bar) { scroll-padding-bottom: 130px; }
+.dashboard:has(.save-bar) .toast { bottom: 96px; }
+@container (min-width: 860px) {
+  .agent-edit { grid-template-columns: minmax(0, 1fr) 300px; }
+  .agent-summary { position: sticky; top: 24px; }
+}
+@container (max-width: 480px) {
+  .agent-sections > section, .agent-summary { padding: 20px 16px; }
+  .save-bar p { flex-basis: 100%; }
+  .save-bar .button { flex: 1; padding-inline: 12px; }
+}
+
 .toast .text-button { flex: none; }
 .toast { overflow-wrap: anywhere; position: fixed; bottom: 24px; left: 50%; z-index: 20; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 32px); padding: 10px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 0 8px 24px rgb(21 47 75 / 0.2); transform: translateX(-50%); }
 

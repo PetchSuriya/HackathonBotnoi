@@ -2,6 +2,7 @@
 // TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
 import type { NavIconName } from '../components/Icons'
 import { PHONE_LINES } from './channels'
+import { createStore } from './storage'
 
 export type SetupId = 'botnoi' | 'team' | 'pbx'
 
@@ -40,25 +41,7 @@ const INITIAL_NUMBERS: PhoneNumber[] = PHONE_LINES.map((line, index) => ({
   outbound: index === 0,
 }))
 
-// Mockup: จำเบอร์ไว้ในแท็บนี้ เพื่อให้หน้าช่องทาง ตั้งค่าเบอร์ และโทรออกเห็นข้อมูลตรงกัน
-const STORAGE_KEY = 'botnoi-demo-numbers'
-
-export function loadNumbers(): PhoneNumber[] {
-  try {
-    const saved = sessionStorage.getItem(STORAGE_KEY)
-    return saved ? JSON.parse(saved) : INITIAL_NUMBERS
-  } catch {
-    return INITIAL_NUMBERS
-  }
-}
-
-export function saveNumbers(numbers: PhoneNumber[]) {
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(numbers))
-  } catch {
-    // เบราว์เซอร์ปิดการเก็บข้อมูล หน้านี้ยังใช้ได้ แต่หน้าอื่นจะไม่เห็นเบอร์ที่แก้
-  }
-}
+export const { load: loadNumbers, save: saveNumbers } = createStore('botnoi-demo-numbers', INITIAL_NUMBERS)
 
 export const FREE_NUMBERS = ['02-xxx-1001', '02-xxx-1002', '02-xxx-1003']
 

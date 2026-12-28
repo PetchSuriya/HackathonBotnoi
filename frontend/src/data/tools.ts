@@ -2,6 +2,7 @@
 // TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
 import { CHAT_AGENTS } from './chatChannels'
 import { AGENTS } from './dashboard'
+import { createStore } from './storage'
 
 export type ToolKind = 'http' | 'relay' | 'handoff' | 'mcp'
 export type ToolTab = 'api' | 'mcp'
@@ -132,11 +133,13 @@ export const TOOL_EXAMPLES: ToolValues[] = [
   },
 ]
 
-export const INITIAL_TOOLS: Tool[] = [
+const INITIAL_TOOLS: Tool[] = [
   { ...TOOL_EXAMPLES[0], id: 'orders', usedBy: [AGENTS[2], ...CHAT_AGENTS], lastCalled: '30 พ.ย. 19:45' },
   { ...TOOL_EXAMPLES[1], id: 'booking', usedBy: [AGENTS[0], AGENTS[1], CHAT_AGENTS[0]], lastCalled: '30 พ.ย. 19:46' },
   { ...TOOL_EXAMPLES[2], id: 'sms', usedBy: [], lastCalled: '' },
 ]
+
+export const { load: loadTools, save: saveTools } = createStore('botnoi-demo-tools', INITIAL_TOOLS)
 
 export const tabOf = (kind: ToolKind): ToolTab => (kind === 'mcp' ? 'mcp' : 'api')
 

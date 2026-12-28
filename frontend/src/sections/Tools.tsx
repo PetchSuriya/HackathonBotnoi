@@ -4,17 +4,25 @@ import { ChoiceGroup } from '../components/ChoiceGroup'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { NavIcon } from '../components/Icons'
 import { ToolForm } from '../components/ToolForm'
-import { EMPTY_TOOL, INITIAL_TOOLS, TOOL_EXAMPLES, TOOL_TABS, describeTool, tabOf } from '../data/tools'
+import { EMPTY_TOOL, TOOL_EXAMPLES, TOOL_TABS, describeTool, loadTools, saveTools, tabOf } from '../data/tools'
+import { useReloadOnReturn } from '../data/storage'
 import type { Tool, ToolTab, ToolValues } from '../data/tools'
 
-/** Mockup: การเพิ่ม แก้ไข และลบมีผลเฉพาะในหน้านี้ รีเฟรชแล้วกลับเป็นค่าเดิม */
+/** Mockup: Tool ที่แก้จะจำไว้จนกว่าจะปิดแท็บ ผูกกับ Agent ได้ที่หน้าแก้ไข Agent */
 export function Tools() {
-  const [tools, setTools] = useState(INITIAL_TOOLS)
+  const [tools, setTools] = useState(loadTools)
   const [tab, setTab] = useState<ToolTab>('api')
   /** ค่าเริ่มต้นของฟอร์ม ถ้าเป็น Tool ที่มี id คือกำลังแก้ไข */
   const [form, setForm] = useState<ToolValues | Tool | null>(null)
   const [deleting, setDeleting] = useState<Tool | null>(null)
   const addButton = useRef<HTMLButtonElement>(null)
+
+  useReloadOnReturn()
+
+  const updateTools = (next: Tool[]) => {
+    setTools(next)
+    saveTools(next)
+  }
 
   const shown = tools.filter((tool) => tabOf(tool.kind) === tab)
   const editingId = form && 'id' in form ? form.id : null
@@ -27,9 +35,9 @@ export function Tools() {
 
   const saveTool = (values: ToolValues) => {
     if (editingId) {
-      setTools(tools.map((tool) => (tool.id === editingId ? { ...tool, ...values } : tool)))
+      updateTools(tools.map((tool) => (tool.id === editingId ? { ...tool, ...values } : tool)))
     } else {
-      setTools([...tools, { ...values, id: crypto.randomUUID(), usedBy: [], lastCalled: '' }])
+      updateTools([...tools, { ...values, id: crypto.randomUUID(), usedBy: [], lastCalled: '' }])
       focusAddButton()
     }
     setForm(null)
@@ -140,7 +148,7 @@ export function Tools() {
               confirmLabel="ลบ Tool"
               onCancel={() => setDeleting(null)}
               onConfirm={() => {
-                setTools(tools.filter((tool) => tool !== deleting))
+                updateTools(tools.filter((tool) => tool !== deleting))
                 setDeleting(null)
                 notify(`ลบ “${deleting.name}” แล้ว`)
                 focusAddButton()

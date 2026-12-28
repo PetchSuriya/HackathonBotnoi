@@ -4,8 +4,10 @@ import { AppShell } from '../components/AppShell'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { CreateAgentDialog } from '../components/CreateAgentDialog'
 import { DeleteDialog } from '../components/DeleteDialog'
-import { INITIAL_AGENTS } from '../data/agents'
+import { Dialog } from '../components/Dialog'
+import { createAgent, deleteAgent, getAgentNumbers, getAgentUrl, getAgentUses, loadAgents, saveAgents } from '../data/agents'
 import type { Agent } from '../data/agents'
+import { useReloadOnReturn } from '../data/storage'
 
 const VIEWS = [
   { id: 'table', label: 'ตาราง' },
@@ -21,36 +23,23 @@ function Status({ status }: { status: Agent['status'] }) {
   )
 }
 
-const formatChannels = (agent: Agent) => agent.channels.join(' · ') || 'ยังไม่เลือก'
+const formatChannels = (agent: Agent) => (getAgentNumbers(agent.name).length ? 'เบอร์' : 'ยังไม่เลือก')
 const formatCalls = (agent: Agent) => agent.callsToday?.toLocaleString() ?? '–'
 
-/** Mockup: การสร้างและลบมีผลเฉพาะในหน้านี้ รีเฟรชแล้วกลับเป็นค่าเดิม */
+/** Mockup: Agent ที่สร้าง แก้ หรือลบจะจำไว้จนกว่าจะปิดแท็บ */
 export function Agents() {
-  const [agents, setAgents] = useState(INITIAL_AGENTS)
+  const [agents, setAgents] = useState(loadAgents)
   const [query, setQuery] = useState('')
   const [view, setView] = useState('table')
   const [creating, setCreating] = useState(false)
   const [deleting, setDeleting] = useState<Agent | null>(null)
   const createButton = useRef<HTMLButtonElement>(null)
 
+  useReloadOnReturn()
+
+  const uses = deleting ? getAgentUses(deleting.name) : []
   const text = query.trim().toLowerCase()
   const shown = agents.filter((agent) => agent.name.toLowerCase().includes(text))
-
-  const createAgent = (name: string, description: string) => {
-    const agent: Agent = {
-      id: crypto.randomUUID(),
-      name,
-      description,
-      channels: [],
-      status: 'แบบร่าง',
-      language: 'ไทย',
-      callsToday: null,
-      edited: 'วันนี้',
-    }
-    setAgents([agent, ...agents])
-    setQuery('')
-    setCreating(false)
-  }
 
   return (
     <AppShell page="Agents">
@@ -58,7 +47,7 @@ export function Agents() {
         const actions = (agent: Agent) => (
           <AgentActions
             name={agent.name}
-            onEdit={() => notify('หน้าแก้ไข Agent ยังไม่เปิดใช้งานในตัวอย่างนี้')}
+            editHref={getAgentUrl(agent.id)}
             onDelete={() => setDeleting(agent)}
           />
         )
@@ -177,26 +166,47 @@ export function Agents() {
               <CreateAgentDialog
                 existingNames={agents.map((agent) => agent.name)}
                 onCancel={() => setCreating(false)}
-                onCreate={(name, description) => {
-                  createAgent(name, description)
-                  notify(`สร้างแบบร่าง “${name}” แล้ว ขั้นตั้งค่าถัดไปยังไม่เปิดใช้งานในตัวอย่างนี้`)
+                onCreate={(name, description, start, text) => {
+                  const agent = createAgent(name, description, text)
+                  saveAgents([agent, ...agents])
+                  window.location.assign(`${getAgentUrl(agent.id)}&created=${start}`)
                 }}
               />
             )}
-            {deleting && (
+            {deleting && uses.length > 0 && (
+              <Dialog title={`ยังลบ “${deleting.name}” ไม่ได้`} onClose={() => setDeleting(null)}>
+                <p>Agent นี้ยังถูกใช้งานอยู่ เปลี่ยนไปใช้ Agent อื่นก่อน แล้วค่อยลบ</p>
+                <ul className="agent-uses">
+                  {uses.map((use) => (
+                    <li key={use.label}>
+                      <a className="crumb" href={use.href}>
+                        {use.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="dialog-actions">
+                  <button type="button" className="button" onClick={() => setDeleting(null)}>
+                    ปิด
+                  </button>
+                </div>
+              </Dialog>
+            )}
+            {deleting && !uses.length && (
               <DeleteDialog
                 name={deleting.name}
                 confirmLabel="ลบ Agent"
                 onCancel={() => setDeleting(null)}
                 onConfirm={() => {
-                  setAgents(agents.filter((agent) => agent !== deleting))
+                  deleteAgent(deleting)
+                  setAgents(loadAgents())
                   setDeleting(null)
                   notify(`ลบ “${deleting.name}” แล้ว`)
                   // แถวเดิมหายไปแล้ว จึงย้ายโฟกัสมาที่ปุ่มสร้างแทน
                   requestAnimationFrame(() => createButton.current?.focus())
                 }}
               >
-                {deleting.status === 'เผยแพร่แล้ว' && 'Agent นี้เผยแพร่อยู่ เมื่อลบแล้วจะหยุดรับสายทันที'}
+                {deleting.status === 'เผยแพร่แล้ว' && 'Agent นี้เผยแพร่อยู่ เมื่อลบแล้วจะเลือกใช้รับสายหรือโทรออกไม่ได้อีก'}
               </DeleteDialog>
             )}
           </>

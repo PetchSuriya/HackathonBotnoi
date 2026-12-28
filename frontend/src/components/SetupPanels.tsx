@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { AGENTS } from '../data/dashboard'
+import { getPublishedNames } from '../data/agents'
 import { PBX_ROUTES, TEAM_SLOTS } from '../data/telephony'
 import type { PhoneNumber } from '../data/telephony'
 import { ChoiceGroup } from './ChoiceGroup'
@@ -15,7 +15,8 @@ interface BotnoiNumberProps {
 
 export function BotnoiNumberSetup({ freeNumbers, onAdd }: BotnoiNumberProps) {
   const [picked, setPicked] = useState(freeNumbers[0])
-  const [agent, setAgent] = useState(AGENTS[0])
+  const [agents] = useState(getPublishedNames)
+  const [agent, setAgent] = useState(agents[0])
   const [outbound, setOutbound] = useState(false)
   // เบอร์ที่เพิ่งเปิดใช้จะหายจากรายการ จึงเลื่อนไปเบอร์ว่างถัดไป
   const number = freeNumbers.includes(picked) ? picked : freeNumbers[0]
@@ -37,7 +38,7 @@ export function BotnoiNumberSetup({ freeNumbers, onAdd }: BotnoiNumberProps) {
         </li>
         <li>
           <h3>เลือก Agent ที่รับสายเบอร์นี้</h3>
-          <Select label="Agent ที่รับสาย" options={AGENTS} value={agent} onChange={setAgent} />
+          <Select label="Agent ที่รับสาย" options={agents} value={agent} onChange={setAgent} />
         </li>
         <li>
           <h3>
@@ -81,7 +82,8 @@ export function TeamSetup({ onDone }: { onDone: (message: string) => void }) {
 export function PbxSetup({ onDone }: { onDone: (message: string) => void }) {
   const [server, setServer] = useState('')
   const [route, setRoute] = useState(PBX_ROUTES[0].id)
-  const [agent, setAgent] = useState(AGENTS[0])
+  const [agents] = useState(getPublishedNames)
+  const [agent, setAgent] = useState(agents[0])
   const [error, setError] = useState('')
   const input = useRef<HTMLInputElement>(null)
 
@@ -120,7 +122,7 @@ export function PbxSetup({ onDone }: { onDone: (message: string) => void }) {
       <h3>Route</h3>
       <ChoiceGroup label="Route" options={PBX_ROUTES} value={route} onChange={setRoute} />
       <h3>Agent</h3>
-      <Select label="Agent ที่ใช้เบอร์นี้" options={AGENTS} value={agent} onChange={setAgent} />
+      <Select label="Agent ที่ใช้เบอร์นี้" options={agents} value={agent} onChange={setAgent} />
       <p className="setup-note">
         <button type="submit" className="button primary">
           บันทึก SIP trunk

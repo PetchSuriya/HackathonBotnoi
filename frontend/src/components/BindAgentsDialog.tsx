@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AGENTS } from '../data/dashboard'
+import { loadAgents } from '../data/agents'
 import { Dialog } from './Dialog'
 
 interface BindAgentsDialogProps {
@@ -10,6 +10,7 @@ interface BindAgentsDialogProps {
 }
 
 export function BindAgentsDialog({ setName, initial, onCancel, onSave }: BindAgentsDialogProps) {
+  const [names] = useState(() => loadAgents().map((agent) => agent.name))
   const [selected, setSelected] = useState(initial)
 
   return (
@@ -17,12 +18,12 @@ export function BindAgentsDialog({ setName, initial, onCancel, onSave }: BindAge
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          onSave(AGENTS.filter((agent) => selected.includes(agent)))
+          onSave(names.filter((agent) => selected.includes(agent)))
         }}
       >
         <fieldset>
           <legend className="bind-legend muted">Agent ที่เลือกจะใช้เอกสารในชุดนี้ตอบคำถาม</legend>
-          {AGENTS.map((agent) => (
+          {names.map((agent) => (
             <label key={agent} className="start-option">
               <input
                 type="checkbox"

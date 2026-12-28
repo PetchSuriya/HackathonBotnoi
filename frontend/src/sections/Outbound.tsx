@@ -52,9 +52,12 @@ export function Outbound() {
     return () => clearTimeout(timer)
   }, [campaigns, running])
 
-  // กดย้อนกลับมาจากหน้าตั้งค่าเบอร์ เบราว์เซอร์อาจแสดงหน้าเดิมที่จำไว้ จึงอ่านเบอร์ใหม่
+  // กดย้อนกลับมาจากหน้าตั้งค่าเบอร์ เบราว์เซอร์อาจแสดงหน้าเดิมที่จำไว้ จึงอ่านข้อมูลใหม่
   useEffect(() => {
-    const refresh = () => setNumbers(loadNumbers())
+    const refresh = () => {
+      setNumbers(loadNumbers())
+      setCampaigns(loadCampaigns())
+    }
     window.addEventListener('pageshow', refresh)
     return () => window.removeEventListener('pageshow', refresh)
   }, [])

@@ -3,6 +3,7 @@
 import { creditMinutes } from './billing'
 import { AGENTS, BAHT_PER_MINUTE, CREDIT_LEFT, noise } from './dashboard'
 import { parsePhone } from './outbound'
+import { createStore } from './storage'
 
 export interface Contact {
   phone: string
@@ -288,25 +289,7 @@ const INITIAL_CAMPAIGNS: Campaign[] = [
   },
 ]
 
-// Mockup: จำแคมเปญไว้ในแท็บนี้
-const STORAGE_KEY = 'botnoi-demo-campaigns'
-
-export function loadCampaigns(): Campaign[] {
-  try {
-    const saved = sessionStorage.getItem(STORAGE_KEY)
-    return saved ? JSON.parse(saved) : INITIAL_CAMPAIGNS
-  } catch {
-    return INITIAL_CAMPAIGNS
-  }
-}
-
-export function saveCampaigns(campaigns: Campaign[]) {
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(campaigns))
-  } catch {
-    // รายชื่อใหญ่เกินที่เบราว์เซอร์เก็บได้ แคมเปญจะอยู่จนกว่าจะปิดหน้านี้
-  }
-}
+export const { load: loadCampaigns, save: saveCampaigns } = createStore('botnoi-demo-campaigns', INITIAL_CAMPAIGNS)
 
 /** โทรคนถัดไปหนึ่งคน */
 export function callNext(campaign: Campaign): Campaign {

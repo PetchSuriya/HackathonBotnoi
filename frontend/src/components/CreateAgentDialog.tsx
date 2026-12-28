@@ -1,6 +1,7 @@
 import { Fragment, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { START_OPTIONS, TEMPLATES } from '../data/agents'
+import { START_OPTIONS, TEMPLATES, draftFromDescription, getTemplateText } from '../data/agents'
+import type { StartText } from '../data/agents'
 import { ChoiceGroup } from './ChoiceGroup'
 import { Dialog } from './Dialog'
 
@@ -9,7 +10,8 @@ interface CreateAgentDialogProps {
   manual?: boolean
   existingNames: string[]
   onCancel: () => void
-  onCreate: (name: string, description: string) => void
+  /** text คือคำทักทายและคำสั่งตั้งต้นตามวิธีเริ่มที่เลือก */
+  onCreate: (name: string, description: string, start: string, text: StartText) => void
 }
 
 export function CreateAgentDialog({ manual = false, existingNames, onCancel, onCreate }: CreateAgentDialogProps) {
@@ -29,8 +31,9 @@ export function CreateAgentDialog({ manual = false, existingNames, onCancel, onC
       nameInput.current?.focus()
       return
     }
-    // TODO: ส่ง start และ template ไปขั้นตั้งค่าถัดไปเมื่อมีหน้านั้นแล้ว
-    onCreate(trimmed, description.trim())
+    const detail = description.trim()
+    const text = start === 'template' ? getTemplateText(template) : start === 'chat' ? draftFromDescription(detail) : { greeting: '', prompt: '' }
+    onCreate(trimmed, detail, start, text)
   }
 
   return (

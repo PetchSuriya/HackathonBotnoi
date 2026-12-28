@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { AGENTS } from '../data/dashboard'
+import { getPublishedNames } from '../data/agents'
 import { CALLER_KEY, getMetadataError, parsePhone } from '../data/outbound'
 import type { MetadataRow } from '../data/outbound'
 import { NavIcon } from './Icons'
@@ -16,6 +16,7 @@ interface OutboundFormProps {
 }
 
 export function OutboundForm({ callerNumber, blockedReason, onCall }: OutboundFormProps) {
+  const [agents] = useState(getPublishedNames)
   const [phone, setPhone] = useState('')
   const [agent, setAgent] = useState('')
   const [rows, setRows] = useState<MetadataRow[]>([
@@ -85,7 +86,7 @@ export function OutboundForm({ callerNumber, blockedReason, onCall }: OutboundFo
           <option value="" disabled>
             เลือก agent
           </option>
-          {AGENTS.map((item) => (
+          {agents.map((item) => (
             <option key={item}>{item}</option>
           ))}
         </select>

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { STEPS, campaignName, describeSchedule, estimateCampaign, getIssues } from '../data/campaigns'
 import type { CampaignSettings } from '../data/campaigns'
-import { AGENTS } from '../data/dashboard'
+import { getPublishedNames } from '../data/agents'
 import { ContactsStep } from './ContactsStep'
 import { FormDrawer } from './FormDrawer'
 import { FormSteps } from './FormSteps'
@@ -23,6 +23,7 @@ interface CampaignFormProps {
 
 /** ฟอร์มแคมเปญ 4 ขั้น ไปขั้นไหนก่อนก็ได้ และตรวจความครบในขั้นสุดท้าย */
 export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onClose, onSaveDraft, onStart }: CampaignFormProps) {
+  const [agents] = useState(getPublishedNames)
   const [settings, setSettings] = useState(initial)
   const [step, setStep] = useState(0)
   const [visited, setVisited] = useState<number[]>(isNew ? [0] : STEPS.map((_, index) => index))
@@ -96,7 +97,7 @@ export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onCl
               <option value="" disabled>
                 เลือก agent
               </option>
-              {AGENTS.map((agent) => (
+              {agents.map((agent) => (
                 <option key={agent}>{agent}</option>
               ))}
             </select>

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { AGENTS } from '../data/dashboard'
+import { getPublishedNames } from '../data/agents'
 import {
   EMPTY_TOOL,
   FIELD_STEPS,
@@ -45,6 +45,7 @@ interface ToolFormProps {
 
 /** ฟอร์ม Tool แบ่งเป็นขั้นตามประเภท ส่วน MCP มีไม่กี่ช่องจึงอยู่หน้าเดียว */
 export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave }: ToolFormProps) {
+  const [agentNames] = useState(getPublishedNames)
   const [values, setValues] = useState(initial)
   /** รหัสที่พิมพ์ใหม่ ไม่ส่งออกไปนอกฟอร์ม */
   const [secret, setSecret] = useState('')
@@ -327,14 +328,14 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
             <legend>
               <h3>Agent ที่รับช่วงต่อ</h3>
             </legend>
-            {AGENTS.map((agent) => (
+            {agentNames.map((agent) => (
               <label key={agent} className="start-option">
                 <input
                   type="checkbox"
                   checked={values.agents.includes(agent)}
                   aria-invalid={Boolean(errors.agents)}
                   onChange={(event) =>
-                    change({ agents: event.target.checked ? AGENTS.filter((item) => item === agent || values.agents.includes(item)) : values.agents.filter((item) => item !== agent) })
+                    change({ agents: event.target.checked ? agentNames.filter((item) => item === agent || values.agents.includes(item)) : values.agents.filter((item) => item !== agent) })
                   }
                 />
                 {agent}

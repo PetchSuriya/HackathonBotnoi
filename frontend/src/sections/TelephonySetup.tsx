@@ -3,15 +3,19 @@ import { AppShell } from '../components/AppShell'
 import { NavIcon } from '../components/Icons'
 import { Select } from '../components/Select'
 import { BotnoiNumberSetup, PbxSetup, TeamSetup } from '../components/SetupPanels'
-import { AGENTS } from '../data/dashboard'
+import { getPublishedNames } from '../data/agents'
+import { useReloadOnReturn } from '../data/storage'
 import { FREE_NUMBERS, SETUP_OPTIONS, loadNumbers, saveNumbers } from '../data/telephony'
 import type { PhoneNumber, SetupId } from '../data/telephony'
 
 /** Mockup: ยังไม่ได้เปิดเบอร์หรือเชื่อมต่อจริง เบอร์ที่แก้จะจำไว้จนกว่าจะปิดแท็บ */
 export function TelephonySetup() {
   const [numbers, setNumbers] = useState(loadNumbers)
+  const [agents] = useState(getPublishedNames)
   const [setup, setSetup] = useState<SetupId | null>(null)
   const panelHeading = useRef<HTMLHeadingElement>(null)
+
+  useReloadOnReturn()
 
   const option = SETUP_OPTIONS.find((item) => item.id === setup)
   const freeNumbers = FREE_NUMBERS.filter((free) => !numbers.some((item) => item.number === free))
@@ -112,7 +116,7 @@ export function TelephonySetup() {
                   </label>
                   <Select
                     label="Agent ที่รับสาย"
-                    options={AGENTS}
+                    options={agents}
                     value={item.agent}
                     onChange={(agent) => {
                       updateNumbers(numbers.map((other) => (other === item ? { ...item, agent } : other)))

@@ -1,6 +1,7 @@
 // ข้อมูลจำลองของหน้า Knowledge
 // TODO: เปลี่ยนให้ดึง อัปโหลด และบันทึกผ่าน API จริง
 import { AGENTS } from './dashboard'
+import { createStore } from './storage'
 
 const KB = 1024
 const MB = 1024 * KB
@@ -25,14 +26,17 @@ export interface KnowledgeSet {
   files: KnowledgeFile[]
 }
 
-export const INITIAL_SETS: KnowledgeSet[] = [
+/** ไฟล์ตัวอย่างที่ค้างสถานะกำลังประมวลผลไว้ให้เห็น */
+export const DEMO_PROCESSING_FILE = 'prices'
+
+const INITIAL_SETS: KnowledgeSet[] = [
   {
     id: 'products',
     name: 'คู่มือสินค้า',
     agents: [AGENTS[0]],
     files: [
       { id: 'manual', name: 'คู่มือ.pdf', size: 2.1 * MB, status: 'พร้อมใช้' },
-      { id: 'prices', name: 'ราคา.docx', size: 0.4 * MB, status: 'กำลังประมวลผล' },
+      { id: DEMO_PROCESSING_FILE, name: 'ราคา.docx', size: 0.4 * MB, status: 'กำลังประมวลผล' },
       { id: 'faq', name: 'faq.md', size: 12 * KB, status: 'พร้อมใช้' },
     ],
   },
@@ -52,6 +56,8 @@ export const INITIAL_SETS: KnowledgeSet[] = [
     files: [{ id: 'questions', name: 'คำถามที่พบบ่อย.txt', size: 38 * KB, status: 'พร้อมใช้' }],
   },
 ]
+
+export const { load: loadSets, save: saveSets } = createStore('botnoi-demo-knowledge', INITIAL_SETS)
 
 export function getUsage(sets: KnowledgeSet[]) {
   const files = sets.flatMap((set) => set.files)

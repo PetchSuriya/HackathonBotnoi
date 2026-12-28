@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AppShell } from '../components/AppShell'
 import { BindAgentsDialog } from '../components/BindAgentsDialog'
 import { CreateSetDialog } from '../components/CreateSetDialog'
@@ -6,15 +6,16 @@ import { DeleteDialog } from '../components/DeleteDialog'
 import { FileDrop } from '../components/FileDrop'
 import { NavIcon } from '../components/Icons'
 import { UsageMeter } from '../components/UsageMeter'
-import { INITIAL_SETS, MAX_FILES, MAX_STORAGE, checkFiles, formatMegabytes, formatSize, getUsage } from '../data/knowledge'
+import { DEMO_PROCESSING_FILE, MAX_FILES, MAX_STORAGE, checkFiles, formatMegabytes, formatSize, getUsage, loadSets, saveSets } from '../data/knowledge'
 import type { KnowledgeFile, KnowledgeSet } from '../data/knowledge'
+import { useReloadOnReturn } from '../data/storage'
 
 const PROCESSING_TIME = 3000
 
-/** Mockup: ไฟล์ไม่ได้ถูกอัปโหลดหรืออ่านเนื้อหา ใช้แค่ชื่อกับขนาด รีเฟรชแล้วกลับเป็นค่าเดิม */
+/** Mockup: ไฟล์ไม่ได้ถูกอัปโหลดหรืออ่านเนื้อหา ใช้แค่ชื่อกับขนาด และจำไว้จนกว่าจะปิดแท็บ */
 export function Knowledge() {
-  const [sets, setSets] = useState(INITIAL_SETS)
-  const [selectedId, setSelectedId] = useState(INITIAL_SETS[0].id)
+  const [sets, setSets] = useState(loadSets)
+  const [selectedId, setSelectedId] = useState(sets[0].id)
   const [errors, setErrors] = useState<string[]>([])
   const [dialog, setDialog] = useState<'create' | 'bind' | null>(null)
   const [deleting, setDeleting] = useState<KnowledgeFile | null>(null)
@@ -23,8 +24,30 @@ export function Knowledge() {
   const selected = sets.find((set) => set.id === selectedId) ?? sets[0]
   const usage = getUsage(sets)
 
+  useReloadOnReturn()
+
+  const updateSets = (next: KnowledgeSet[]) => {
+    setSets(next)
+    saveSets(next)
+  }
+
+  // จำลองการประมวลผลไฟล์ที่เพิ่ม รวมถึงไฟล์ที่ค้างจากการออกจากหน้าไปก่อน
+  useEffect(() => {
+    const isPending = (file: KnowledgeFile) => file.status === 'กำลังประมวลผล' && file.id !== DEMO_PROCESSING_FILE
+    if (!sets.some((set) => set.files.some(isPending))) return
+    const timer = setTimeout(() => {
+      const next = sets.map((set) => ({
+        ...set,
+        files: set.files.map((file): KnowledgeFile => (isPending(file) ? { ...file, status: 'พร้อมใช้' } : file)),
+      }))
+      setSets(next)
+      saveSets(next)
+    }, PROCESSING_TIME)
+    return () => clearTimeout(timer)
+  }, [sets])
+
   const updateSelected = (change: Partial<KnowledgeSet>) =>
-    setSets(sets.map((set) => (set === selected ? { ...set, ...change } : set)))
+    updateSets(sets.map((set) => (set === selected ? { ...set, ...change } : set)))
 
   // ปุ่มที่กดหายไปหลังทำรายการ จึงย้ายโฟกัสมาที่ชื่อชุดความรู้
   const focusPanel = () => requestAnimationFrame(() => panelHeading.current?.focus())
@@ -40,16 +63,6 @@ export function Knowledge() {
     if (!result.accepted.length) return
     const added = result.accepted.map(({ name, size }): KnowledgeFile => ({ id: crypto.randomUUID(), name, size, status: 'กำลังประมวลผล' }))
     updateSelected({ files: [...added, ...selected.files] })
-
-    const addedIds = new Set(added.map((file) => file.id))
-    setTimeout(() => {
-      setSets((latest) =>
-        latest.map((set) => ({
-          ...set,
-          files: set.files.map((file) => (addedIds.has(file.id) ? { ...file, status: 'พร้อมใช้' } : file)),
-        })),
-      )
-    }, PROCESSING_TIME)
   }
 
   return (
@@ -176,7 +189,7 @@ export function Knowledge() {
               onCancel={() => setDialog(null)}
               onCreate={(name) => {
                 const id = crypto.randomUUID()
-                setSets([...sets, { id, name, agents: [], files: [] }])
+                updateSets([...sets, { id, name, agents: [], files: [] }])
                 selectSet(id)
                 setDialog(null)
                 notify(`สร้างชุดความรู้ “${name}” แล้ว`)

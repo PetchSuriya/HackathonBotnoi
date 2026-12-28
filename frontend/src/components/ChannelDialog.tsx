@@ -1,6 +1,6 @@
 import { useState } from 'react'
+import { getPublishedNames } from '../data/agents'
 import type { Channel } from '../data/channels'
-import { AGENTS } from '../data/dashboard'
 import { Dialog } from './Dialog'
 
 interface ChannelDialogProps {
@@ -12,7 +12,9 @@ interface ChannelDialogProps {
 
 /** ใช้ทั้งตอนเชื่อมต่อครั้งแรกและตอนตั้งค่า ยกเว้นเบอร์โทรศัพท์ที่มีหน้าตั้งค่าแยก */
 export function ChannelDialog({ channel, onCancel, onSave, onDisconnect }: ChannelDialogProps) {
-  const [lines, setLines] = useState(channel.lines)
+  const [agents] = useState(getPublishedNames)
+  // Agent เดิมอาจเปลี่ยนชื่อหรือถูกลบไปแล้ว
+  const [lines, setLines] = useState(() => channel.lines.map((line) => (agents.includes(line.agent) ? line : { ...line, agent: agents[0] })))
   const connected = channel.status === 'connected'
 
   return (
@@ -33,7 +35,7 @@ export function ChannelDialog({ channel, onCancel, onSave, onDisconnect }: Chann
                 setLines(lines.map((item, i) => (i === index ? { ...item, agent: event.target.value } : item)))
               }
             >
-              {AGENTS.map((agent) => (
+              {agents.map((agent) => (
                 <option key={agent}>{agent}</option>
               ))}
             </select>
