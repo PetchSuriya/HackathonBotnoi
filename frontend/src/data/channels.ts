@@ -1,0 +1,63 @@
+// ข้อมูลจำลองของหน้าช่องทาง
+// TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
+import type { NavIconName } from '../components/Icons'
+import { AGENTS } from './dashboard'
+
+export interface Channel {
+  id: string
+  name: string
+  description: string
+  icon: NavIconName
+  status: 'connected' | 'disconnected' | 'soon'
+  /** จุดรับสายของช่องทางนี้ และ Agent ที่รับ */
+  lines: { label: string; agent: string }[]
+}
+
+/** สายพร้อมกัน ใช้รวมทุกช่องทาง */
+export const CONCURRENT_CALLS = { active: 0, max: 1 }
+
+export const PHONE_ID = 'phone'
+
+export const INITIAL_CHANNELS: Channel[] = [
+  {
+    id: PHONE_ID,
+    name: 'เบอร์โทรศัพท์',
+    description: 'ลูกค้าโทรเข้าเบอร์ของคุณ แล้ว Agent รับสายให้ทันที',
+    icon: 'phone',
+    status: 'connected',
+    lines: [
+      { label: '02-xxx-1188', agent: AGENTS[0] },
+      { label: '02-xxx-4520', agent: AGENTS[1] },
+    ],
+  },
+  {
+    id: 'web',
+    name: 'Web browser',
+    description: 'ลูกค้ากดคุยกับ Agent จากหน้าเว็บไซต์ของคุณ ไม่ต้องโทรออก',
+    icon: 'globe',
+    status: 'disconnected',
+    lines: [{ label: 'Agent ที่รับสาย', agent: AGENTS[0] }],
+  },
+  {
+    id: 'digital-human',
+    name: 'Digital human',
+    description: 'คุยกับ Agent ผ่านตัวละครเสมือนที่ขยับปากและแสดงสีหน้าได้',
+    icon: 'user',
+    status: 'soon',
+    lines: [],
+  },
+  {
+    id: 'genesys',
+    name: 'Genesys Cloud',
+    description: 'ให้ Agent รับสายจากคอลเซ็นเตอร์ที่ใช้ Genesys Cloud อยู่แล้ว',
+    icon: 'cloud',
+    status: 'disconnected',
+    lines: [{ label: 'Agent ที่รับสาย', agent: AGENTS[0] }],
+  },
+]
+
+export function getStatusLabel(channel: Channel) {
+  if (channel.status === 'soon') return 'เร็ว ๆ นี้'
+  if (channel.status === 'disconnected') return 'ยังไม่เชื่อม'
+  return channel.id === PHONE_ID ? `เชื่อมแล้ว · ${channel.lines.length} เบอร์` : 'เชื่อมแล้ว'
+}

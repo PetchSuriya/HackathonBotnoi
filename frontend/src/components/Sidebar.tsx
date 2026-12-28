@@ -9,13 +9,13 @@ const PAGES = [
   { label: 'Agents', icon: 'agents', href: '/agents.html' },
   { label: 'Tools', icon: 'tools', href: '/tools.html' },
   { label: 'Knowledge', icon: 'knowledge', href: '/knowledge.html' },
+  { label: 'ช่องทาง', icon: 'channels', href: '/channels.html' },
 ] as const
 
 export type PageName = (typeof PAGES)[number]['label']
 
 // เมนูที่ยังไม่มีหน้าปลายทาง
 const OTHER_PAGES: { label: string; icon: NavIconName }[] = [
-  { label: 'ช่องทาง', icon: 'channels' },
   { label: 'โทรออก', icon: 'call' },
   { label: 'ตั้งค่า', icon: 'settings' },
 ]
