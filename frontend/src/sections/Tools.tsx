@@ -3,24 +3,24 @@ import { AppShell } from '../components/AppShell'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { NavIcon } from '../components/Icons'
-import { ToolDialog } from '../components/ToolDialog'
-import { INITIAL_TOOLS, TOOL_EXAMPLES, TOOL_KINDS } from '../data/tools'
-import type { Tool, ToolKind, ToolValues } from '../data/tools'
-
-const EMPTY: ToolValues = { name: '', method: 'GET', target: '' }
+import { ToolForm } from '../components/ToolForm'
+import { EMPTY_TOOL, INITIAL_TOOLS, TOOL_EXAMPLES, TOOL_TABS, describeTool, tabOf } from '../data/tools'
+import type { Tool, ToolTab, ToolValues } from '../data/tools'
 
 /** Mockup: การเพิ่ม แก้ไข และลบมีผลเฉพาะในหน้านี้ รีเฟรชแล้วกลับเป็นค่าเดิม */
 export function Tools() {
   const [tools, setTools] = useState(INITIAL_TOOLS)
-  const [kind, setKind] = useState<ToolKind>('api')
+  const [tab, setTab] = useState<ToolTab>('api')
   /** ค่าเริ่มต้นของฟอร์ม ถ้าเป็น Tool ที่มี id คือกำลังแก้ไข */
   const [form, setForm] = useState<ToolValues | Tool | null>(null)
   const [deleting, setDeleting] = useState<Tool | null>(null)
   const addButton = useRef<HTMLButtonElement>(null)
 
-  const shown = tools.filter((tool) => tool.kind === kind)
+  const shown = tools.filter((tool) => tabOf(tool.kind) === tab)
   const editingId = form && 'id' in form ? form.id : null
-  const newToolLabel = kind === 'api' ? 'เพิ่ม Tool' : 'เพิ่ม MCP Tool'
+  const newToolLabel = tab === 'api' ? 'เพิ่ม Tool' : 'เพิ่ม MCP Tool'
+
+  const openNew = () => setForm({ ...EMPTY_TOOL, kind: tab === 'api' ? 'http' : 'mcp' })
 
   // ปุ่มที่กดอาจหายไปหลังบันทึกหรือลบ จึงย้ายโฟกัสมาที่ปุ่มเพิ่ม
   const focusAddButton = () => requestAnimationFrame(() => addButton.current?.focus())
@@ -29,7 +29,7 @@ export function Tools() {
     if (editingId) {
       setTools(tools.map((tool) => (tool.id === editingId ? { ...tool, ...values } : tool)))
     } else {
-      setTools([...tools, { ...values, id: crypto.randomUUID(), kind, usedBy: [], lastCalled: '' }])
+      setTools([...tools, { ...values, id: crypto.randomUUID(), usedBy: [], lastCalled: '' }])
       focusAddButton()
     }
     setForm(null)
@@ -44,15 +44,15 @@ export function Tools() {
           </p>
           <div className="row between page-head">
             <h1>ให้ Agent เรียกระบบภายนอกได้ ระหว่างหรือหลังสนทนา</h1>
-            <button ref={addButton} type="button" className="button primary" onClick={() => setForm(EMPTY)}>
+            <button ref={addButton} type="button" className="button primary" onClick={openNew}>
               + เพิ่ม Tool
             </button>
           </div>
 
-          <ChoiceGroup label="ประเภท Tool" options={TOOL_KINDS} value={kind} onChange={(id) => setKind(id as ToolKind)} />
+          <ChoiceGroup label="ประเภท Tool" options={TOOL_TABS} value={tab} onChange={(id) => setTab(id as ToolTab)} />
 
           <div className="tool-help">
-            {TOOL_KINDS.map((item) => (
+            {TOOL_TABS.map((item) => (
               <div key={item.id}>
                 <h2>{item.title}</h2>
                 <p className="muted">{item.detail}</p>
@@ -63,11 +63,11 @@ export function Tools() {
           <div className="calls-container">
             {shown.length > 0 ? (
               <table className="data-table tool-table">
-                <caption className="visually-hidden">{TOOL_KINDS.find((item) => item.id === kind)?.label}</caption>
+                <caption className="visually-hidden">{TOOL_TABS.find((item) => item.id === tab)?.label}</caption>
                 <thead>
                   <tr>
                     <th scope="col">ชื่อ</th>
-                    <th scope="col">{kind === 'api' ? 'ทำอะไร' : 'เซิร์ฟเวอร์'}</th>
+                    <th scope="col">{tab === 'api' ? 'ทำอะไร' : 'เซิร์ฟเวอร์'}</th>
                     <th scope="col" className="wide-only">ใช้โดย</th>
                     <th scope="col" className="wide-only">เรียกล่าสุด</th>
                     <th scope="col">
@@ -80,8 +80,7 @@ export function Tools() {
                     <tr key={tool.id}>
                       <th scope="row">{tool.name}</th>
                       <td>
-                        {kind === 'api' && <strong>{tool.method} </strong>}
-                        {tool.target}
+                        <strong>{describeTool(tool).prefix}</strong> {describeTool(tool).text}
                       </td>
                       <td className="wide-only">{tool.usedBy.join(', ') || '–'}</td>
                       <td className="wide-only">{tool.lastCalled || '–'}</td>
@@ -104,11 +103,11 @@ export function Tools() {
                 <span className="empty-icon">
                   <NavIcon name="tools" />
                 </span>
-                <h2>{kind === 'api' ? 'เพิ่ม Tool แรกของคุณ' : 'เชื่อมเซิร์ฟเวอร์ MCP แรกของคุณ'}</h2>
-                <button type="button" className="button primary" onClick={() => setForm(EMPTY)}>
+                <h2>{tab === 'api' ? 'เพิ่ม Tool แรกของคุณ' : 'เชื่อมเซิร์ฟเวอร์ MCP แรกของคุณ'}</h2>
+                <button type="button" className="button primary" onClick={openNew}>
                   + {newToolLabel}
                 </button>
-                {kind === 'api' && (
+                {tab === 'api' && (
                   <div className="row center">
                     <span className="muted">หรือเริ่มจากตัวอย่างสำเร็จรูป</span>
                     {TOOL_EXAMPLES.map((example) => (
@@ -123,12 +122,12 @@ export function Tools() {
           </div>
 
           {form && (
-            <ToolDialog
+            <ToolForm
               title={editingId ? 'แก้ไข Tool' : newToolLabel}
-              kind={kind}
+              isNew={!editingId}
               initial={form}
               existingNames={tools.filter((tool) => tool.id !== editingId).map((tool) => tool.name)}
-              onCancel={() => setForm(null)}
+              onClose={() => setForm(null)}
               onSave={(values) => {
                 saveTool(values)
                 notify(`${editingId ? 'บันทึก' : 'เพิ่ม'} “${values.name}” แล้ว`)

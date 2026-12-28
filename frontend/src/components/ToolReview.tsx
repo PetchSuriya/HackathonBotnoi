@@ -1,0 +1,69 @@
+import { AUTH_TYPES, PARAMETER_TYPES, TOOL_TYPES } from '../data/tools'
+import type { ToolStep, ToolValues } from '../data/tools'
+
+interface ToolReviewProps {
+  /** ผ่าน cleanTool แล้ว */
+  values: ToolValues
+  issues: { step: ToolStep; text: string }[]
+  onEdit: (step: ToolStep) => void
+}
+
+export function ToolReview({ values, issues, onEdit }: ToolReviewProps) {
+  const { kind, auth, headers, parameters } = values
+  const rows: { label: string; value: string; step: ToolStep }[] = [
+    { label: 'ประเภท', value: TOOL_TYPES.find((item) => item.id === kind)?.label ?? '', step: 'basics' },
+    { label: 'ชื่อ Tool', value: values.name || 'ยังไม่ได้ตั้ง', step: 'basics' },
+    { label: 'คำอธิบาย', value: values.description || '–', step: 'basics' },
+  ]
+  if (kind === 'http')
+    rows.push(
+      { label: 'เรียกไปที่', value: values.target ? `${values.method} ${values.target}` : 'ยังไม่ได้ใส่ URL', step: 'request' },
+      { label: 'ยืนยันตัวตน', value: AUTH_TYPES.find((item) => item.id === auth.type)?.label ?? '', step: 'request' },
+      { label: 'Headers', value: headers.map((row) => row.name).join(', ') || 'ไม่มี', step: 'request' },
+      { label: 'รอไม่เกิน', value: `${values.timeout || '–'} วินาที`, step: 'request' },
+    )
+  if (kind === 'http' || kind === 'relay')
+    rows.push({
+      label: 'พารามิเตอร์',
+      value:
+        parameters
+          .map((row) => `${row.name} (${PARAMETER_TYPES.find((type) => type.id === row.type)?.label}${row.required ? '' : ', ไม่บังคับ'})`)
+          .join(', ') || 'ไม่มี',
+      step: 'parameters',
+    })
+  if (kind === 'handoff') rows.push({ label: 'ส่งต่อให้', value: values.agents.join(', ') || 'ยังไม่ได้เลือก', step: 'agents' })
+
+  return (
+    <>
+      <h3>ตรวจสอบก่อนบันทึก</h3>
+      <dl className="review">
+        {rows.map((row) => (
+          <div key={row.label}>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+            <dd>
+              <button type="button" className="text-button" aria-label={`แก้${row.label}`} onClick={() => onEdit(row.step)}>
+                แก้
+              </button>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {issues.length > 0 && (
+        <div className="review-issues">
+          <strong>ยังบันทึกไม่ได้ เหลืออีก {issues.length} เรื่อง</strong>
+          <ul>
+            {issues.map((issue) => (
+              <li key={issue.text}>
+                {issue.text}
+                <button type="button" className="text-button" aria-label={`ไปแก้: ${issue.text}`} onClick={() => onEdit(issue.step)}>
+                  ไปแก้
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  )
+}
