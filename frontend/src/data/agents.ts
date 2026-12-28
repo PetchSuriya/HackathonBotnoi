@@ -1,6 +1,7 @@
 // ข้อมูลจำลองของหน้า Agents ชื่อและจำนวนสายตรงกับหน้า Dashboard
 // TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
 import { AGENTS, ALL, summarize } from './dashboard'
+import { loadNumbers } from './telephony'
 
 export interface Agent {
   id: string
@@ -16,12 +17,15 @@ export interface Agent {
 
 const callsToday = (agent: string) => summarize({ agent, source: ALL }, 1).total
 
+/** ตรงกับเบอร์ที่ผูกไว้ในหน้าตั้งค่าเบอร์โทรศัพท์ */
+const getChannels = (agent: string) => (loadNumbers().some((number) => number.agent === agent) ? ['เบอร์'] : [])
+
 export const INITIAL_AGENTS: Agent[] = [
   {
     id: 'botnoi',
     name: AGENTS[0],
     description: 'ยืนยันนัดหมายและแจ้งต่ออายุสมาชิก',
-    channels: ['เบอร์', 'LINE'],
+    channels: getChannels(AGENTS[0]),
     status: 'เผยแพร่แล้ว',
     language: 'ไทย',
     callsToday: callsToday(AGENTS[0]),
@@ -31,7 +35,7 @@ export const INITIAL_AGENTS: Agent[] = [
     id: 'sales',
     name: AGENTS[1],
     description: 'แนะนำแพ็กเกจและติดตามใบเสนอราคา',
-    channels: ['เบอร์'],
+    channels: getChannels(AGENTS[1]),
     status: 'เผยแพร่แล้ว',
     language: 'ไทย',
     callsToday: callsToday(AGENTS[1]),
@@ -41,7 +45,7 @@ export const INITIAL_AGENTS: Agent[] = [
     id: 'service',
     name: AGENTS[2],
     description: 'แจ้งสถานะพัสดุและสำรวจความพึงพอใจ',
-    channels: ['เบอร์', 'เว็บ'],
+    channels: getChannels(AGENTS[2]),
     status: 'เผยแพร่แล้ว',
     language: 'ไทย',
     callsToday: callsToday(AGENTS[2]),
@@ -51,7 +55,7 @@ export const INITIAL_AGENTS: Agent[] = [
     id: 'survey',
     name: 'ผู้ช่วยเก็บข้อมูล',
     description: 'เก็บข้อมูลผู้สมัครก่อนส่งให้ทีมงาน',
-    channels: ['เว็บ'],
+    channels: [],
     status: 'แบบร่าง',
     language: 'ไทย',
     callsToday: null,

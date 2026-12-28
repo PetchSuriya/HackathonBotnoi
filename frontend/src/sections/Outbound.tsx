@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { AppShell } from '../components/AppShell'
+import { Campaigns } from '../components/Campaigns'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { OutboundForm } from '../components/OutboundForm'
 import { ResultLabel } from '../components/ResultLabel'
+import { callNext, campaignName, loadCampaigns, saveCampaigns } from '../data/campaigns'
+import type { Campaign } from '../data/campaigns'
 import { formatDuration } from '../data/dashboard'
 import { RECENT_CALLS, maskPhone } from '../data/outbound'
 import type { OutboundCall } from '../data/outbound'
@@ -13,16 +16,41 @@ const TABS = [
   { id: 'campaign', label: 'แคมเปญ' },
 ]
 const DEMO_CALL_TIME = 4000
+const DEMO_CAMPAIGN_CALL_TIME = 1500
 
 /** Mockup: ไม่ได้โทรออกจริง สายใหม่จะขึ้นว่าสำเร็จเองหลังผ่านไปครู่หนึ่ง */
 export function Outbound() {
   const [tab, setTab] = useState('single')
   const [numbers, setNumbers] = useState(loadNumbers)
   const [calls, setCalls] = useState(RECENT_CALLS)
+  const [campaigns, setCampaigns] = useState(loadCampaigns)
 
-  const callerNumber = numbers.find((item) => item.outbound)?.number ?? ''
+  const outboundNumbers = numbers.filter((item) => item.outbound).map((item) => item.number)
+  const callerNumber = outboundNumbers[0] ?? ''
+  const running = campaigns.find((item) => item.status === 'running')
   const isCalling = calls.some((call) => call.status === 'กำลังโทร')
-  const blockedReason = !callerNumber ? 'ปิดอยู่: ยังไม่มีเบอร์สำหรับโทรออก' : isCalling ? 'กำลังโทรอยู่ โทรพร้อมกันได้ 1 สาย' : ''
+  const busyReason = running
+    ? `แคมเปญ “${campaignName(running)}” กำลังโทรอยู่ โทรพร้อมกันได้ 1 สาย`
+    : isCalling
+      ? 'กำลังโทรอยู่ โทรพร้อมกันได้ 1 สาย'
+      : ''
+  const blockedReason = callerNumber ? busyReason : 'ปิดอยู่: ยังไม่มีเบอร์สำหรับโทรออก'
+
+  const updateCampaigns = (next: Campaign[]) => {
+    setCampaigns(next)
+    saveCampaigns(next)
+  }
+
+  // จำลองการโทรทีละคนแบบเร่งเวลา
+  useEffect(() => {
+    if (!running) return
+    const timer = setTimeout(() => {
+      const next = campaigns.map((item) => (item.id === running.id ? callNext(item) : item))
+      setCampaigns(next)
+      saveCampaigns(next)
+    }, DEMO_CAMPAIGN_CALL_TIME)
+    return () => clearTimeout(timer)
+  }, [campaigns, running])
 
   // กดย้อนกลับมาจากหน้าตั้งค่าเบอร์ เบราว์เซอร์อาจแสดงหน้าเดิมที่จำไว้ จึงอ่านเบอร์ใหม่
   useEffect(() => {
@@ -104,9 +132,7 @@ export function Outbound() {
               </div>
             </div>
           ) : (
-            <div className="coming-soon">
-              <p>แคมเปญใช้โทรหาลูกค้าหลายคนในครั้งเดียว ส่วนนี้ยังไม่เปิดใช้งานในตัวอย่างนี้</p>
-            </div>
+            <Campaigns campaigns={campaigns} outboundNumbers={outboundNumbers} busyReason={busyReason} onChange={updateCampaigns} notify={notify} />
           )}
         </>
       )}

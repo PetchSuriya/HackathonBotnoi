@@ -5,11 +5,14 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 const END = Date.UTC(2026, 11, 1) // วันสุดท้ายของข้อมูลคือ 30 พ.ย. 2026
 const HISTORY_DAYS = 366
+const LONGEST_CALL_MINUTES = 6
 
 export const ALL = 'ทั้งหมด'
 export const AGENTS = ['น้องบอทน้อย', 'ฝ่ายขาย', 'บริการลูกค้า']
 export const SOURCES = ['Outbound', 'Preview']
 export const CREDIT_LEFT = 5000
+// TODO: ใส่อัตราค่าโทรจริง
+export const BAHT_PER_MINUTE = 1.5
 
 export type Granularity = 'hour' | 'day' | 'week' | 'month'
 
@@ -60,6 +63,8 @@ export interface CallRecord {
   seconds: number
   waiting: number
   analysisFailed: number
+  /** นาทีที่เริ่มของแต่ละสายในชั่วโมงนั้น */
+  minutes: number[]
 }
 
 export function noise(seed: number) {
@@ -69,7 +74,7 @@ export function noise(seed: number) {
 
 function createRecords() {
   const records: CallRecord[] = []
-  let seed = 1
+  let seed = 39000 // ชุดที่สัปดาห์ล่าสุดดีกว่าช่วงก่อนเล็กน้อย
   for (let hour = 0; hour < HISTORY_DAYS * 24; hour++) {
     const time = END - HISTORY_DAYS * DAY + hour * HOUR
     const date = new Date(time)
@@ -81,18 +86,30 @@ function createRecords() {
     const isLastWeek = hour >= (HISTORY_DAYS - 7) * 24
     const growth = 0.7 + (0.5 * hour) / (HISTORY_DAYS * 24)
 
-    AGENTS.forEach((agent, a) => {
-      SOURCES.forEach((source, s) => {
-        const volume = [11, 8, 6][a] * [1, 0.45][s] * dayWeight * hourWeight * growth
-        const total = Math.round(volume * (0.6 + 0.8 * noise(seed++)))
-        const rate = [0.78, 0.66, 0.72][a] + 0.08 * (growth - 0.7) * 2 + 0.16 * (noise(seed++) - 0.5) + (isLastWeek ? 0.04 : 0)
-        const success = Math.min(total, Math.round(total * rate))
-        const seconds = Math.round(total * ([128, 164, 146][a] - 24 * (growth - 0.7) + 30 * noise(seed++)))
-        const waiting = Math.min(total, Math.round(total * 0.14 * noise(seed++) + 0.12))
-        const analysisFailed = Math.min(total - waiting, noise(seed++) > 0.86 ? 1 : 0)
-        records.push({ time, agent, source, total, success, seconds, waiting, analysisFailed })
-      })
-    })
+    const hourRecords = AGENTS.flatMap((agent, a) =>
+      SOURCES.map((source, s): CallRecord => {
+        const volume = [0.6, 0.44, 0.33][a] * [1, 0.45][s] * dayWeight * hourWeight * growth
+        const total = Math.floor(volume + noise(seed++))
+        const rate = [0.78, 0.66, 0.72][a] + 0.08 * (growth - 0.7) * 2 + (isLastWeek ? 0.04 : 0)
+        const averageSeconds = ([128, 164, 146][a] - 24 * (growth - 0.7)) * (0.6 + 0.8 * noise(seed++))
+        const record = { time, agent, source, total, success: 0, seconds: Math.round(total * averageSeconds), waiting: 0, analysisFailed: 0, minutes: [] as number[] }
+        for (let i = 0; i < total; i++) {
+          if (noise(seed++) < rate) record.success++
+          const analysis = noise(seed++)
+          if (analysis < 0.07) record.waiting++
+          else if (analysis < 0.1) record.analysisFailed++
+        }
+        return record
+      }),
+    )
+    // รับได้ทีละสาย จึงแบ่งชั่วโมงเป็นช่วงเท่า ๆ กันให้แต่ละสายไม่ซ้อนกัน
+    const order = hourRecords
+      .flatMap((record) => Array.from({ length: record.total }, () => record))
+      .map((record) => ({ record, position: noise(seed++) }))
+      .sort((x, y) => x.position - y.position)
+    const slot = 60 / order.length
+    order.forEach(({ record }, i) => record.minutes.push(Math.floor(i * slot + noise(seed++) * (slot - LONGEST_CALL_MINUTES))))
+    records.push(...hourRecords)
   }
   return records
 }

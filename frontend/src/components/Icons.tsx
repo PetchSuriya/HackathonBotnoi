@@ -86,6 +86,7 @@ const NAV_PATHS = {
   search: 'M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M16 16l4.5 4.5',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   user: 'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0',
+  logout: 'M10 4H5v16h5M9 12h11M16 8l4 4-4 4',
   menu: 'M4 6h16M4 12h16M4 18h16',
   close: 'M6 6l12 12M18 6 6 18',
   collapse: 'M11 6l-6 6 6 6M19 6l-6 6 6 6',

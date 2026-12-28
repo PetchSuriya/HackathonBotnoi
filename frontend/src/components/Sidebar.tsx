@@ -136,6 +136,11 @@ export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
         <div className="side-foot">
           {item('การแจ้งเตือน', 'bell', 'การแจ้งเตือน')}
           {item('บัญชีผู้ใช้', 'user', 'เมนูบัญชี')}
+          {/* TODO: ล้าง session จริงก่อนไปหน้าเข้าสู่ระบบ */}
+          <a className="side-item" href="/login.html" title={collapsed ? 'ออกจากระบบ' : undefined}>
+            <NavIcon name="logout" />
+            <span>ออกจากระบบ</span>
+          </a>
         </div>
       </aside>
     </>

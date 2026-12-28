@@ -630,6 +630,59 @@ section.cta { max-width: none; background: var(--surface); }
   .test-history ul { display: grid; grid-template-columns: minmax(0, 1fr); overflow: visible; }
 }
 
+/* Campaigns */
+.campaigns { margin-top: 24px; }
+.campaigns .crumb { white-space: nowrap; }
+.campaign-list { display: grid; gap: 16px; margin-top: 20px; }
+.campaign-list li { display: grid; gap: 8px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 24px; overflow-wrap: anywhere; }
+.campaign-list .text-button, .drawer .text-button { min-height: 44px; }
+.campaign-list .usage { max-width: 420px; }
+.drawer { width: min(760px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border-radius: 24px 0 0 24px; overflow: hidden; }
+.drawer[open] { display: flex; flex-direction: column; }
+.dashboard .drawer h2 { margin: 0; padding: 24px 80px 12px 28px; }
+.drawer-close { position: absolute; top: 18px; right: 20px; }
+.campaign-steps { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 28px 16px; border-bottom: 1px solid var(--line); }
+.campaign-steps .button { padding: 7px 16px; border-color: var(--line); }
+.campaign-steps [aria-current] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.drawer-body { flex: 1; min-height: 0; padding: 24px 28px; outline: 0; overflow-y: auto; }
+.drawer-body h3 { margin-bottom: 12px; font-size: 1.15rem; }
+.drawer-body .field-hint + h3 { margin-top: 32px; }
+.drawer-body .file-drop { margin: 0 0 8px; }
+.drawer-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding: 16px 28px; border-top: 1px solid var(--line); }
+.foot-back, .drawer-foot strong { margin-right: auto; }
+.field-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); column-gap: 16px; }
+.field textarea { display: block; width: 100%; margin: 4px 0 12px; padding: 10px 16px; border: 1px solid var(--mid); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; font-weight: 400; resize: vertical; }
+.field textarea::placeholder { color: var(--muted); opacity: 1; }
+.more-settings { margin-top: 8px; }
+.more-settings summary { width: fit-content; padding: 8px 0; color: var(--accent); font-weight: 500; cursor: pointer; }
+.contact-count { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 20px; }
+.invalid-rows { margin-top: 4px; color: var(--muted); font-size: 0.95rem; overflow-wrap: anywhere; }
+.contact-table { margin: 16px 0 8px; }
+.contact-table td:last-child { white-space: normal; overflow-wrap: anywhere; }
+.dialog .weekdays { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 16px 0 0; }
+.weekdays legend { padding: 0; font-weight: 500; }
+.estimate { display: grid; gap: 4px; margin-top: 24px; padding: 16px 20px; border-radius: 16px; background: var(--surface); }
+.estimate a, .review-issues a { text-decoration: underline; }
+.review { margin: 0; }
+.review > div { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; border-bottom: 1px solid var(--line); }
+.review dt { color: var(--muted); }
+.review dd { margin: 0; overflow-wrap: anywhere; }
+.review-issues { margin-top: 20px; padding: 16px 20px; border: 1px solid var(--danger); border-radius: 16px; }
+.review-issues strong { color: #a34a22; }
+.review-issues li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 44px; }
+@media (max-width: 720px) {
+  .drawer { border-radius: 0; }
+  .dashboard .drawer h2 { padding: 16px 64px 8px 16px; }
+  .drawer-close { top: 8px; right: 8px; }
+  .campaign-steps { display: grid; grid-template-columns: 1fr 1fr; padding: 4px 16px 12px; }
+  .campaign-steps .button { width: 100%; padding-inline: 8px; }
+  .drawer-body { padding: 20px 16px; }
+  .drawer-foot { gap: 8px; padding: 12px 16px; }
+  .drawer-foot .button { padding-inline: 16px; }
+  .review > div { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; }
+  .review dt { grid-column: 1 / -1; }
+}
+
 .toast .text-button { flex: none; }
 .toast { overflow-wrap: anywhere; position: fixed; bottom: 24px; left: 50%; z-index: 20; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 32px); padding: 10px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 0 8px 24px rgb(21 47 75 / 0.2); transform: translateX(-50%); }
 

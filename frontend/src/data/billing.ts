@@ -8,10 +8,15 @@ export const BALANCE = { total: CREDIT_LEFT, plan: 0, topUp: CREDIT_LEFT }
 const CREDITS_PER_MINUTE = { most: 300, least: 185 }
 const CALL_MINUTES = 3
 
-/** แปลงเครดิตเป็นนาทีและจำนวนสาย ช่วงต่ำ–สูงขึ้นกับโมเดลเสียง */
+/** นาทีที่โทรได้ ช่วงต่ำ–สูงขึ้นกับโมเดลเสียง */
+export const creditMinutes = (credits: number) => ({
+  low: Math.floor(credits / CREDITS_PER_MINUTE.most),
+  high: Math.floor(credits / CREDITS_PER_MINUTE.least),
+})
+
+/** แปลงเครดิตเป็นนาทีและจำนวนสาย */
 export function estimate(credits: number) {
-  const low = Math.floor(credits / CREDITS_PER_MINUTE.most)
-  const high = Math.floor(credits / CREDITS_PER_MINUTE.least)
+  const { low, high } = creditMinutes(credits)
   return {
     minutes: `${low.toLocaleString()}–${high.toLocaleString()}`,
     calls: `${Math.floor(low / CALL_MINUTES).toLocaleString()}–${Math.floor(high / CALL_MINUTES).toLocaleString()}`,
@@ -100,8 +105,9 @@ export function recommend({ calls, frequency, team }: Answers): Recommendation |
   return { billing: 'monthly', offerId: 'lite', name: 'Lite', reason: 'เริ่มต้นเล็ก ๆ ด้วยค่าใช้จ่ายต่ำสุด' }
 }
 
+// ยอดรวมพอกับค่าใช้จ่ายในหน้า Dashboard ช่วงเดียวกัน
 export const PAYMENTS = [
-  { id: 1, date: '21 พ.ย. 2569', item: 'เติมเงิน', amount: '฿1,000' },
-  { id: 2, date: '3 พ.ย. 2569', item: 'เติมเงิน', amount: '฿500' },
-  { id: 3, date: '12 ต.ค. 2569', item: 'เติมเงิน', amount: '฿1,000' },
+  { id: 1, date: '26 พ.ย. 2569', item: 'เติมเงิน', amount: '฿500' },
+  { id: 2, date: '12 ต.ค. 2569', item: 'เติมเงิน', amount: '฿3,000' },
+  { id: 3, date: '29 ส.ค. 2569', item: 'เติมเงิน', amount: '฿3,000' },
 ]

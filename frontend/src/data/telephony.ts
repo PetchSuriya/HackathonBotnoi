@@ -34,10 +34,10 @@ export interface PhoneNumber {
   outbound: boolean
 }
 
-const INITIAL_NUMBERS: PhoneNumber[] = PHONE_LINES.map((line) => ({
+const INITIAL_NUMBERS: PhoneNumber[] = PHONE_LINES.map((line, index) => ({
   number: line.label,
   agent: line.agent,
-  outbound: false,
+  outbound: index === 0,
 }))
 
 // Mockup: จำเบอร์ไว้ในแท็บนี้ เพื่อให้หน้าช่องทาง ตั้งค่าเบอร์ และโทรออกเห็นข้อมูลตรงกัน

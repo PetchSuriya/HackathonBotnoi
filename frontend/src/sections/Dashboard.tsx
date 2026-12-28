@@ -4,7 +4,7 @@ import { AreaChart } from '../components/AreaChart'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { Select } from '../components/Select'
 import { ShareCard } from '../components/ShareCard'
-import { AGENTS, ALL, CREDIT_LEFT, METRICS, RANGES, SOURCES, formatDuration, getSeries, summarize } from '../data/dashboard'
+import { AGENTS, ALL, BAHT_PER_MINUTE, CREDIT_LEFT, METRICS, RANGES, SOURCES, formatDuration, getSeries, summarize } from '../data/dashboard'
 import type { Granularity, Metric } from '../data/dashboard'
 
 const GRANULARITIES: { id: Granularity; label: string }[] = [
@@ -13,7 +13,6 @@ const GRANULARITIES: { id: Granularity; label: string }[] = [
   { id: 'week', label: 'สัปดาห์' },
   { id: 'month', label: 'เดือน' },
 ]
-const BAHT_PER_MINUTE = 1.5
 
 function getHeadline(rate: number, change: number) {
   if (change > 0) return `สายช่วงนี้ไปได้ดี — สำเร็จ ${rate}% สูงกว่าช่วงก่อน`

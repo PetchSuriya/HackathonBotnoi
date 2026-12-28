@@ -4,12 +4,14 @@ import type { ReactNode } from 'react'
 interface DialogProps {
   title: string
   children: ReactNode
+  /** แผงเต็มความสูงด้านขวา สำหรับฟอร์มยาว */
+  drawer?: boolean
   /** เรียกเมื่อกด Esc */
   onClose: () => void
 }
 
 /** เปิดทันทีที่แสดง และคืนโฟกัสให้ปุ่มเดิมเมื่อเอาออก */
-export function Dialog({ title, children, onClose }: DialogProps) {
+export function Dialog({ title, children, drawer = false, onClose }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
   useLayoutEffect(() => {
@@ -21,7 +23,7 @@ export function Dialog({ title, children, onClose }: DialogProps) {
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={drawer ? 'dialog drawer' : 'dialog'}
       aria-labelledby="dialog-title"
       onCancel={(event) => {
         event.preventDefault()

@@ -119,7 +119,7 @@ export function getCalls(agent: string, days: number): Call[] {
       const order = (i + Math.floor(record.total / 2)) % record.total
       return {
         id: String(seed),
-        time: record.time + Math.floor(noise(seed + 0.2) * 60) * 60_000,
+        time: record.time + record.minutes[i] * 60_000,
         phone: `${pick(PREFIXES, seed + 0.3)}-xxx-${String(Math.floor(noise(seed + 0.4) * 10_000)).padStart(4, '0')}`,
         customer: `คุณ${pick(NAMES, seed + 0.5)}`,
         agent: record.agent,

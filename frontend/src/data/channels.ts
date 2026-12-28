@@ -21,6 +21,7 @@ export const PHONE_ID = 'phone'
 export const PHONE_LINES: Channel['lines'] = [
   { label: '02-xxx-1188', agent: AGENTS[0] },
   { label: '02-xxx-4520', agent: AGENTS[1] },
+  { label: '02-xxx-7305', agent: AGENTS[2] },
 ]
 
 export const INITIAL_CHANNELS: Channel[] = [
