@@ -6,7 +6,8 @@ import type { PageName } from './Sidebar'
 
 interface AppShellProps {
   page: PageName
-  children: ReactNode
+  /** ใช้แบบฟังก์ชันเมื่อหน้านั้นต้องแสดงข้อความแจ้งเตือนเอง */
+  children: ReactNode | ((notify: (message: string) => void) => ReactNode)
 }
 
 /** โครงของทุกหน้าหลังเข้าสู่ระบบ: แถบเมนู แถบบนของจอเล็ก และข้อความแจ้งเตือน */
@@ -50,7 +51,7 @@ export function AppShell({ page, children }: AppShellProps) {
           </a>
         </header>
 
-        <main className="container">{children}</main>
+        <main className="container">{typeof children === 'function' ? children(setNotice) : children}</main>
       </div>
 
       <p className={notice ? 'toast' : undefined} role="status">

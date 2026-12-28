@@ -97,7 +97,7 @@ export function Analysis() {
         {selected ? (
           <div className="calls">
             <div ref={table}>
-              <table className="call-table">
+              <table className="data-table call-table">
                 <caption>รายการสาย กดแถวเพื่อดูรายละเอียด</caption>
                 <thead>
                   <tr>

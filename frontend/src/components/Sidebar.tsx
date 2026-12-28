@@ -6,13 +6,13 @@ import type { NavIconName } from './Icons'
 const PAGES = [
   { label: 'Dashboard', icon: 'dashboard', href: '/dashboard.html' },
   { label: 'Analysis', icon: 'analysis', href: '/analysis.html' },
+  { label: 'Agents', icon: 'agents', href: '/agents.html' },
 ] as const
 
 export type PageName = (typeof PAGES)[number]['label']
 
 // เมนูที่ยังไม่มีหน้าปลายทาง
 const OTHER_PAGES: { label: string; icon: NavIconName }[] = [
-  { label: 'Agents', icon: 'agents' },
   { label: 'Tools', icon: 'tools' },
   { label: 'Knowledge', icon: 'knowledge' },
   { label: 'ช่องทาง', icon: 'channels' },
