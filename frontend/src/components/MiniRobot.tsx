@@ -1,57 +1,69 @@
 import { useLookAtPointer } from './motion'
 
-/** ตัวหุ่นยนต์จากโลโก้ ใช้ในหน้าแรกและหน้าเข้าสู่ระบบ */
+/** ตัวหุ่นยนต์จากโลโก้แบบจิบิ หัวโต ตัวเล็ก ตากลมโต ใช้ทุกหน้าที่มีหุ่นยนต์ตัวนี้ */
 export function RobotFigure() {
   return (
     <svg className="robot" viewBox="0 0 160 200" aria-hidden="true">
       <defs>
         <linearGradient id="robot-blue" x1="0.2" y1="0" x2="0.7" y2="1">
-          <stop offset="0" stopColor="#7ae0ff" />
-          <stop offset="0.45" stopColor="#00bfff" />
-          <stop offset="1" stopColor="#0b86cf" />
+          <stop offset="0" stopColor="#8be6ff" />
+          <stop offset="0.45" stopColor="#1cc3ff" />
+          <stop offset="1" stopColor="#1492dc" />
         </linearGradient>
-        <radialGradient id="robot-white" cx="0.35" cy="0.2" r="1">
-          <stop offset="0.3" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#c3dff2" />
+        <radialGradient id="robot-white" cx="0.4" cy="0.2" r="1">
+          <stop offset="0.45" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#cfe5f5" />
         </radialGradient>
         <radialGradient id="robot-ball" cx="0.35" cy="0.3" r="0.8">
           <stop offset="0" stopColor="#a5ecff" />
           <stop offset="0.5" stopColor="#00bfff" />
           <stop offset="1" stopColor="#0b86cf" />
         </radialGradient>
+        {/* ตาไล่จากเข้มบนลงสว่างล่าง ให้ดูใสเป็นประกาย */}
+        <linearGradient id="robot-eye" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.1" stopColor="#123a63" />
+          <stop offset="0.6" stopColor="#0b7fc9" />
+          <stop offset="1" stopColor="#4fdcff" />
+        </linearGradient>
       </defs>
 
-      <ellipse className="robot-shadow" cx="80" cy="192" rx="34" ry="5" />
+      <ellipse className="robot-shadow" cx="80" cy="193" rx="32" ry="5" />
       <g className="robot-float">
-        <rect x="57" y="164" width="18" height="17" rx="8" fill="url(#robot-blue)" />
-        <rect x="85" y="164" width="18" height="17" rx="8" fill="url(#robot-blue)" />
-        <rect className="robot-arm" x="35" y="126" width="15" height="36" rx="7.5" fill="url(#robot-blue)" />
-        <rect className="robot-arm wave" x="110" y="126" width="15" height="36" rx="7.5" fill="url(#robot-blue)" />
-        <rect x="47" y="116" width="66" height="56" rx="25" fill="url(#robot-white)" />
-        <circle className="robot-heart" cx="80" cy="146" r="8" fill="url(#robot-ball)" />
+        <ellipse cx="67" cy="179" rx="13" ry="9" fill="url(#robot-blue)" />
+        <ellipse cx="93" cy="179" rx="13" ry="9" fill="url(#robot-blue)" />
+        <path d="M80 130c19 0 28 13 28 27 0 14-11 21-28 21s-28-7-28-21c0-14 9-27 28-27z" fill="url(#robot-white)" />
+        <circle className="robot-heart" cx="80" cy="159" r="7" fill="url(#robot-ball)" />
 
         <g className="robot-head">
-          <path d="M80 18v20" stroke="#0b86cf" strokeWidth="5" />
-          <circle className="robot-antenna" cx="80" cy="14" r="9" fill="url(#robot-ball)" />
-          <rect x="8" y="62" width="14" height="30" rx="7" fill="url(#robot-blue)" />
-          <rect x="138" y="62" width="14" height="30" rx="7" fill="url(#robot-blue)" />
-          <rect x="17" y="31" width="126" height="92" rx="40" fill="url(#robot-blue)" />
-          <path d="M36 50c7-9 16-12 28-12" fill="none" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+          <path d="M80 30q-1-8 3-13" fill="none" stroke="#1492dc" strokeWidth="5" strokeLinecap="round" />
+          <circle className="robot-antenna" cx="84" cy="12" r="9" fill="url(#robot-ball)" />
+          <rect x="1" y="72" width="18" height="34" rx="9" fill="url(#robot-blue)" />
+          <rect x="141" y="72" width="18" height="34" rx="9" fill="url(#robot-blue)" />
+          <rect x="9" y="27" width="142" height="114" rx="54" fill="url(#robot-blue)" />
+          <path d="M33 52c8-10 18-15 32-16" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" opacity="0.7" />
           <g className="robot-face">
-            <rect x="29" y="43" width="102" height="68" rx="28" fill="url(#robot-white)" />
+            <rect x="21" y="50" width="118" height="80" rx="38" fill="url(#robot-white)" />
+            <ellipse cx="37" cy="108" rx="9" ry="5.5" fill="#ff9fb8" opacity="0.65" />
+            <ellipse cx="123" cy="108" rx="9" ry="5.5" fill="#ff9fb8" opacity="0.65" />
             <g className="robot-eyes">
               <g className="robot-blink">
-                <ellipse cx="55" cy="74" rx="8.5" ry="9.5" fill="url(#robot-ball)" />
-                <ellipse cx="105" cy="74" rx="8.5" ry="9.5" fill="url(#robot-ball)" />
-                <circle cx="52" cy="70" r="2.6" fill="#ffffff" />
-                <circle cx="102" cy="70" r="2.6" fill="#ffffff" />
+                <ellipse cx="54" cy="87" rx="12.5" ry="16" fill="url(#robot-eye)" />
+                <ellipse cx="106" cy="87" rx="12.5" ry="16" fill="url(#robot-eye)" />
+                <circle cx="50" cy="80" r="5" fill="#ffffff" />
+                <circle cx="102" cy="80" r="5" fill="#ffffff" />
+                <circle cx="59" cy="94" r="2.6" fill="#ffffff" opacity="0.9" />
+                <circle cx="111" cy="94" r="2.6" fill="#ffffff" opacity="0.9" />
               </g>
             </g>
-            <path className="robot-happy" d="M46 78q9-13 18 0M96 78q9-13 18 0" fill="none" stroke="#00a5e6" strokeWidth="5" strokeLinecap="round" />
-            <path className="robot-smile" d="M72 90q8 7 16 0" fill="none" stroke="#0b86cf" strokeWidth="3.5" strokeLinecap="round" />
-            <ellipse className="robot-mouth" cx="80" cy="93" rx="8" ry="6" fill="#0b86cf" />
+            <path className="robot-happy" d="M42 93q12-18 24 0M94 93q12-18 24 0" fill="none" stroke="#0b7fc9" strokeWidth="6" strokeLinecap="round" />
+            <path className="robot-smile" d="M73 107q7 7 14 0" fill="none" stroke="#0b6cab" strokeWidth="3.5" strokeLinecap="round" />
+            <ellipse className="robot-mouth" cx="80" cy="111" rx="7.5" ry="6.5" fill="#0b6cab" />
           </g>
         </g>
+
+        {/* แขนอยู่หน้าหัว ไม่งั้นหัวที่โตจะบังมือตอนโบก */}
+        <rect className="robot-arm" x="42" y="140" width="15" height="28" rx="7.5" fill="url(#robot-blue)" />
+        <rect className="robot-arm wave" x="103" y="140" width="15" height="28" rx="7.5" fill="url(#robot-blue)" />
       </g>
     </svg>
   )

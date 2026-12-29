@@ -44,7 +44,7 @@ export function Tools() {
   }
 
   return (
-    <AppShell page="Tools">
+    <AppShell page="Tools" width="wide">
       {(notify) => (
         <>
           <p className="row muted">

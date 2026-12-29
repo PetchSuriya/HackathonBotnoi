@@ -8,12 +8,14 @@ import { Logo } from './Logo'
 interface AppShellProps {
   mode?: Mode
   page: PageName
+  /** ความกว้างสูงสุดของเนื้อหา: ปกติสำหรับฟอร์ม wide สำหรับตาราง full สำหรับหน้าข้อมูลเยอะ */
+  width?: 'wide' | 'full'
   /** ใช้แบบฟังก์ชันเมื่อหน้านั้นต้องแสดงข้อความแจ้งเตือนเอง */
   children: ReactNode | ((notify: (message: string) => void) => ReactNode)
 }
 
 /** โครงของทุกหน้าหลังเข้าสู่ระบบ: แถบเมนู แถบบนของจอเล็ก และข้อความแจ้งเตือน */
-export function AppShell({ mode = 'voice', page, children }: AppShellProps) {
+export function AppShell({ mode = 'voice', page, width, children }: AppShellProps) {
   const [notice, setNotice] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -52,7 +54,7 @@ export function AppShell({ mode = 'voice', page, children }: AppShellProps) {
           <Logo />
         </header>
 
-        <main className="container">{typeof children === 'function' ? children(setNotice) : children}</main>
+        <main className={width ? `container ${width}` : 'container'}>{typeof children === 'function' ? children(setNotice) : children}</main>
       </div>
 
       <p className={notice ? 'toast' : undefined} role="status">

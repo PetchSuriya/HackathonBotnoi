@@ -66,7 +66,7 @@ export function Knowledge() {
   }
 
   return (
-    <AppShell page="Knowledge">
+    <AppShell page="Knowledge" width="wide">
       {(notify) => (
         <>
           <p className="row muted">

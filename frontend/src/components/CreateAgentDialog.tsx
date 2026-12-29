@@ -8,14 +8,16 @@ import { Dialog } from './Dialog'
 interface CreateAgentDialogProps {
   /** สร้างเองเลย ไม่ต้องเลือกวิธีเริ่ม */
   manual?: boolean
+  /** วิธีเริ่มที่เลือกมาให้แล้ว เป็น id ใน START_OPTIONS */
+  initialStart?: string
   existingNames: string[]
   onCancel: () => void
   /** text คือคำทักทายและคำสั่งตั้งต้นตามวิธีเริ่มที่เลือก */
   onCreate: (name: string, description: string, start: string, text: StartText) => void
 }
 
-export function CreateAgentDialog({ manual = false, existingNames, onCancel, onCreate }: CreateAgentDialogProps) {
-  const [start, setStart] = useState(START_OPTIONS[0].id)
+export function CreateAgentDialog({ manual = false, initialStart = START_OPTIONS[0].id, existingNames, onCancel, onCreate }: CreateAgentDialogProps) {
+  const [start, setStart] = useState(initialStart)
   const [template, setTemplate] = useState(TEMPLATES[0])
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')

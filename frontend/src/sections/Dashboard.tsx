@@ -143,7 +143,7 @@ export function Dashboard() {
   }
 
   return (
-    <AppShell page="Dashboard">
+    <AppShell page="Dashboard" width="full">
       <DashboardHero rate={rate} change={rateChange} total={current.total} busiest={findBusiestDay(hourCounts)} tips={tips} />
 
       <div className="filters">

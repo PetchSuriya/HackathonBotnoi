@@ -4,6 +4,8 @@ import { AGENTS, SOURCES, getRecords, noise } from './dashboard'
 
 export type Result = 'สำเร็จ' | 'ส่งต่อ' | 'ไม่สำเร็จ'
 export const RESULTS: Result[] = ['สำเร็จ', 'ส่งต่อ', 'ไม่สำเร็จ']
+/** ชื่อ class ของสีใน index.css */
+export const RESULT_COLORS: Record<Result, string> = { สำเร็จ: 'success', ส่งต่อ: 'second', ไม่สำเร็จ: 'failed' }
 
 export interface Call {
   id: string
@@ -25,7 +27,7 @@ export interface Line {
 
 export interface CallDetail {
   summary: string
-  fields: { label: string; value: string }[]
+  fields: { label: string; value: string; icon: 'user' | 'target' | 'calendar' | 'smile' }[]
   lines: Line[]
 }
 
@@ -152,10 +154,10 @@ export function getCallDetail(call: Call): CallDetail {
   return {
     summary,
     fields: [
-      { label: 'ชื่อ', value: call.customer },
-      { label: 'ความต้องการ', value: need },
-      { label: 'นัดหมาย', value: call.result === 'สำเร็จ' ? topic.appointment : 'ไม่มี' },
-      { label: 'ความรู้สึก', value: feeling },
+      { label: 'ชื่อ', value: call.customer, icon: 'user' },
+      { label: 'ความต้องการ', value: need, icon: 'target' },
+      { label: 'นัดหมาย', value: call.result === 'สำเร็จ' ? topic.appointment : 'ไม่มี', icon: 'calendar' },
+      { label: 'ความรู้สึก', value: feeling, icon: 'smile' },
     ],
     lines: getTexts(topic, call.result).map((text, i) => ({ speaker: i % 2 ? 'ลูกค้า' : 'บอท', text })),
   }
@@ -178,5 +180,9 @@ export function searchCalls(calls: Call[], query: string) {
   )
 }
 
+export const formatClock = (time: number) =>
+  new Date(time).toLocaleTimeString('th-TH', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' })
+export const formatDay = (time: number) =>
+  new Date(time).toLocaleDateString('th-TH', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' })
 export const formatTime = (time: number) =>
   new Date(time).toLocaleString('th-TH', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })

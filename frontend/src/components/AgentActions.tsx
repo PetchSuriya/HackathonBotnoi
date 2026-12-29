@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 interface AgentActionsProps {
   name: string
-  editHref: string
+  /** ไม่ใส่เมื่อมีปุ่มแก้ไขอยู่ที่อื่นแล้ว */
+  editHref?: string
   onDelete: () => void
 }
 
-/** ปุ่มแก้ไข และเมนู ··· ที่ใช้ลบ */
+/** ลิงก์แก้ไข และเมนู ··· ที่ใช้ลบ */
 export function AgentActions({ name, editHref, onDelete }: AgentActionsProps) {
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLDivElement>(null)
@@ -32,9 +33,11 @@ export function AgentActions({ name, editHref, onDelete }: AgentActionsProps) {
 
   return (
     <div className="agent-actions">
-      <a className="crumb" aria-label={`แก้ไข ${name}`} href={editHref}>
-        แก้ไข
-      </a>
+      {editHref && (
+        <a className="crumb" aria-label={`แก้ไข ${name}`} href={editHref}>
+          แก้ไข
+        </a>
+      )}
       <div ref={menu} className="more">
         <button
           ref={toggle}

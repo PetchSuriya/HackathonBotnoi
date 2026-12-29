@@ -119,6 +119,12 @@ const NAV_PATHS = {
   card: 'M3 6h18v13H3zM3 10.5h18M7 15h4',
   menu: 'M4 6h16M4 12h16M4 18h16',
   close: 'M6 6l12 12M18 6 6 18',
+  calendar: 'M4 6h16v14H4zM4 10.5h16M8 3.5V8M16 3.5V8',
+  smile: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 14.5a5 5 0 0 0 8 0M9 9.5v.5M15 9.5v.5',
+  target: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+  download: 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 20h16',
+  up: 'M6 15l6-6 6 6',
+  down: 'M6 9l6 6 6-6',
   collapse: 'M11 6l-6 6 6 6M19 6l-6 6 6 6',
   expand: 'M13 6l6 6-6 6M5 6l6 6-6 6',
 }

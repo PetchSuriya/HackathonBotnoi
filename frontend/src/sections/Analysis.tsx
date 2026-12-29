@@ -1,9 +1,12 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { AppShell } from '../components/AppShell'
+import { CallList } from '../components/CallList'
 import { CallPanel } from '../components/CallPanel'
-import { ResultLabel } from '../components/ResultLabel'
+import { NavIcon } from '../components/Icons'
+import { RobotFigure } from '../components/MiniRobot'
+import { ResultTabs } from '../components/ResultTabs'
 import { Select } from '../components/Select'
-import { RESULTS, formatTime, getCalls, searchCalls } from '../data/analysis'
+import { formatTime, getCalls, searchCalls } from '../data/analysis'
 import type { Call } from '../data/analysis'
 import { AGENTS, ALL, RANGES, formatDuration } from '../data/dashboard'
 
@@ -48,16 +51,18 @@ export function Analysis() {
   const panelHeading = useRef<HTMLHeadingElement>(null)
 
   const query = useDeferredValue(filter.query)
-  const days = (RANGES.find((item) => item.label === filter.range) ?? RANGES[0]).days
-  const allCalls = useMemo(() => getCalls(filter.agent, days), [filter.agent, days])
+  const range = RANGES.find((item) => item.label === filter.range) ?? RANGES[0]
+  const allCalls = useMemo(() => getCalls(filter.agent, range.days), [filter.agent, range])
+  const found = useMemo(() => searchCalls(allCalls, query), [allCalls, query])
   const calls = useMemo(
-    () => searchCalls(allCalls, query).filter((call) => filter.result === ALL || call.result === filter.result),
-    [allCalls, query, filter.result],
+    () => (filter.result === ALL ? found : found.filter((call) => call.result === filter.result)),
+    [found, filter.result],
   )
 
   const pageCount = Math.max(1, Math.ceil(calls.length / PAGE_SIZE))
   const rows = calls.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
   const selected = rows.find((call) => call.id === selectedId) ?? rows[0]
+  const selectedIndex = calls.indexOf(selected)
 
   const updateFilter = (change: Partial<typeof NO_FILTER>) => {
     setFilter({ ...filter, ...change })
@@ -76,91 +81,80 @@ export function Analysis() {
     })
   }
 
+  /** ไปสายที่ index ของรายการที่กรองไว้ เปลี่ยนหน้าให้ถ้าจำเป็น */
+  const goTo = (index: number) => {
+    if (!calls[index]) return undefined
+    return () => {
+      setPage(Math.floor(index / PAGE_SIZE))
+      setSelectedId(calls[index].id)
+    }
+  }
+
   return (
-    <AppShell page="Analysis">
+    <AppShell page="Analysis" width="full">
       <p className="row muted">
         Analysis <span className="tag">ข้อมูลจำลอง</span>
       </p>
-      <h1>บทสนทนาทุกสาย พร้อมข้อมูลที่ agent สกัดได้</h1>
+      <h1>ฟังและค้นทุกสายที่ Agent คุย</h1>
 
-      <div className="filters">
-        <div className="row">
-          <Select label="ช่วงวันที่" options={RANGES.map((item) => item.label)} value={filter.range} onChange={(range) => updateFilter({ range })} />
-          <Select label="Agent" options={[ALL, ...AGENTS]} value={filter.agent} onChange={(agent) => updateFilter({ agent })} />
-          <Select label="ผล" options={[ALL, ...RESULTS]} value={filter.result} onChange={(result) => updateFilter({ result })} />
+      <div className="call-tools">
+        <div className="search-field">
+          <NavIcon name="search" />
           <input
             type="search"
             aria-label="ค้นหาเบอร์หรือคำในบทสนทนา"
-            placeholder="ค้นหาเบอร์ / คำพูด"
+            placeholder="ค้นหาเบอร์ หรือคำที่พูดในสาย"
             value={filter.query}
             onChange={(event) => updateFilter({ query: event.target.value })}
           />
         </div>
+        <Select label="ช่วงวันที่" options={RANGES.map((item) => item.label)} value={filter.range} onChange={(label) => updateFilter({ range: label })} />
+        <Select label="Agent" options={[ALL, ...AGENTS]} value={filter.agent} onChange={(agent) => updateFilter({ agent })} />
         <button
           type="button"
-          className="button"
+          className="button export"
           title="ส่งออกสายที่กรองไว้เป็นไฟล์ CSV"
           disabled={!calls.length}
           onClick={() => exportCalls(calls)}
         >
+          <NavIcon name="download" />
           ส่งออก
         </button>
       </div>
 
+      <ResultTabs calls={found} value={filter.result} onChange={(result) => updateFilter({ result })} />
+
       <div className="calls-container">
         {selected ? (
           <div className="calls">
-            <div ref={table}>
-              <table className="data-table call-table">
-                <caption>รายการสาย กดแถวเพื่อดูรายละเอียด</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">เวลา</th>
-                    <th scope="col">ลูกค้า</th>
-                    <th scope="col" className="wide-only">Agent</th>
-                    <th scope="col">ผล</th>
-                    <th scope="col" className="wide-only">ระยะเวลา</th>
-                    <th scope="col" className="wide-only">หัวข้อ</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((call) => (
-                    <tr key={call.id} className={call === selected ? 'selected' : undefined} onClick={() => selectCall(call.id)}>
-                      <td>
-                        <button type="button" aria-pressed={call === selected}>
-                          {formatTime(call.time)}
-                        </button>
-                      </td>
-                      <td>{call.phone}</td>
-                      <td className="wide-only">{call.agent}</td>
-                      <td>
-                        <ResultLabel result={call.result} />
-                      </td>
-                      <td className="wide-only">{formatDuration(call.seconds)}</td>
-                      <td className="wide-only">{call.topic}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="row between pager">
+            <div ref={table} className="call-list">
+              <div key={`${filter.range}${filter.agent}${filter.result}${page}`}>
+                <CallList calls={rows} selected={selected} query={query} onSelect={selectCall} />
+              </div>
+              <div className="pager">
+                <button type="button" className="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
+                  ก่อนหน้า
+                </button>
                 <p className="muted" role="status">
                   {(page * PAGE_SIZE + 1).toLocaleString()}–{(page * PAGE_SIZE + rows.length).toLocaleString()} จาก{' '}
-                  {calls.length.toLocaleString()} สาย
+                  {calls.length.toLocaleString()}
                 </p>
-                <div className="row">
-                  <button type="button" className="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
-                    ก่อนหน้า
-                  </button>
-                  <button type="button" className="button" disabled={page >= pageCount - 1} onClick={() => setPage(page + 1)}>
-                    ถัดไป
-                  </button>
-                </div>
+                <button type="button" className="button" disabled={page >= pageCount - 1} onClick={() => setPage(page + 1)}>
+                  ถัดไป
+                </button>
               </div>
             </div>
-            <CallPanel key={selected.id} call={selected} headingRef={panelHeading} />
+            <CallPanel
+              call={selected}
+              query={query}
+              onPrevious={goTo(selectedIndex - 1)}
+              onNext={goTo(selectedIndex + 1)}
+              headingRef={panelHeading}
+            />
           </div>
         ) : (
-          <div className="coming-soon" role="status">
+          <div className="coming-soon no-calls" role="status">
+            <RobotFigure />
             <p>ไม่พบสายที่ตรงกับตัวกรองนี้</p>
             <button type="button" className="text-button" onClick={() => updateFilter(NO_FILTER)}>
               ล้างตัวกรอง
