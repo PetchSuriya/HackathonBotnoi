@@ -1,26 +1,32 @@
 import { useState } from 'react'
 import { AppShell } from '../components/AppShell'
-import { ChannelCard } from '../components/ChannelCard'
 import { ChannelDialog } from '../components/ChannelDialog'
+import { ChannelScene } from '../components/ChannelScene'
 import { NavIcon } from '../components/Icons'
-import { UsageMeter } from '../components/UsageMeter'
 import { CONCURRENT_CALLS, INITIAL_CHANNELS, PHONE_ID, getStatusLabel } from '../data/channels'
 import type { Channel } from '../data/channels'
+import { useReloadOnReturn } from '../data/storage'
 import { loadNumbers } from '../data/telephony'
 
 // จำนวนเบอร์มาจากหน้าตั้งค่าเบอร์โทรศัพท์
 const getChannels = () =>
-  INITIAL_CHANNELS.map((channel) =>
-    channel.id === PHONE_ID
-      ? { ...channel, lines: loadNumbers().map(({ number, agent }) => ({ label: number, agent })) }
-      : channel,
-  )
+  INITIAL_CHANNELS.map((channel): Channel => {
+    if (channel.id !== PHONE_ID) return channel
+    const lines = loadNumbers().map(({ number, agent }) => ({ label: number, agent }))
+    return { ...channel, lines, status: lines.length ? 'connected' : 'disconnected' }
+  })
 
 /** Mockup: ยังไม่ได้เชื่อมกับระบบภายนอกจริง รีเฟรชหน้าแล้วกลับเป็นค่าเดิม */
 export function ChannelSettings() {
   const [channels, setChannels] = useState(getChannels)
   const [editing, setEditing] = useState<Channel | null>(null)
+  /** ช่องทางที่เพิ่งเปิด ให้หุ่นยนต์ดีใจ */
+  const [opened, setOpened] = useState('')
+  useReloadOnReturn()
+
   const { active, max } = CONCURRENT_CALLS
+  const usable = channels.filter((channel) => channel.status !== 'soon')
+  const open = usable.filter((channel) => channel.status === 'connected').length
 
   const updateChannel = (id: string, change: Partial<Channel>) => {
     setChannels(channels.map((channel) => (channel.id === id ? { ...channel, ...change } : channel)))
@@ -28,56 +34,96 @@ export function ChannelSettings() {
   }
 
   return (
-    <AppShell page="ช่องทาง">
+    <AppShell page="ช่องทาง" width="wide">
       {(notify) => (
         <>
           <p className="row muted">
             ช่องทาง <span className="tag">ข้อมูลจำลอง</span>
           </p>
-          <h1>Agent รับสายได้จากที่ไหนบ้าง</h1>
-
-          <div className="capacity">
-            <UsageMeter label="สายพร้อมกัน (ใช้รวมทุกช่องทาง)" value={active} max={max} text={`${active} จาก ${max} สาย`} />
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                const time = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-                notify(`อัปเดตจำนวนสายแล้วเมื่อ ${time}`)
-              }}
-            >
-              รีเฟรช
-            </button>
+          <div className="row between page-head">
+            <div>
+              <h1>Agent รับสายได้จากที่ไหนบ้าง</h1>
+              <p className="muted">
+                เปิดรับสายอยู่ {open} จาก {usable.length} ช่องทาง
+              </p>
+            </div>
+            <div className="call-slots">
+              <ul aria-hidden="true">
+                {Array.from({ length: max }, (_, index) => (
+                  <li key={index} className={index < active ? 'busy' : undefined}>
+                    <NavIcon name="phone" />
+                  </li>
+                ))}
+              </ul>
+              <p>
+                <strong>
+                  กำลังคุย {active} จาก {max} สาย
+                </strong>
+                <span className="muted">ใช้รวมกันทุกช่องทาง</span>
+              </p>
+              <button
+                type="button"
+                className="text-button"
+                aria-label="รีเฟรชจำนวนสาย"
+                onClick={() => {
+                  const time = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                  notify(`อัปเดตจำนวนสายแล้วเมื่อ ${time}`)
+                }}
+              >
+                รีเฟรช
+              </button>
+            </div>
           </div>
 
-          <ul className="channel-cards">
-            {channels.map((channel) => (
-              <ChannelCard
-                key={channel.id}
-                name={channel.name}
-                description={channel.description}
-                icon={<NavIcon name={channel.icon} />}
-                status={channel.status}
-                statusLabel={getStatusLabel(channel)}
-              >
-                {channel.id === PHONE_ID && (
-                  <a className="button" href="/telephony.html" aria-label={`ตั้งค่า ${channel.name}`}>
-                    ตั้งค่า
-                  </a>
-                )}
-                {channel.id !== PHONE_ID && channel.status !== 'soon' && (
-                  <button
-                    type="button"
-                    className={channel.status === 'connected' ? 'button' : 'button primary'}
-                    aria-label={`${channel.status === 'connected' ? 'ตั้งค่า' : 'เชื่อมต่อ'} ${channel.name}`}
-                    onClick={() => setEditing(channel)}
-                  >
-                    {channel.status === 'connected' ? 'ตั้งค่า' : 'เชื่อมต่อ'}
-                  </button>
-                )}
-              </ChannelCard>
-            ))}
-          </ul>
+          <div className="calls-container">
+            <ul className="gates">
+              {channels.map((channel) => {
+                const connected = channel.status === 'connected'
+                const isPhone = channel.id === PHONE_ID
+                const action = connected ? 'ตั้งค่า' : isPhone ? 'เพิ่มเบอร์' : 'เชื่อมต่อ'
+                const button = {
+                  className: connected ? 'button' : 'button primary',
+                  'aria-label': `${action} ${channel.name}`,
+                }
+                return (
+                  <li key={channel.id} className={`gate ${channel.status} ${isPhone ? 'gate-main' : ''}`}>
+                    <ChannelScene id={channel.id} cheer={connected && opened === channel.id} />
+                    <div className="gate-info">
+                      <p className="gate-status">{isPhone && !connected ? 'ยังไม่มีเบอร์' : getStatusLabel(channel)}</p>
+                      <h2>{channel.name}</h2>
+                      <p className="muted">{channel.description}</p>
+                      {connected && (
+                        <ul className="gate-lines">
+                          {channel.lines.map((line) => (
+                            <li key={line.label}>
+                              <span>{isPhone ? line.label : 'สายเข้า'}</span>
+                              <i aria-hidden="true" />
+                              <span className="visually-hidden">รับโดย</span>
+                              <b>
+                                <NavIcon name="agents" />
+                                {line.agent}
+                              </b>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {isPhone ? (
+                        <a {...button} href="/telephony.html">
+                          {action}
+                        </a>
+                      ) : (
+                        channel.status !== 'soon' && (
+                          <button {...button} type="button" onClick={() => setEditing(channel)}>
+                            {action}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
 
           {editing && (
             <ChannelDialog
@@ -85,6 +131,7 @@ export function ChannelSettings() {
               onCancel={() => setEditing(null)}
               onSave={(lines) => {
                 updateChannel(editing.id, { lines, status: 'connected' })
+                if (editing.status !== 'connected') setOpened(editing.id)
                 notify(editing.status === 'connected' ? `บันทึก ${editing.name} แล้ว` : `เชื่อมต่อ ${editing.name} แล้ว (จำลอง)`)
               }}
               onDisconnect={() => {

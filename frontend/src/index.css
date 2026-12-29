@@ -1167,6 +1167,10 @@ mark { border-radius: 4px; background: #ffe9a8; color: inherit; }
 @keyframes thought-float { from { transform: translateY(5px); } to { transform: translateY(-6px); } }
 @keyframes link-flow { to { stroke-dashoffset: -14; } }
 @keyframes feed { 0% { opacity: 0; transform: translate(-50%, 30px); } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -135px) scale(0.2); } }
+@keyframes gate-press { 50% { scale: 0.84; } }
+@keyframes gate-nod { from { transform: rotate(-3deg); } to { transform: rotate(4deg) translateY(3px); } }
+@keyframes gate-spark { 0% { opacity: 1; transform: translateY(-40px) scaleY(0.3); } 100% { opacity: 0; transform: translateY(-170px); } }
+@keyframes gate-drop { 0% { opacity: 0; transform: translateY(-46px); } 20%, 45% { opacity: 1; transform: none; } 90% { opacity: 1; transform: translateY(108px); } 100% { opacity: 0; transform: translateY(108px) scale(0.6); } }
 @keyframes page-scan { 0% { top: -50px; } 80%, 100% { top: 100%; } }
 .file-drop { position: relative; display: grid; justify-items: center; gap: 4px; margin: 20px 0; padding: 28px 20px; border: 2px dashed var(--mid); border-radius: 16px; background: var(--surface); text-align: center; cursor: pointer; }
 .file-drop:hover, .file-drop.over { border-color: var(--accent); background: var(--raised); }
@@ -1175,9 +1179,6 @@ mark { border-radius: 4px; background: #ffe9a8; color: inherit; }
 .dialog .bind-legend { margin-bottom: 12px; padding: 0; }
 
 /* Channels */
-.capacity { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 16px 24px; border-radius: 20px; background: var(--surface); }
-.capacity .usage { flex: 1 1 240px; }
-.capacity .button { background: var(--bg); }
 .channel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin-top: 20px; }
 .channel-cards li { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-height: 210px; padding: 24px; border: 1px solid var(--line); border-radius: 24px; }
 .channel-cards .soon { border: 2px dashed var(--line); background: var(--surface); }
@@ -1191,6 +1192,136 @@ mark { border-radius: 4px; background: #ffe9a8; color: inherit; }
 .channel-status { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .channel-head > div { min-width: 0; }
 .disconnect { margin-top: 16px; }
+
+/* ช่องทางรับสาย: แต่ละการ์ดมีภาพว่าลูกค้าเจอ Agent ตรงไหน เปิดแล้วเป็นสี ยังไม่เปิดเป็นเทา */
+.call-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 20px 10px 12px; border-radius: 22px; background: rgb(255 255 255 / 0.85); box-shadow: 0 10px 28px rgb(21 47 75 / 0.08); }
+.call-slots ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.call-slots li { display: grid; place-items: center; width: 42px; height: 42px; border: 2px dashed var(--mid); border-radius: 50%; color: var(--muted); }
+.call-slots .busy { border: 0; background: var(--good); color: #ffffff; }
+.call-slots li svg { width: 20px; height: 20px; }
+.call-slots p { line-height: 1.45; }
+.call-slots strong, .call-slots p span { display: block; }
+.call-slots p span { font-size: 0.875rem; }
+.gates { display: grid; gap: 20px; }
+.gate { display: flex; flex-direction: column; min-width: 0; border: 1px solid #ffffff; border-radius: 30px; background: rgb(255 255 255 / 0.88); box-shadow: 0 14px 34px rgb(21 47 75 / 0.09); overflow: hidden; }
+.gate-info { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 20px 24px 24px; }
+.dashboard .gate-info h2 { margin: 10px 0 4px; font-size: 1.35rem; }
+.gate-info > .button { margin-top: auto; }
+.gate-info > .muted { margin-bottom: 18px; }
+.gate-status { display: flex; align-items: center; gap: 8px; font-size: 0.925rem; font-weight: 500; }
+.gate-status::before { content: ''; width: 11px; height: 11px; border: 2px solid var(--mid); border-radius: 50%; }
+.connected .gate-status::before { border-color: var(--good); background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 22%, transparent); }
+.soon .gate-status::before { border-style: dashed; }
+.gate-lines { display: grid; gap: 8px; width: 100%; margin-bottom: 20px; }
+.gate-lines li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--raised); }
+.gate-lines li > span { flex: none; font-weight: 500; }
+.gate-lines i { position: relative; flex: 1; min-width: 20px; height: 0; border-top: 2px dashed var(--mid); }
+.gate-lines b { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 14px 4px 10px; border-radius: 999px; background: #ffffff; font-weight: 500; overflow-wrap: anywhere; }
+.gate-lines svg { flex: none; width: 20px; height: 20px; color: var(--accent); }
+
+.gate-stage { display: grid; place-items: center; width: 100%; height: 100%; min-height: inherit; }
+.gate-scene { position: relative; isolation: isolate; height: 230px; overflow: hidden; font-size: 0.8rem; line-height: 1.4; }
+.gate-scene.scene-phone { background: radial-gradient(circle at 50% 55%, #ffffff, transparent 58%), linear-gradient(140deg, #9fe6f7, #a9cffb 60%, #c3c6ff); }
+.gate-scene.scene-web { background: linear-gradient(140deg, #d9d0ff, #bda9fb); }
+.gate-scene.scene-digital-human { background: linear-gradient(140deg, #ffe3c9, #ffc3cf); }
+.gate-scene.scene-genesys { background: linear-gradient(140deg, #bff0e2, #9fdcf0); }
+.disconnected .gate-scene { filter: grayscale(0.5); }
+.gate .gate-scene { transition: filter 0.6s; }
+.gate:is(:hover, :focus-within) .gate-scene { filter: none; }
+
+.gate-phone { display: flex; flex-direction: column; align-items: center; width: 148px; height: 262px; margin-top: 60px; padding: 18px 12px; border: 6px solid #152f4b; border-radius: 30px; background: linear-gradient(#ffffff, #d5efff); box-shadow: 0 18px 34px rgb(21 47 75 / 0.28); }
+.gate-phone b { font-size: 1rem; }
+.gate-phone .robot { width: 78px; margin: 8px 0 10px; }
+.gate-phone p { display: flex; gap: 26px; }
+.gate-phone p i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #d9485f; color: #ffffff; }
+.gate-phone p i:first-child::before { content: ''; width: 16px; height: 4px; border-radius: 2px; background: #ffffff; }
+.gate-phone p i + i { background: var(--good); }
+.gate-phone svg:not(.robot) { width: 20px; height: 20px; }
+.scene-phone::before, .scene-phone::after { content: ''; position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: -1; width: 270px; aspect-ratio: 1; border: 2px solid #ffffff; border-radius: 50%; }
+.scene-phone::after { width: 400px; opacity: 0.7; }
+
+.gate-browser { position: relative; align-self: end; width: min(86%, 380px); height: 196px; border-radius: 16px 16px 0 0; background: #ffffff; box-shadow: 0 14px 32px rgb(21 47 75 / 0.22); }
+.gate-browser > p { display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+.gate-browser > p i { width: 9px; height: 9px; border-radius: 50%; background: #ff9fb8; }
+.gate-browser > p i:nth-child(2) { background: #ffd28a; }
+.gate-browser > p i:nth-child(3) { background: #7fdcc0; }
+.gate-browser > p span { margin-left: 8px; padding: 1px 14px; border-radius: 999px; background: var(--raised); }
+.gate-page { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px; }
+.gate-page i { height: 74px; border-radius: 10px; background: #e6e9fb; }
+.gate-page i:first-child { grid-column: 1 / 3; height: 14px; }
+.gate-page i:nth-child(2) { grid-column: 1; }
+.gate-widget { position: absolute; right: 12px; bottom: 12px; display: grid; justify-items: center; width: 68px; height: 68px; border: 3px solid #ffffff; border-radius: 50%; background: linear-gradient(140deg, #d8f4ff, #9fdcff); box-shadow: 0 8px 18px rgb(21 47 75 / 0.3); overflow: hidden; }
+.gate-widget .robot { width: 52px; height: auto; margin-top: 6px; }
+.gate-say { position: absolute; right: 88px; bottom: 34px; padding: 6px 14px; border-radius: 14px 14px 3px; background: var(--accent); color: #ffffff; font-size: 0.85rem; white-space: nowrap; }
+
+.gate-video { position: relative; display: grid; justify-items: center; width: min(80%, 300px); height: 178px; border: 5px solid #ffffff; border-radius: 22px; background: radial-gradient(circle at 50% 60%, #ffffff, #ffe9ee 75%); box-shadow: 0 14px 32px rgb(21 47 75 / 0.18); overflow: hidden; }
+.gate-video .robot { width: 158px; height: auto; margin-top: 16px; }
+.gate-waves { display: flex; align-items: center; justify-content: center; gap: 3px; height: 26px; color: var(--good); }
+.gate-waves i { width: 4px; border-radius: 2px; background: currentColor; }
+.gate-phone .gate-waves { height: 38px; }
+.gate-video .gate-waves { position: absolute; right: 12px; bottom: 12px; color: #d9628a; }
+.gate-stage:not(.agent) .gate-video .gate-waves i { height: 4px !important; }
+.gate-cursor { position: absolute; right: 40%; bottom: 96px; width: 28px; fill: #152f4b; stroke: #ffffff; stroke-width: 1.5; }
+.gate-cursor.there { right: 22px; bottom: 12px; }
+
+.gate-desk { position: relative; display: grid; gap: 9px; width: min(86%, 330px); font-size: 0.9rem; }
+.gate-desk li { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 16px; background: rgb(255 255 255 / 0.75); }
+.gate-desk li > svg:not(.robot) { width: 22px; height: 22px; }
+.gate-desk .gate-call { position: absolute; top: 0; left: 50%; width: max-content; padding: 7px 18px 7px 14px; border-radius: 999px; background: var(--accent); color: #ffffff; font-weight: 500; translate: -50%; }
+.gate-desk > li > span { margin-left: auto; }
+.gate-desk .gate-ai { padding-block: 5px; background: #ffffff; box-shadow: 0 10px 22px rgb(21 47 75 / 0.18); font-weight: 700; }
+.gate-ai .robot { width: 42px; height: auto; margin-left: -6px; }
+.gate-ai { min-height: 62px; transition: box-shadow 0.4s; }
+.gate-desk .gate-ai.taken { box-shadow: 0 0 0 3px var(--good), 0 10px 22px rgb(21 47 75 / 0.18); }
+.gate-ai > span:not(.gate-waves) { padding: 2px 12px; border-radius: 999px; background: #d6f3ea; font-weight: 500; }
+@container (min-width: 640px) {
+  .gate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .gate-scene { height: 100%; min-height: 230px; }
+  .gate-main .gate-scene { min-height: 320px; }
+  .gate-main .gate-phone { margin-top: 0; }
+  .gate-main .gate-info { padding: 28px 32px; }
+}
+@container (min-width: 900px) {
+  .gates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gate:not(.gate-main) { display: flex; }
+  .gate:not(.gate-main) .gate-scene { height: 230px; }
+  .gate-main { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate { animation: rise 0.5s ease-out both; }
+  .gate:nth-child(2) { animation-delay: 0.08s; }
+  .gate:nth-child(3) { animation-delay: 0.16s; }
+  .gate:nth-child(4) { animation-delay: 0.24s; }
+  .gate-main.connected .gate-phone p i + i { animation: robot-pulse 0.9s ease-in-out infinite alternate; }
+  .connected .scene-phone::before, .connected .scene-phone::after { animation: ring-spread 3s ease-out infinite; }
+  .connected .scene-phone::after { animation-delay: -1.5s; }
+  .gate-phone.ringing { animation: phone-shake 0.55s 4; }
+  .gate-cursor { transition: right 1s ease-in-out, bottom 1s ease-in-out; }
+  .gate-widget.pressed { animation: gate-press 0.4s 1.1s 2; }
+  .gate-say { animation: pop 0.45s ease-out both; }
+  .gate-desk .gate-call { animation: gate-drop 2.1s ease-in-out both; }
+  .gate-stage .robot-arm.wave { animation-iteration-count: infinite; animation-duration: 0.7s; }
+  .gate-stage.cheer :is(.robot-float, .robot-shadow, .robot-arm, .robot-arm.wave) { animation-iteration-count: infinite; }
+  .gate-stage.agent .robot-head { animation: gate-nod 1.1s ease-in-out infinite alternate; }
+  .gate-stage.agent .gate-waves i { animation: speak-loud 0.4s ease-in-out infinite alternate; }
+  /* ประกายแตกออกตอนเพิ่งเชื่อมต่อ */
+  .gate-burst { position: absolute; top: 50%; left: 50%; }
+  .gate-burst i { position: absolute; width: 0; height: 0; }
+  .gate-burst i::before { content: ''; position: absolute; left: -5px; width: 10px; height: 22px; border-radius: 5px; background: #ffffff; opacity: 0; animation: gate-spark 1s 0.2s ease-out 2; }
+  .gate-burst i:nth-child(3n + 1)::before { background: #ffcf5c; }
+  .gate-burst i:nth-child(3n + 2)::before { background: #21c7e8; }
+  .gate-lines i::after { content: ''; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); opacity: 0; }
+  .gate-lines i::after { animation: route-across 3.4s ease-in-out infinite; }
+  .gate-lines li:nth-child(2n) i::after { animation-delay: 0.9s; }
+  .gate-lines li:nth-child(3n) i::after { animation-delay: 1.8s; }
+}
+@media (max-width: 720px) {
+  .gate-info { padding: 18px 16px 20px; }
+  .gate-lines li { gap: 7px; padding: 6px 6px 6px 14px; }
+  .gate-lines i { min-width: 12px; }
+  .gate-lines b { gap: 5px; padding-inline: 8px 11px; }
+  .call-slots { width: 100%; }
+}
 
 /* Telephony setup */
 .crumb { color: var(--accent); font-weight: 500; }
@@ -1766,9 +1897,9 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
   .sidebar .side-item { min-height: 40px; }
 }
 /* กล่องที่วางบนพื้นไล่สีโดยตรง: เกือบขาวทึบ ให้ข้อมูลอ่านง่าย */
-.dashboard-body :is(.filters, .panel, .coming-soon, .tool-empty, .capacity, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .setup-cards li, .outbound-form, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { background: rgb(255 255 255 / 0.82); }
+.dashboard-body :is(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .setup-cards li, .outbound-form, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { background: rgb(255 255 255 / 0.82); }
 /* :where ให้กรอบของการ์ดที่เลือกอยู่ยังทับเงานี้ได้ */
-.dashboard-body :where(.filters, .panel, .coming-soon, .tool-empty, .capacity, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .setup-cards li, .outbound-form, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); }
+.dashboard-body :where(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .setup-cards li, .outbound-form, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); }
 .dashboard-body .setup-warning { background: rgb(255 255 255 / 0.82); }
 .dashboard-body .data-table { padding: 6px; border-radius: 18px; border-collapse: separate; border-spacing: 0; }
 .dashboard-body .data-table tbody th { border-radius: 0; }
