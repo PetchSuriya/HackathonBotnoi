@@ -1,10 +1,12 @@
 // ภาพหน้าจอจำลองที่วาดด้วยโค้ด ใช้แทนภาพจริงไปก่อน
 import type { ReactNode } from 'react'
 import { Waveform } from './Waveform'
+import { useSeen } from './motion'
 
 function Screen({ children }: { children: ReactNode }) {
+  const { ref, seen } = useSeen<HTMLDivElement>()
   return (
-    <div className="screen" aria-hidden="true">
+    <div ref={ref} className={seen ? 'screen live seen' : 'screen live'} aria-hidden="true">
       {children}
     </div>
   )
@@ -54,46 +56,6 @@ export function ConnectMock() {
           <span className="switch" />
         </div>
       ))}
-    </Screen>
-  )
-}
-
-export function CallMock() {
-  return (
-    <Screen>
-      <div className="mock-row"><b>สายเข้า</b><span className="tag">กำลังคุย</span></div>
-      <Waveform bars={44} active />
-      <p className="bubble">สวัสดีค่ะ ต้องการต่ออายุประกันรถใช่ไหมคะ</p>
-      <p className="bubble mine">ใช่ครับ</p>
-    </Screen>
-  )
-}
-
-export function AnswerMock() {
-  return (
-    <Screen>
-      <p className="bubble mine">ประกันคุ้มครองอะไรบ้าง</p>
-      <div className="document">
-        <b className="file-type">PDF</b>
-        <span className="skeleton" />
-        <span className="skeleton found" />
-        <span className="skeleton short" />
-      </div>
-      <p className="bubble">ตอบจากเอกสารของบริษัทค่ะ</p>
-    </Screen>
-  )
-}
-
-export function AnalysisMock() {
-  return (
-    <Screen>
-      <div className="mock-row"><b>Dashboard</b><span className="tag">ตัวอย่าง</span></div>
-      <div className="columns">
-        {[38, 52, 46, 68, 60, 82, 74].map((height, i) => (
-          <i key={i} style={{ height: `${height}%` }} />
-        ))}
-      </div>
-      <div className="mock-row"><span>ฟังย้อนหลัง</span><Waveform bars={26} /></div>
     </Screen>
   )
 }

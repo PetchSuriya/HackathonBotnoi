@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChoiceGroup } from './ChoiceGroup'
 import { NavIcon } from './Icons'
 import type { NavIconName } from './Icons'
+import { Logo } from './Logo'
 
 export type Mode = 'voice' | 'chat'
 
@@ -86,9 +87,7 @@ export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
       {open && <div className="backdrop" onClick={onClose} />}
       <aside id="sidebar" className={`sidebar${collapsed ? ' collapsed' : ''}${open ? ' open' : ''}`}>
         <div className="side-head">
-          <a className="logo" href="/">
-            BOTNOI
-          </a>
+          <Logo />
           <button
             type="button"
             className="side-toggle collapse-toggle"

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { EyeIcon, EyeOffIcon, GoogleIcon, LineIcon } from '../components/Icons'
 import { DEMO_ACCOUNT } from '../data/content'
+import { Logo } from '../components/Logo'
 
 /** Mockup: เทียบกับบัญชีทดลองในเบราว์เซอร์เท่านั้น ไม่ส่งหรือเก็บข้อมูลที่กรอก */
 export function Login() {
@@ -32,9 +33,7 @@ export function Login() {
   return (
     <div className="login-page">
       <header className="container">
-        <a className="logo" href="/">
-          BOTNOI
-        </a>
+        <Logo />
       </header>
       <main className="container login">
         <div>

@@ -7,6 +7,15 @@ export function MicIcon() {
   )
 }
 
+export function GlobeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
+    </svg>
+  )
+}
+
 export function StopIcon() {
   return (
     <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
@@ -101,6 +110,22 @@ export function NavIcon({ name }: { name: NavIconName }) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={NAV_PATHS[name]} />
+    </svg>
+  )
+}
+
+// ชื่อตรงกับ id ของ INDUSTRIES
+const INDUSTRY_PATHS: Record<string, string> = {
+  insurance: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  banking: 'M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18',
+  hospital: 'M5 4h14v17H5zM12 8v6M9 11h6M10 21v-3h4v3',
+  retail: 'M5 8h14l1 13H4zM8.5 11V7a3.5 3.5 0 017 0v4',
+}
+
+export function IndustryIcon({ name }: { name: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={INDUSTRY_PATHS[name]} />
     </svg>
   )
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { NavIcon } from './Icons'
 import { Sidebar } from './Sidebar'
 import type { Mode, PageName } from './Sidebar'
+import { Logo } from './Logo'
 
 interface AppShellProps {
   mode?: Mode
@@ -48,9 +49,7 @@ export function AppShell({ mode = 'voice', page, children }: AppShellProps) {
           >
             <NavIcon name="menu" />
           </button>
-          <a className="logo" href="/">
-            BOTNOI
-          </a>
+          <Logo />
         </header>
 
         <main className="container">{typeof children === 'function' ? children(setNotice) : children}</main>

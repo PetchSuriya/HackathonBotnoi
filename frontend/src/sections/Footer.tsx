@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo'
 import { FOOTER_GROUPS, LINKS } from '../data/content'
 
 export function Footer() {
@@ -5,7 +6,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container">
       <div className="footer-grid">
-        <a className="logo" href="#top">BOTNOI</a>
+        <Logo href="#top" />
         {FOOTER_GROUPS.map((group) => (
           <nav key={group.title} aria-label={group.title}>
             <strong>{group.title}</strong>
