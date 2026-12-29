@@ -1051,9 +1051,9 @@ mark { border-radius: 4px; background: #ffe9a8; color: inherit; }
 .usage [role='meter'] { height: 8px; margin-top: 4px; border-radius: 4px; background: var(--raised); overflow: hidden; }
 .usage p { text-wrap: balance; }
 .usage i { display: block; height: 100%; min-width: 4px; border-radius: 4px; background: var(--accent); }
-.agent-profile.cyan, .dial-agent.cyan, .thought.cyan, .memory.cyan { --series: #21c7e8; }
-.agent-profile.violet, .dial-agent.violet, .thought.violet, .memory.violet { --series: #a78bfa; }
-.agent-profile.blue, .dial-agent.blue, .thought.blue, .memory.blue { --series: #159ce9; }
+.agent-profile.cyan, .sim.cyan, .dial-agent.cyan, .thought.cyan, .memory.cyan { --series: #21c7e8; }
+.agent-profile.violet, .sim.violet, .dial-agent.violet, .thought.violet, .memory.violet { --series: #a78bfa; }
+.agent-profile.blue, .sim.blue, .dial-agent.blue, .thought.blue, .memory.blue { --series: #159ce9; }
 /* เวทีของหุ่นยนต์ ชุดความรู้ลอยรอบหัว */
 .brain { position: relative; isolation: isolate; padding: 24px 20px 26px; border: 1px solid #ffffff; border-radius: 30px; background: radial-gradient(circle at 50% 46%, #ffffff, rgb(255 255 255 / 0) 34%), radial-gradient(circle at 12% 90%, rgb(33 199 232 / 0.5), transparent 46%), radial-gradient(circle at 90% 8%, rgb(167 139 250 / 0.55), transparent 48%), linear-gradient(120deg, #cdeffb, #d3e4ff 55%, #dcd6ff); box-shadow: 0 18px 44px rgb(21 47 75 / 0.12); overflow: hidden; }
 .brain.over { outline: 3px dashed var(--accent); outline-offset: -10px; }
@@ -1327,18 +1327,6 @@ mark { border-radius: 4px; background: #ffe9a8; color: inherit; }
 .crumb { color: var(--accent); font-weight: 500; }
 .crumb:hover { text-decoration: underline; }
 .dashboard .setup-title { margin-bottom: 4px; }
-.setup-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; margin-top: 24px; }
-.setup-cards li { display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid var(--line); border-radius: 24px; }
-.setup-cards .selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.setup-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.recommended { border-color: var(--text); background: var(--text); color: var(--bg); }
-.setup-cards .button { margin-top: auto; }
-.setup-cards p { margin-bottom: 16px; }
-.setup-panel { margin-top: 20px; padding: 24px; border-radius: 24px; background: var(--surface); }
-.setup-panel h2 { scroll-margin-block: 24px; outline: 0; }
-.setup-panel h3 { margin: 20px 0 8px; font-size: 1rem; }
-.setup-panel .button:not(.primary, [aria-pressed='true']), .setup-panel select { background: var(--bg); }
-.setup-panel .field { max-width: 480px; }
 .setup-steps { counter-reset: step; }
 .setup-steps li { position: relative; padding-left: 44px; counter-increment: step; }
 .setup-steps li::before { content: counter(step); position: absolute; top: -2px; left: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--raised); color: var(--accent); font-weight: 700; }
@@ -1346,10 +1334,104 @@ mark { border-radius: 4px; background: #ffe9a8; color: inherit; }
 .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .setup-note { margin: 16px 0; }
-.setup-panel .setup-note:last-child { margin: 24px 0 0; }
-.numbers { margin-top: 36px; }
-.numbers ul { margin-top: 8px; }
-.numbers li { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); align-items: center; gap: 4px 20px; padding: 12px 8px; border-bottom: 1px solid var(--line); }
+
+/* เบอร์แต่ละเบอร์เป็นซิมหนึ่งใบ สีตาม Agent ที่รับสาย */
+.sims { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+.sims li { min-width: 0; max-width: 520px; outline: 0; }
+.sims li:focus-visible .sim { outline: 3px solid var(--accent); outline-offset: 5px; border-radius: 26px; }
+.sims .sims-empty { grid-column: 1 / -1; max-width: none; padding: 40px 20px; border: 2px dashed var(--mid); border-radius: 28px; background: rgb(255 255 255 / 0.7); text-align: center; }
+.sim { --series: #9fb0c3; filter: drop-shadow(0 12px 22px rgb(21 47 75 / 0.13)); }
+.sim-face { position: relative; z-index: 1; height: 178px; padding: 22px 24px; border-radius: 26px; background: radial-gradient(circle at 88% 100%, rgb(255 255 255 / 0.85), transparent 48%), linear-gradient(130deg, color-mix(in srgb, var(--series) 30%, #ffffff), color-mix(in srgb, var(--series) 72%, #ffffff)); clip-path: polygon(0 0, calc(100% - 46px) 0, 100% 46px, 100% 100%, 0 100%); overflow: hidden; }
+.sim-chip { display: block; width: 52px; height: 40px; border: 1.5px solid #b98a2c; border-radius: 9px; background: linear-gradient(#b98a2c, #b98a2c) 33% 0 / 1.5px 100% no-repeat, linear-gradient(#b98a2c, #b98a2c) 67% 0 / 1.5px 100% no-repeat, linear-gradient(#b98a2c, #b98a2c) 0 50% / 100% 1.5px no-repeat, linear-gradient(130deg, #ffeeb5, #eebc55); }
+.sim-number { margin-top: 14px; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.sim-uses { display: flex; gap: 6px; margin-top: 8px; font-size: 0.85rem; font-weight: 500; }
+.sim-uses li { padding: 1px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.85); }
+.sim-robot { position: absolute; right: 18px; bottom: -44px; width: 112px; }
+.sim-settings { display: grid; gap: 4px; margin-top: -30px; padding: 44px 24px 16px; border-radius: 0 0 26px 26px; background: #ffffff; }
+.sim-settings label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.sim-settings label > span { flex: none; }
+.sim-settings select { min-width: 0; }
+.sim-switch { display: flex; align-items: center; gap: 14px; min-height: 48px; cursor: pointer; }
+.sim-switch input { position: relative; flex: none; width: 52px; height: 30px; margin: 0; border: 2px solid var(--mid); border-radius: 999px; background: #ffffff; appearance: none; cursor: pointer; }
+.sim-switch input::before { content: ''; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--mid); }
+.sim-switch input:checked { border-color: var(--accent); background: var(--accent); }
+.sim-switch input:checked::before { background: #ffffff; translate: 22px; }
+.sim-switch input:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+/* เพิ่มเบอร์: ซ้ายเลือกวิธี ขวาทำตามขั้นตอน */
+.add-number { display: grid; margin-top: 12px; border: 1px solid #ffffff; border-radius: 30px; background: rgb(255 255 255 / 0.85); box-shadow: 0 14px 34px rgb(21 47 75 / 0.08); overflow: hidden; }
+.add-number > div { min-width: 0; padding: 26px; }
+.dashboard .add-number h2 { margin: 0 0 4px; outline: 0; font-size: 1.3rem; }
+.add-ways { background: linear-gradient(160deg, rgb(33 199 232 / 0.16), rgb(167 139 250 / 0.2)); }
+.add-ways > div { display: grid; gap: 10px; margin-top: 18px; }
+.add-ways button { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border: 2px solid transparent; border-radius: 20px; background: rgb(255 255 255 / 0.65); color: var(--text); font: inherit; line-height: 1.55; text-align: left; cursor: pointer; }
+.add-ways button > svg { flex: none; width: 42px; height: 42px; padding: 10px; border-radius: 14px; background: var(--raised); color: var(--accent); }
+.add-ways button strong { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.add-ways button span span { display: block; }
+.add-ways button span span { font-size: 0.9rem; }
+.add-ways button em { padding: 0 10px; border-radius: 999px; background: #e4e9f0; font-size: 0.8rem; font-style: normal; font-weight: 500; }
+.add-ways button em.botnoi { background: #cff1e5; }
+.add-ways button:hover { background: #ffffff; }
+.add-ways [aria-pressed='true'] { border-color: var(--accent); background: #ffffff; box-shadow: 0 8px 20px rgb(21 47 75 / 0.1); }
+.add-ways [aria-pressed='true'] > svg { background: var(--button); color: #ffffff; }
+.add-panel h2 { scroll-margin-block: 24px; }
+.add-panel h3 { margin: 20px 0 8px; font-size: 1rem; }
+.setup-steps li:first-child h3 { margin-top: 0; }
+.add-panel .field { max-width: 480px; }
+.new-sim { display: grid; gap: 24px; margin-top: 20px; }
+.new-sim > * { min-width: 0; }
+.new-sim .setup-steps { display: grid; align-content: start; gap: 22px; }
+.new-sim .setup-steps h3 { margin: 0 0 10px; }
+.free-sims { display: flex; flex-wrap: wrap; gap: 10px; }
+.free-sims label { display: grid; gap: 8px; padding: 12px 18px 10px 14px; border-radius: 14px; background: #dce9f5; font-weight: 500; font-variant-numeric: tabular-nums; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); cursor: pointer; }
+.free-sims .sim-chip { width: 30px; height: 23px; border-radius: 6px; }
+.free-sims label:hover { background: #c9dff2; }
+.free-sims label:has(:checked) { background: var(--button); color: #ffffff; }
+.free-sims label:has(:focus-visible) { box-shadow: inset 0 0 0 3px var(--text); }
+.new-sim-result { display: grid; align-content: start; gap: 18px; }
+.new-sim-result .sim { width: 100%; max-width: 360px; }
+.new-sim-result .button { justify-self: start; }
+.team-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; max-width: 460px; margin: 18px 0 22px; }
+.team-slots label { display: flex; align-items: center; gap: 16px; padding: 10px; border: 2px solid var(--line); border-radius: 20px; background: #ffffff; cursor: pointer; }
+.team-slots label:hover { border-color: #5f93b8; }
+.team-slots label:has(:checked) { border-color: var(--accent); background: var(--raised); }
+.team-slots label:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 3px; }
+.team-slots strong { font-size: 1.1rem; }
+.slot-day { display: grid; flex: none; justify-items: center; width: 62px; padding: 5px 0 6px; border-top: 7px solid #d9485f; border-radius: 12px; background: #f3f6fa; font-size: 0.85rem; line-height: 1.25; }
+.slot-day b { font-size: 1.4rem; }
+.slot-booked { display: block; color: #0a6b52; font-size: 0.875rem; font-weight: 500; }
+.trunk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(40px, 0.8fr) minmax(0, 1fr); align-items: center; max-width: 640px; margin: 16px 0 4px; }
+.trunk > span { display: grid; justify-items: center; gap: 2px; min-height: 118px; align-content: center; padding: 12px 10px; border-radius: 20px; background: var(--raised); font-weight: 500; text-align: center; overflow-wrap: anywhere; }
+.trunk svg { width: 28px; height: 28px; color: var(--accent); }
+.trunk code { max-width: 100%; font-size: 0.8rem; font-weight: 400; }
+.trunk > i { position: relative; height: 0; margin: 0 10px; border-top: 3px dashed var(--mid); }
+.trunk > i::before, .trunk > i::after { position: absolute; top: -10px; width: 12px; height: 12px; margin-top: 2px; border: solid var(--accent); border-width: 3px 3px 0 0; }
+.trunk:is(.inbound, .both) > i::after { content: ''; right: 0; rotate: 45deg; }
+.trunk:is(.outbound, .both) > i::before { content: ''; left: 0; rotate: -135deg; }
+@container (min-width: 760px) {
+  .add-number { grid-template-columns: minmax(270px, 0.62fr) minmax(0, 1fr); }
+}
+@container (min-width: 1040px) {
+  .new-sim { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+  .add-number > div { padding: 30px 32px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sims li { animation: sim-in 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+  .sims li:nth-child(2) { animation-delay: 0.08s; }
+  .sims li:nth-child(3) { animation-delay: 0.16s; }
+  .sim { transition: translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .sims li:hover .sim { translate: 0 -5px; }
+  .sim-robot { transition: bottom 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .sim:hover .sim-robot { bottom: -26px; }
+  .sim-robot.cheer :is(.robot-float, .robot-shadow, .robot-arm, .robot-arm.wave) { animation-iteration-count: 8; }
+  .sim-switch input, .sim-switch input::before { transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), background 0.2s, border-color 0.2s; }
+  .add-panel { animation: fade-in 0.35s ease-out both; }
+  .new-sim-result .sim { animation: sim-in 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+}
+@keyframes sim-in { from { opacity: 0; transform: translateY(-46px) rotate(-4deg); } }
+@media (max-width: 720px) {
+  .add-number > div { padding: 20px 16px; }
+}
 
 /* Outbound */
 .setup-warning { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 20px; padding: 12px 20px; border: 1px solid var(--danger); border-radius: 16px; color: #a34a22; font-weight: 500; }
@@ -2007,15 +2089,13 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
   .sidebar .side-item { min-height: 40px; }
 }
 /* กล่องที่วางบนพื้นไล่สีโดยตรง: เกือบขาวทึบ ให้ข้อมูลอ่านง่าย */
-.dashboard-body :is(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .setup-cards li, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { background: rgb(255 255 255 / 0.82); }
+.dashboard-body :is(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .data-table) { background: rgb(255 255 255 / 0.82); }
 /* :where ให้กรอบของการ์ดที่เลือกอยู่ยังทับเงานี้ได้ */
-.dashboard-body :where(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .setup-cards li, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); }
+.dashboard-body :where(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .data-table) { box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); }
 .dashboard-body .setup-warning { background: rgb(255 255 255 / 0.82); }
 .dashboard-body .data-table { padding: 6px; border-radius: 18px; border-collapse: separate; border-spacing: 0; }
 .dashboard-body .data-table tbody th { border-radius: 0; }
 .dashboard-body .data-table tbody tr:last-child > * { border-bottom: 0; }
-.dashboard-body .numbers ul { padding: 6px 12px; border-radius: 18px; }
-.numbers li:last-child { border-bottom: 0; }
 @media (max-width: 720px) {
   .dashboard-body .data-table { padding: 0; }
 }

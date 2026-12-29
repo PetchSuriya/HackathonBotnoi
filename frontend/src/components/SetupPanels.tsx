@@ -4,15 +4,16 @@ import { getPublishedNames } from '../data/agents'
 import { PBX_ROUTES, TEAM_SLOTS } from '../data/telephony'
 import type { PhoneNumber } from '../data/telephony'
 import { ChoiceGroup } from './ChoiceGroup'
+import { NavIcon } from './Icons'
 import { Select } from './Select'
-
-const toOptions = (items: string[]) => items.map((item) => ({ id: item, label: item }))
+import { SimCard, Switch } from './SimCard'
 
 interface BotnoiNumberProps {
   freeNumbers: string[]
   onAdd: (number: PhoneNumber) => void
 }
 
+/** เลือกซิมว่าง ตั้งค่า แล้วเห็นซิมใบจริงเปลี่ยนตามทันที */
 export function BotnoiNumberSetup({ freeNumbers, onAdd }: BotnoiNumberProps) {
   const [picked, setPicked] = useState(freeNumbers[0])
   const [agents] = useState(getPublishedNames)
@@ -21,10 +22,11 @@ export function BotnoiNumberSetup({ freeNumbers, onAdd }: BotnoiNumberProps) {
   // เบอร์ที่เพิ่งเปิดใช้จะหายจากรายการ จึงเลื่อนไปเบอร์ว่างถัดไป
   const number = freeNumbers.includes(picked) ? picked : freeNumbers[0]
 
-  if (!number) return <p>ใช้เบอร์ว่างครบทุกเบอร์แล้ว</p>
+  if (!number) return <p>ใช้เบอร์ว่างครบทุกเบอร์แล้ว ถ้าต้องการเพิ่ม เลือก “ให้ทีม Botnoi ตั้งค่าให้” ได้</p>
 
   return (
     <form
+      className="new-sim"
       onSubmit={(event) => {
         event.preventDefault()
         onAdd({ number, agent, outbound })
@@ -34,25 +36,33 @@ export function BotnoiNumberSetup({ freeNumbers, onAdd }: BotnoiNumberProps) {
       <ol className="setup-steps">
         <li>
           <h3>เลือกเบอร์ที่ว่าง</h3>
-          <ChoiceGroup label="เบอร์ที่ว่าง" options={toOptions(freeNumbers)} value={number} onChange={setPicked} />
+          <div className="free-sims" role="radiogroup" aria-label="เบอร์ที่ว่าง">
+            {freeNumbers.map((item) => (
+              <label key={item}>
+                <input type="radio" name="free-number" className="visually-hidden" checked={item === number} onChange={() => setPicked(item)} />
+                <i className="sim-chip" aria-hidden="true" />
+                {item}
+              </label>
+            ))}
+          </div>
         </li>
         <li>
-          <h3>เลือก Agent ที่รับสายเบอร์นี้</h3>
-          <Select label="Agent ที่รับสาย" options={agents} value={agent} onChange={setAgent} />
+          <h3>ให้ใครรับสายเบอร์นี้</h3>
+          <Select label="Agent" options={agents} value={agent} onChange={setAgent} />
         </li>
         <li>
           <h3>
-            เปิดโทรออก <span className="muted">(ไม่บังคับ)</span>
+            ใช้โทรหาลูกค้าด้วยไหม <span className="muted">(ไม่บังคับ)</span>
           </h3>
-          <label className="check">
-            <input type="checkbox" checked={outbound} onChange={(event) => setOutbound(event.target.checked)} />
-            ให้ Agent ใช้เบอร์นี้โทรออกได้ด้วย
-          </label>
+          <Switch label="ใช้เบอร์นี้โทรออก" checked={outbound} onChange={setOutbound} />
         </li>
       </ol>
-      <button type="submit" className="button primary">
-        เริ่มใช้ {number}
-      </button>
+      <div className="new-sim-result">
+        <SimCard key={number} number={number} agent={agent} outbound={outbound} />
+        <button type="submit" className="button primary">
+          เริ่มใช้ {number}
+        </button>
+      </div>
     </form>
   )
 }
@@ -69,9 +79,26 @@ export function TeamSetup({ onDone }: { onDone: (message: string) => void }) {
         onDone(`นัดทีม Botnoi ${slot} แล้ว (จำลอง)`)
       }}
     >
-      <h3>เลือกเวลาที่สะดวก</h3>
-      <ChoiceGroup label="เวลานัด" options={toOptions(TEAM_SLOTS)} value={slot} onChange={setSlot} />
-      <p className="muted setup-note">{booked ? `นัดไว้: ${booked}` : 'ทีมจะช่วยย้ายเบอร์เดิมมาใช้กับ Agent ให้'}</p>
+      <p className="muted">ทีมจะช่วยย้ายเบอร์เดิมของคุณมาใช้กับ Agent ให้ แค่เลือกเวลาที่สะดวก</p>
+      <div className="team-slots" role="radiogroup" aria-label="เวลานัด">
+        {TEAM_SLOTS.map((item) => {
+          const [weekday, day, month, time] = item.split(' ')
+          return (
+            <label key={item}>
+              <input type="radio" name="team-slot" className="visually-hidden" checked={item === slot} onChange={() => setSlot(item)} />
+              <span className="slot-day">
+                {weekday}
+                <b>{day}</b>
+                {month}
+              </span>
+              <span>
+                <strong>{time} น.</strong>
+                {item === booked && <span className="slot-booked">นัดไว้แล้ว</span>}
+              </span>
+            </label>
+          )
+        })}
+      </div>
       <button type="submit" className="button primary" disabled={slot === booked}>
         {booked ? 'เปลี่ยนเวลานัด' : 'นัดทีม'}
       </button>
@@ -99,6 +126,18 @@ export function PbxSetup({ onDone }: { onDone: (message: string) => void }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      <div className={`trunk ${route}`} aria-hidden="true">
+        <span>
+          <NavIcon name="phone" />
+          PBX ของคุณ
+          <code>{server.trim() || 'sip.example.com'}</code>
+        </span>
+        <i />
+        <span>
+          <NavIcon name="agents" />
+          {agent}
+        </span>
+      </div>
       <label className="field">
         SIP server
         <input
@@ -119,10 +158,10 @@ export function PbxSetup({ onDone }: { onDone: (message: string) => void }) {
       <p id="sip-error" className="field-error" role="alert">
         {error}
       </p>
-      <h3>Route</h3>
+      <h3>ใช้ทำอะไร (route)</h3>
       <ChoiceGroup label="Route" options={PBX_ROUTES} value={route} onChange={setRoute} />
-      <h3>Agent</h3>
-      <Select label="Agent ที่ใช้เบอร์นี้" options={agents} value={agent} onChange={setAgent} />
+      <h3>Agent ที่ใช้เบอร์นี้</h3>
+      <Select label="Agent" options={agents} value={agent} onChange={setAgent} />
       <p className="setup-note">
         <button type="submit" className="button primary">
           บันทึก SIP trunk
