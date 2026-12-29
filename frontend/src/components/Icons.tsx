@@ -122,6 +122,22 @@ const INDUSTRY_PATHS: Record<string, string> = {
   retail: 'M5 8h14l1 13H4zM8.5 11V7a3.5 3.5 0 017 0v4',
 }
 
+// ชื่อตรงกับ id ของ FAQS
+const FAQ_PATHS: Record<string, string> = {
+  products: 'M3 5h12v9H8l-4 3v-3H3zM18 9h3v8h-1v3l-4-3h-5',
+  nocode: 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4',
+  knowledge: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+  pricing: 'M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 16V8h3a2 2 0 010 4h-3 3.5a2 2 0 010 4zM11.5 6v12',
+}
+
+export function FaqIcon({ name }: { name: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={FAQ_PATHS[name]} />
+    </svg>
+  )
+}
+
 export function PersonIcon() {
   return (
     <svg viewBox="0 0 24 30" fill="currentColor" aria-hidden="true">

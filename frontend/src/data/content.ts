@@ -395,12 +395,54 @@ export const NEWS: NewsItem[] = [
   },
 ]
 
-export const FAQS = [
-  'Voicebot, Chatbot และ Digital Human ต่างกันอย่างไร?',
-  'เริ่มต้นสร้าง AI Agent ต้องเขียนโค้ดไหม?',
-  'AI ตอบคำถามจากข้อมูลของบริษัทได้อย่างไร?',
-  'มีแพ็กเกจไหนและเริ่มต้นราคาเท่าไหร่?',
-].map((question) => ({ question, answer: '[คำตอบ]' }))
+export interface Faq {
+  id: string
+  question: string
+  answer: string
+  /** สรุปสั้น ๆ ใต้คำตอบ */
+  facts: { label: string; value: string }[]
+  link: LinkItem
+}
+
+// TODO: คำตอบร่างจากข้อมูลในหน้านี้ ให้ทีม BOTNOI ตรวจก่อนใช้จริง
+export const FAQS: Faq[] = [
+  {
+    id: 'products',
+    question: 'Voicebot, Chatbot และ Digital Human ต่างกันอย่างไร?',
+    answer: 'ต่างกันที่วิธีคุยกับลูกค้า ตอนนี้ Voicebot พร้อมให้ลองแล้ว อีกสองแบบกำลังจะมา',
+    facts: [
+      { label: 'Voicebot', value: 'คุยด้วยเสียง' },
+      { label: 'Chatbot', value: 'ตอบเป็นข้อความ' },
+      { label: 'Digital Human', value: 'มีหน้าตาและเสียง' },
+    ],
+    link: { label: 'ดูว่า Voicebot ทำอะไรได้', href: '#features' },
+  },
+  {
+    id: 'nocode',
+    question: 'เริ่มต้นสร้าง AI Agent ต้องเขียนโค้ดไหม?',
+    answer: 'ไม่ต้อง ตั้งค่าผ่านหน้าเว็บได้ทั้งหมด ส่วนทีมที่มีนักพัฒนาจะต่อกับระบบของตัวเองผ่าน API ก็ได้',
+    facts: STEPS.map(({ title }, index) => ({ label: `ขั้นที่ ${index + 1}`, value: title })),
+    link: { label: 'ดูขั้นตอนการสร้าง', href: '#how' },
+  },
+  {
+    id: 'knowledge',
+    question: 'AI ตอบคำถามจากข้อมูลของบริษัทได้อย่างไร?',
+    answer: 'อัปโหลดเอกสารของบริษัท เมื่อลูกค้าถาม AI จะหาส่วนที่ตรงกับคำถามแล้วตอบจากตรงนั้น',
+    facts: [
+      { label: 'คุณอัปโหลด', value: 'ไฟล์ PDF หรือ Word' },
+      { label: 'ลูกค้าถาม', value: 'AI หาในเอกสาร' },
+      { label: 'AI ตอบ', value: 'ตามที่เอกสารเขียน' },
+    ],
+    link: { label: 'ลองถามจากเอกสารตัวอย่าง', href: '#features' },
+  },
+  {
+    id: 'pricing',
+    question: 'มีแพ็กเกจไหนและเริ่มต้นราคาเท่าไหร่?',
+    answer: `มี ${PLANS.length} แพ็กเกจ เริ่มต้น ${PLANS[0].price} ต่อเดือน ถ้าไม่ได้ใช้ทุกเดือน เลือกเติมเครดิตแทนได้ (ราคาตัวอย่าง)`,
+    facts: PLANS.map(({ name, price }) => ({ label: name, value: price })),
+    link: { label: 'เทียบแพ็กเกจ', href: '#pricing' },
+  },
+]
 
 export const FOOTER_GROUPS: { title: string; links: LinkItem[] }[] = [
   {
