@@ -9,7 +9,7 @@ interface AppShellProps {
   mode?: Mode
   page: PageName
   /** ความกว้างสูงสุดของเนื้อหา: ปกติสำหรับฟอร์ม wide สำหรับตาราง full สำหรับหน้าข้อมูลเยอะ */
-  width?: 'wide' | 'full'
+  width?: 'wide' | 'full' | 'fluid'
   /** ใช้แบบฟังก์ชันเมื่อหน้านั้นต้องแสดงข้อความแจ้งเตือนเอง */
   children: ReactNode | ((notify: (message: string) => void) => ReactNode)
 }

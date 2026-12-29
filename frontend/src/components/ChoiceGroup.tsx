@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 interface ChoiceGroupProps {
   label: string
-  options: { id: string; label: string; icon?: ReactNode; disabled?: boolean }[]
+  options: readonly { id: string; label: string; icon?: ReactNode; disabled?: boolean }[]
   value: string
   onChange: (id: string) => void
 }

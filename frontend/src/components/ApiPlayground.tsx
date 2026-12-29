@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BASE_URL, CODE_SAMPLES } from '../data/developers'
 import { ChoiceGroup } from './ChoiceGroup'
+import { CodeText } from './CodeText'
 import { CopyButton } from './CopyButton'
 import { PlayIcon } from './Icons'
 import { Waveform } from './Waveform'
@@ -33,26 +34,11 @@ const STEPS: { stage: Stage; label: string }[] = [
 /** ค่าที่เน้นทั้งในโค้ดและในคำพูดของบอท ให้เห็นว่าเป็นข้อมูลเดียวกัน */
 const ORDER_ID = 'A1024'
 
-const TOKENS = /("(?:[^"\\]|\\.)*"|`[^`]*`)|\b(await|async|const|new|import|from|curl|fetch|print)\b/g
-
-/** ใส่สีข้อความในเครื่องหมายคำพูดและคำสั่ง */
-function highlight(code: string) {
-  return code.split(TOKENS).map((part, index) => {
-    if (!part) return null
-    const kind = index % 3
-    return kind === 0 ? part : (
-      <span key={index} className={kind === 1 ? 'code-string' : 'code-keyword'}>
-        {part === `"${ORDER_ID}"` ? <mark>{part}</mark> : part}
-      </span>
-    )
-  })
-}
-
 /** ส่ง request จำลองแล้วเห็นโทรศัพท์ลูกค้าดัง ไม่ได้เรียก API หรือโทรจริง */
 export function ApiPlayground() {
   const { ref, seen } = useSeen<HTMLDivElement>()
   const phone = useRef<HTMLDivElement>(null)
-  const [language, setLanguage] = useState(CODE_SAMPLES[0].id)
+  const [language, setLanguage] = useState<string>(CODE_SAMPLES[0].id)
   const [stage, setStage] = useState<Stage>('idle')
   const sample = CODE_SAMPLES.find(({ id }) => id === language) ?? CODE_SAMPLES[0]
   const step = STEPS.findIndex((item) => item.stage === stage)
@@ -87,7 +73,9 @@ export function ApiPlayground() {
           <CopyButton key={language} text={sample.code} subject={`โค้ด ${sample.label}`} />
         </div>
         <pre tabIndex={0} role="region" aria-label={`โค้ด ${sample.label}`}>
-          <code key={language}>{highlight(sample.code)}</code>
+          <code key={language}>
+            <CodeText code={sample.code} mark={ORDER_ID} />
+          </code>
         </pre>
         <div className="code-run">
           <button type="button" className="button primary" disabled={stage === 'sending'} onClick={send}>

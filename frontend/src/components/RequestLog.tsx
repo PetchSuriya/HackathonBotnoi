@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { REQUESTS } from '../data/developers'
+import { describeStatus } from '../data/developers'
+import type { RequestEntry } from '../data/developers'
 import { ChoiceGroup } from './ChoiceGroup'
+import { NavIcon } from './Icons'
 
 const FILTERS = [
   { id: 'all', label: 'ทั้งหมด' },
@@ -9,44 +11,70 @@ const FILTERS = [
 ]
 const getOutcome = (status: number) => (status < 400 ? 'success' : 'failed')
 
-export function RequestLog() {
+interface RequestLogProps {
+  requests: RequestEntry[]
+  onTry: () => void
+}
+
+/** request ล่าสุด กดแต่ละแถวเพื่อดูว่าเกิดอะไรขึ้นและแก้อย่างไร */
+export function RequestLog({ requests, onTry }: RequestLogProps) {
   const [filter, setFilter] = useState('all')
-  const shown = REQUESTS.filter((request) => filter === 'all' || getOutcome(request.status) === filter)
+  const shown = requests.filter((request) => filter === 'all' || getOutcome(request.status) === filter)
+  const failed = requests.filter((request) => request.status >= 400).length
+  const slowest = Math.max(...requests.map((request) => request.milliseconds))
 
   return (
-    <section aria-labelledby="log-heading">
-      <div className="row between dev-head">
-        <h2 id="log-heading">Request Log</h2>
+    <section className="log" aria-labelledby="log-heading">
+      <div className="log-head">
+        <div>
+          <h2 id="log-heading">{requests.length} request ล่าสุด</h2>
+          <p>
+            สำเร็จ {requests.length - failed} · ผิดพลาด {failed}
+          </p>
+        </div>
+        <ul className="log-pulse" aria-hidden="true">
+          {requests
+            .slice(0, 24)
+            .toReversed()
+            .map((request) => (
+              <li key={request.id} className={getOutcome(request.status)} style={{ height: `${25 + (request.milliseconds / slowest) * 75}%` }} />
+            ))}
+        </ul>
         <ChoiceGroup label="ผลลัพธ์" options={FILTERS} value={filter} onChange={setFilter} />
       </div>
-      <table className="data-table log-table">
-        <caption className="visually-hidden">Request ล่าสุด</caption>
-        <thead>
-          <tr>
-            <th scope="col">Request</th>
-            <th scope="col">สถานะ</th>
-            <th scope="col" className="wide-only">เวลาตอบ</th>
-            <th scope="col">เมื่อ</th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((request) => (
-            <tr key={request.id}>
-              <th scope="row">
-                {request.method} <code>{request.path}</code>
-              </th>
-              <td>
-                <span className={`result ${getOutcome(request.status)}`}>
-                  <i />
-                  {request.status} {request.status < 400 ? 'สำเร็จ' : 'ผิดพลาด'}
-                </span>
-              </td>
-              <td className="wide-only">{request.milliseconds} ms</td>
-              <td>{request.time}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ul className="log-rows">
+        {shown.map((request) => {
+          const { title, help } = describeStatus(request.status)
+          return (
+            <li key={request.id} className={getOutcome(request.status)}>
+              <details>
+                <summary>
+                  <b className="log-status">{request.status}</b>
+                  <span className="log-path">
+                    <code>
+                      {request.method} {request.path}
+                    </code>
+                    <span className="muted">{title}</span>
+                  </span>
+                  <span className="log-time muted">
+                    {request.time}
+                    <span>{request.milliseconds} ms</span>
+                  </span>
+                  <NavIcon name="down" />
+                </summary>
+                <div className="log-help">
+                  <p>{help}</p>
+                  {request.status >= 400 && (
+                    <button type="button" className="text-button" onClick={onTry}>
+                      ไปลองส่งใหม่ →
+                    </button>
+                  )}
+                </div>
+              </details>
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }
