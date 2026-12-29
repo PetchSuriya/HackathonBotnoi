@@ -6,12 +6,13 @@ import { PlayIcon } from './Icons'
 import { Waveform } from './Waveform'
 import { useSeen } from './motion'
 
-type Stage = 'idle' | 'sending' | 'ringing' | 'talking'
+type Stage = 'idle' | 'sending' | 'ringing' | 'talking' | 'ended'
 
 /** ขั้นถัดไปและเวลาที่รอ (มิลลิวินาที) */
 const NEXT: Partial<Record<Stage, { stage: Stage; after: number }>> = {
   sending: { stage: 'ringing', after: 1000 },
   ringing: { stage: 'talking', after: 2600 },
+  talking: { stage: 'ended', after: 4600 },
 }
 
 const PHONE_STATUS: Record<Stage, string> = {
@@ -19,7 +20,18 @@ const PHONE_STATUS: Record<Stage, string> = {
   sending: 'รอสาย',
   ringing: 'สายเข้า',
   talking: 'กำลังคุย',
+  ended: 'จบสายแล้ว',
 }
+
+const STEPS: { stage: Stage; label: string }[] = [
+  { stage: 'sending', label: 'ส่ง request' },
+  { stage: 'ringing', label: 'โทรศัพท์ดัง' },
+  { stage: 'talking', label: 'กำลังคุย' },
+  { stage: 'ended', label: 'จบสาย' },
+]
+
+/** ค่าที่เน้นทั้งในโค้ดและในคำพูดของบอท ให้เห็นว่าเป็นข้อมูลเดียวกัน */
+const ORDER_ID = 'A1024'
 
 const TOKENS = /("(?:[^"\\]|\\.)*"|`[^`]*`)|\b(await|async|const|new|import|from|curl|fetch|print)\b/g
 
@@ -30,7 +42,7 @@ function highlight(code: string) {
     const kind = index % 3
     return kind === 0 ? part : (
       <span key={index} className={kind === 1 ? 'code-string' : 'code-keyword'}>
-        {part}
+        {part === `"${ORDER_ID}"` ? <mark>{part}</mark> : part}
       </span>
     )
   })
@@ -43,7 +55,9 @@ export function ApiPlayground() {
   const [language, setLanguage] = useState(CODE_SAMPLES[0].id)
   const [stage, setStage] = useState<Stage>('idle')
   const sample = CODE_SAMPLES.find(({ id }) => id === language) ?? CODE_SAMPLES[0]
-  const hasResponse = stage === 'ringing' || stage === 'talking'
+  const step = STEPS.findIndex((item) => item.stage === stage)
+  const hasResponse = step > 0
+  const answered = stage === 'talking' || stage === 'ended'
 
   // เล่นให้ดูหนึ่งรอบเมื่อเลื่อนมาถึง
   useEffect(() => {
@@ -90,6 +104,13 @@ export function ApiPlayground() {
             )}
           </p>
         </div>
+        <ol className="call-steps" aria-hidden="true">
+          {STEPS.map(({ stage: id, label }, index) => (
+            <li key={id} className={index < step || stage === 'ended' ? 'done' : index === step ? 'now' : undefined}>
+              {label}
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="wire" aria-hidden="true">
@@ -102,14 +123,17 @@ export function ApiPlayground() {
           <img src="/favicon.svg" alt="" width="64" height="64" />
         </div>
         <b>น้องบอทน้อย</b>
-        <div key={stage} className="phone-body">
-          {stage === 'talking' ? (
+        <div key={answered ? 'call' : stage} className="phone-body">
+          {answered ? (
             <>
-              <Waveform bars={22} active />
-              <p className="bubble">สวัสดีค่ะ คำสั่งซื้อ A1024 จัดส่งแล้วนะคะ</p>
+              <Waveform bars={22} active={stage === 'talking'} />
+              <p className="bubble">
+                สวัสดีค่ะ คำสั่งซื้อ <mark>{ORDER_ID}</mark> จัด{'\u2060'}ส่งแล้วนะคะ
+              </p>
+              <p className="bubble mine">ขอบคุณครับ</p>
             </>
           ) : (
-            <p>{stage === 'ringing' ? 'เรื่องคำสั่งซื้อ A1024' : 'โทรศัพท์ลูกค้า'}</p>
+            <p>{stage === 'ringing' ? `เรื่องคำสั่งซื้อ ${ORDER_ID}` : 'โทรศัพท์ลูกค้า'}</p>
           )}
         </div>
       </div>
