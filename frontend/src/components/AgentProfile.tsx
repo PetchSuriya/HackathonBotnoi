@@ -1,14 +1,10 @@
 import type { ReactNode } from 'react'
-import { REQUIRED_FIELDS, getAgentNumbers, getAgentUrl, getValues } from '../data/agents'
+import { REQUIRED_FIELDS, getAgentNumbers, getAgentTone, getAgentUrl, getValues } from '../data/agents'
 import type { Agent } from '../data/agents'
 import { AGENTS, ALL, summarize } from '../data/dashboard'
 import { NavIcon } from './Icons'
 import { RobotFigure } from './MiniRobot'
 import { useLookAtPointer } from './motion'
-
-const TONES = ['cyan', 'violet', 'blue']
-/** สีประจำตัว คิดจาก id จึงไม่เปลี่ยนเมื่อเพิ่มหรือลบ Agent ตัวอื่น */
-const getTone = (id: string) => TONES[id.charCodeAt(id.length - 1) % TONES.length]
 
 export function AgentStatus({ status }: { status: Agent['status'] }) {
   return (
@@ -74,7 +70,7 @@ export function AgentProfile({ agent, menu }: AgentProfileProps) {
   const { tools, sets } = getValues(agent)
 
   return (
-    <li className={`agent-profile ${published ? getTone(agent.id) : 'asleep'}`}>
+    <li className={`agent-profile ${published ? getAgentTone(agent.id) : 'asleep'}`}>
       <div className="agent-stage">
         <AgentStatus status={agent.status} />
         <div ref={robot} className="agent-robot">

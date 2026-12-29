@@ -1,155 +1,209 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { getPublishedNames } from '../data/agents'
-import { CALLER_KEY, getMetadataError, parsePhone } from '../data/outbound'
-import type { MetadataRow } from '../data/outbound'
+import { getAgentTone, getPublishedAgents } from '../data/agents'
+import { CALLER_KEY, METADATA_HINTS, getMetadataError, parsePhone } from '../data/outbound'
+import type { LiveCall, MetadataRow } from '../data/outbound'
 import { NavIcon } from './Icons'
+import { LiveCallScreen } from './LiveCallScreen'
+import { RobotFigure } from './MiniRobot'
 
 const NO_ERRORS = { phone: '', agent: '', metadata: '' }
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '0']
 
 interface OutboundFormProps {
   /** เบอร์ที่ใช้โทรออก ว่างถ้ายังไม่มี */
   callerNumber: string
   /** เหตุผลที่กดโทรไม่ได้ ว่างคือโทรได้ */
   blockedReason: string
+  /** สายที่กำลังโทรหรือเพิ่งจบ */
+  live: LiveCall | null
   onCall: (phone: string, agent: string) => void
+  onHangUp: () => void
+  /** ปิดหน้าสรุปสาย กลับไปแป้นกดเบอร์ */
+  onClose: () => void
 }
 
-export function OutboundForm({ callerNumber, blockedReason, onCall }: OutboundFormProps) {
-  const [agents] = useState(getPublishedNames)
+/** โต๊ะโทรออก: เลือก Agent ทางซ้าย กดเบอร์และดูสายสดในมือถือทางขวา */
+export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHangUp, onClose }: OutboundFormProps) {
+  const [agents] = useState(getPublishedAgents)
   const [phone, setPhone] = useState('')
-  const [agent, setAgent] = useState('')
-  const [rows, setRows] = useState<MetadataRow[]>([
-    { id: 1, key: '', value: '' },
-    { id: 2, key: '', value: '' },
-  ])
+  const [agentName, setAgentName] = useState(() => live?.agent ?? agents[0]?.name ?? '')
+  const [rows, setRows] = useState<MetadataRow[]>([])
   const [errors, setErrors] = useState(NO_ERRORS)
   const phoneInput = useRef<HTMLInputElement>(null)
-  const agentInput = useRef<HTMLSelectElement>(null)
+  const newRow = useRef<HTMLInputElement>(null)
+  const number = parsePhone(phone)
+  const agent = agents.find((item) => item.name === agentName)
 
-  const updateRow = (id: number, change: Partial<MetadataRow>) => {
-    setRows(rows.map((row) => (row.id === id ? { ...row, ...change } : row)))
+  // เพิ่มแถวแล้วพิมพ์ต่อได้เลย
+  useEffect(() => newRow.current?.focus(), [rows.length])
+
+  const changePhone = (value: string) => {
+    setPhone(value)
+    setErrors({ ...errors, phone: '' })
+  }
+  const changeRows = (next: MetadataRow[]) => {
+    setRows(next)
     setErrors({ ...errors, metadata: '' })
   }
+  const updateRow = (id: number, change: Partial<MetadataRow>) => changeRows(rows.map((row) => (row.id === id ? { ...row, ...change } : row)))
+  const addRow = (key: string) => changeRows([...rows, { id: Math.max(0, ...rows.map((row) => row.id)) + 1, key, value: '' }])
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (blockedReason) return
-    const number = parsePhone(phone)
     const found = {
-      phone: number ? '' : 'กรุณาใส่เบอร์ไทยให้ครบ เช่น 081 234 5678 หรือ +66 81 234 5678',
-      agent: agent ? '' : 'กรุณาเลือก Agent ที่จะโทร',
+      phone: number ? '' : 'กรุณาใส่เบอร์ไทยให้ครบ เช่น 081 234 5678',
+      agent: agentName ? '' : 'ยังไม่มี Agent ที่เผยแพร่แล้ว',
       metadata: getMetadataError(rows),
     }
     setErrors(found)
     if (found.phone) phoneInput.current?.focus()
-    else if (found.agent) agentInput.current?.focus()
-    else if (!found.metadata) onCall(number, agent)
+    else if (!found.agent && !found.metadata) onCall(number, agentName)
   }
 
   return (
-    <form className="outbound-form" onSubmit={handleSubmit} noValidate>
-      <label className="field">
-        เบอร์ปลายทาง
-        <input
-          ref={phoneInput}
-          type="tel"
-          placeholder="+66 8x xxx xxxx หรือ 08x xxx xxxx"
-          value={phone}
-          aria-invalid={Boolean(errors.phone)}
-          aria-describedby="phone-hint phone-error"
-          onChange={(event) => {
-            setPhone(event.target.value)
-            setErrors({ ...errors, phone: '' })
-          }}
-        />
-      </label>
-      <p id="phone-hint" className="muted field-hint">
-        รองรับ +66 และ 0 นำหน้า
-      </p>
-      <p id="phone-error" className="field-error" role="alert">
-        {errors.phone}
-      </p>
-
-      <label className="field">
-        Agent ที่โทร
-        <select
-          ref={agentInput}
-          value={agent}
-          aria-invalid={Boolean(errors.agent)}
-          aria-describedby="agent-error"
-          onChange={(event) => {
-            setAgent(event.target.value)
-            setErrors({ ...errors, agent: '' })
-          }}
-        >
-          <option value="" disabled>
-            เลือก agent
-          </option>
+    <form className="dial-form" onSubmit={handleSubmit} noValidate>
+      <div className="dial-setup">
+        <fieldset className="dial-agents" disabled={Boolean(live && !live.result)}>
+          <legend>ให้ใครโทร</legend>
           {agents.map((item) => (
-            <option key={item}>{item}</option>
+            <label key={item.id} className={`dial-agent ${getAgentTone(item.id)}`}>
+              <input type="radio" name="agent" className="visually-hidden" checked={item.name === agentName} onChange={() => setAgentName(item.name)} />
+              <span className="dial-face">
+                <RobotFigure />
+              </span>
+              <span>
+                <strong>{item.name}</strong>
+                <span className="muted">{item.description || 'ยังไม่มีคำอธิบาย'}</span>
+              </span>
+              <NavIcon name="check" />
+            </label>
           ))}
-        </select>
-      </label>
-      <p id="agent-error" className="field-error" role="alert">
-        {errors.agent}
-      </p>
+          {!agents.length && (
+            <p className="muted">
+              ต้องมี Agent ที่เผยแพร่แล้วก่อนจึงจะโทรได้{' '}
+              <a className="crumb" href="/agents.html">
+                ไปหน้า Agents →
+              </a>
+            </p>
+          )}
+        </fieldset>
+        <p className="field-error" role="alert">
+          {errors.agent}
+        </p>
+        {agent?.greeting && (
+          <blockquote className="dial-greeting">
+            <span className="muted">ประโยคแรกที่ลูกค้าจะได้ยิน</span>
+            {agent.greeting}
+          </blockquote>
+        )}
 
-      <fieldset className="metadata" aria-describedby="metadata-error">
-        <legend>ข้อมูลเพิ่มเติมให้ agent (metadata)</legend>
-        {rows.map((row, index) => (
-          <div key={row.id} className="metadata-row">
-            <input
-              type="text"
-              aria-label={`key แถวที่ ${index + 1}`}
-              placeholder="key"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={row.key}
-              onChange={(event) => updateRow(row.id, { key: event.target.value })}
-            />
-            <input
-              type="text"
-              aria-label={`value แถวที่ ${index + 1}`}
-              placeholder="value"
-              value={row.value}
-              onChange={(event) => updateRow(row.id, { value: event.target.value })}
-            />
-            <button
-              type="button"
-              className="side-toggle"
-              aria-label={`ลบแถวที่ ${index + 1}`}
-              onClick={() => {
-                setRows(rows.filter((item) => item.id !== row.id))
-                setErrors({ ...errors, metadata: '' })
-              }}
-            >
-              <NavIcon name="close" />
+        <fieldset className="metadata" aria-describedby="metadata-hint metadata-error">
+          <legend>
+            บอกอะไรให้ Agent รู้ก่อนโทร <span className="muted">(ไม่บังคับ)</span>
+          </legend>
+          <p id="metadata-hint" className="muted field-hint">
+            เช่น ชื่อลูกค้า Agent จะได้เรียกถูก ส่วนเบอร์ผู้โทรระบบส่งให้เอง ({CALLER_KEY})
+          </p>
+          {rows.map((row, index) => (
+            <div key={row.id} className="metadata-row">
+              <input
+                ref={index === rows.length - 1 && !row.key ? newRow : undefined}
+                type="text"
+                aria-label={`key แถวที่ ${index + 1}`}
+                placeholder="ชื่อข้อมูล (key)"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={row.key}
+                onChange={(event) => updateRow(row.id, { key: event.target.value })}
+              />
+              <input
+                ref={index === rows.length - 1 && row.key ? newRow : undefined}
+                type="text"
+                aria-label={`value แถวที่ ${index + 1}`}
+                placeholder={METADATA_HINTS.find((hint) => hint.key === row.key)?.example ?? 'ค่า (value)'}
+                value={row.value}
+                onChange={(event) => updateRow(row.id, { value: event.target.value })}
+              />
+              <button type="button" className="side-toggle" aria-label={`ลบแถวที่ ${index + 1}`} onClick={() => changeRows(rows.filter((item) => item.id !== row.id))}>
+                <NavIcon name="close" />
+              </button>
+            </div>
+          ))}
+          <p id="metadata-error" className="field-error" role="alert">
+            {errors.metadata}
+          </p>
+          <div className="dial-chips">
+            {METADATA_HINTS.filter((hint) => !rows.some((row) => row.key === hint.key)).map((hint) => (
+              <button key={hint.key} type="button" onClick={() => addRow(hint.key)}>
+                + {hint.label}
+              </button>
+            ))}
+            <button type="button" onClick={() => addRow('')}>
+              + อื่น ๆ
             </button>
           </div>
-        ))}
-        <p id="metadata-error" className="field-error" role="alert">
-          {errors.metadata}
-        </p>
-        <button
-          type="button"
-          className="text-button"
-          onClick={() => setRows([...rows, { id: Math.max(0, ...rows.map((row) => row.id)) + 1, key: '', value: '' }])}
-        >
-          + เพิ่มข้อมูล
-        </button>
-        <p className="muted field-hint">
-          ส่งเบอร์ผู้โทร ({CALLER_KEY}) {callerNumber} ให้อัตโนมัติ
-        </p>
-      </fieldset>
+        </fieldset>
+      </div>
 
-      <div className="row call-action">
-        <button type="submit" className="button primary" disabled={Boolean(blockedReason)} aria-describedby="call-blocked">
-          เริ่มโทร
-        </button>
-        <p id="call-blocked" className="blocked-reason">
-          {blockedReason}
-        </p>
+      <div className={`dial-stage ${live && !live.result ? 'on-call' : ''}`}>
+        <div className="dial-phone">
+          {live ? (
+            <LiveCallScreen
+              call={live}
+              greeting={agents.find((item) => item.name === live.agent)?.greeting ?? ''}
+              onHangUp={onHangUp}
+              onClose={() => {
+                // คนถัดไปเป็นคนละคน ข้อมูลของลูกค้าเดิมต้องไม่ติดไปด้วย
+                setPhone('')
+                setRows([])
+                setErrors(NO_ERRORS)
+                onClose()
+              }}
+            />
+          ) : (
+            <>
+              <p className="dial-from">{callerNumber ? `โทรจาก ${callerNumber}` : 'ยังไม่มีเบอร์โทรออก'}</p>
+              <label className="dial-number">
+                <span className="visually-hidden">เบอร์ปลายทาง</span>
+                <input
+                  ref={phoneInput}
+                  type="tel"
+                  autoComplete="off"
+                  placeholder="08x xxx xxxx"
+                  value={phone}
+                  aria-invalid={Boolean(errors.phone)}
+                  aria-describedby="phone-hint phone-error"
+                  onChange={(event) => changePhone(event.target.value)}
+                />
+              </label>
+              <p id="phone-hint" className={number ? 'dial-hint ready' : 'dial-hint'}>
+                {number ? '✓ เบอร์ครบแล้ว' : errors.phone ? '' : 'พิมพ์หรือกดเบอร์ลูกค้า'}
+              </p>
+              <p id="phone-error" className="field-error" role="alert">
+                {errors.phone}
+              </p>
+              <div className="dial-keys">
+                {KEYS.map((key) => (
+                  <button key={key} type="button" onClick={() => phone.length < 16 && changePhone(phone + key)}>
+                    {key}
+                  </button>
+                ))}
+                <button type="button" aria-label="ลบตัวสุดท้าย" disabled={!phone} onClick={() => changePhone(phone.slice(0, -1))}>
+                  ⌫
+                </button>
+              </div>
+              <button type="submit" className="button primary dial-call" disabled={Boolean(blockedReason)} aria-describedby="call-blocked">
+                <NavIcon name="phone" />
+                เริ่มโทร
+              </button>
+              <p id="call-blocked" className="blocked-reason">
+                {blockedReason}
+              </p>
+            </>
+          )}
+        </div>
       </div>
     </form>
   )

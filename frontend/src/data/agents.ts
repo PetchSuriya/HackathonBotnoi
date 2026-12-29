@@ -143,10 +143,12 @@ const INITIAL_AGENTS: Agent[] = [
 export const { load: loadAgents, save: saveAgents } = createStore('botnoi-demo-agents', INITIAL_AGENTS)
 
 /** Agent ที่รับสายหรือโทรออกได้ แบบร่างยังใช้ไม่ได้ */
-export const getPublishedNames = () =>
-  loadAgents()
-    .filter((agent) => agent.status === 'เผยแพร่แล้ว')
-    .map((agent) => agent.name)
+export const getPublishedAgents = () => loadAgents().filter((agent) => agent.status === 'เผยแพร่แล้ว')
+export const getPublishedNames = () => getPublishedAgents().map((agent) => agent.name)
+
+const TONES = ['cyan', 'violet', 'blue']
+/** สีประจำตัว คิดจาก id จึงไม่เปลี่ยนเมื่อเพิ่มหรือลบ Agent ตัวอื่น */
+export const getAgentTone = (id: string) => TONES[id.charCodeAt(id.length - 1) % TONES.length]
 
 export const getAgentNumbers = (name: string) =>
   loadNumbers()
