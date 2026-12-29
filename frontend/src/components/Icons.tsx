@@ -40,6 +40,22 @@ export function PauseIcon() {
   )
 }
 
+export function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18v13H3zM3 7l9 7 9-7" />
+    </svg>
+  )
+}
+
+export function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 11h14v9H5zM8 11V8a4 4 0 018 0v3M12 15v2" />
+    </svg>
+  )
+}
+
 export function EyeIcon() {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

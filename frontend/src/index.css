@@ -517,35 +517,81 @@ section.cta { max-width: none; padding-bottom: 0; background: var(--surface); }
 .footer-grid li { margin-top: 8px; color: var(--muted); }
 .floating { position: fixed; right: 24px; bottom: 24px; z-index: 5; box-shadow: 0 8px 24px rgb(21 47 75 / 0.2); }
 
-/* Login */
-.login-page { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
-.login-page header { padding-block: 24px; }
-.login { display: grid; grid-template-columns: 1fr minmax(0, 440px); align-items: center; gap: clamp(32px, 8vw, 120px); padding-block: 24px 64px; }
-.login h1 { margin: 20px 0 12px; font-size: clamp(1.8rem, 4vw, 3rem); }
-.login .lead { margin: 0; }
-.login-card { padding: 32px; border: 1px solid var(--line); }
-.login-card h2 { margin-bottom: 16px; font-size: 1.5rem; }
+/* Login: ซ้ายเป็นหุ่นยนต์ที่โต้ตอบกับฟอร์ม ขวาเป็นฟอร์ม */
+.login-page { display: grid; grid-template: 'scene header' auto 'scene form' 1fr / minmax(0, 1.1fr) minmax(0, 1fr); min-height: 100vh; }
+.login-page header { grid-area: header; padding: 28px 40px 0; }
+.login-scene { grid-area: scene; position: relative; isolation: isolate; display: grid; align-content: center; justify-items: center; gap: 36px; padding: 40px 32px 120px; background: radial-gradient(70% 50% at 0% 100%, #8ccbf7, transparent), linear-gradient(#c3effa, #cfe4fc); text-align: center; overflow: hidden; }
+/* แสงม่วงที่ลอยช้า ๆ */
+.login-scene::before { content: ''; position: absolute; z-index: -1; top: -30%; right: -30%; width: 90%; aspect-ratio: 1; background: radial-gradient(closest-side, #cdbfff, transparent); }
+.login-scene .sound-rings { display: none; }
+.login-scene .hero-wave { opacity: 0.3; }
+.login-robot { display: grid; justify-items: center; gap: 28px; }
+.login-figure { position: relative; width: clamp(150px, 30svh, 270px); }
+.login-figure::before { content: ''; position: absolute; z-index: -1; top: 50%; left: 50%; width: 124%; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / 0.35); box-shadow: 0 0 0 36px rgb(255 255 255 / 0.3), 0 0 0 80px rgb(255 255 255 / 0.18); translate: -50% -50%; }
+.login-says { position: relative; z-index: 1; padding: 12px 22px; border: 1px solid #ffffff; border-radius: 20px; background: rgb(255 255 255 / 0.85); box-shadow: 0 12px 28px rgb(21 47 75 / 0.14); font-size: 1.1rem; font-weight: 500; text-wrap: balance; }
+.login-says::after { content: ''; position: absolute; bottom: -7px; left: calc(50% - 7px); width: 14px; height: 14px; background: #ffffff; rotate: 45deg; }
+/* วงเสียงแผ่ออกจากตัว */
+.login-ripple { position: absolute; z-index: -1; top: 50%; left: 50%; width: 124%; aspect-ratio: 1; border: 3px solid #ffffff; border-radius: 50%; opacity: 0; translate: -50% -50%; }
+/* --depth: ยิ่งมากยิ่งขยับตามเมาส์มาก */
+.login-chip { position: absolute; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border: 1px solid #ffffff; border-radius: 999px; background: rgb(255 255 255 / 0.72); box-shadow: 0 10px 24px rgb(21 47 75 / 0.12); color: var(--text); font-weight: 500; white-space: nowrap; translate: calc(var(--look-x, 0) * var(--depth)) calc(var(--look-y, 0) * var(--depth)); transition: translate 0.35s ease-out; }
+.login-chip svg { width: 22px; height: 22px; color: var(--accent); }
+.login-chip .waveform { width: 34px; height: 22px; }
+.login-chip:nth-of-type(1) { --depth: 16px; top: 14%; right: 104%; }
+.login-chip:nth-of-type(2) { --depth: -12px; top: 26%; left: 106%; }
+.login-chip:nth-of-type(3) { --depth: -14px; bottom: 16%; right: 100%; }
+.login-chip:nth-of-type(4) { --depth: 18px; bottom: 6%; left: 100%; }
+.login-robot :is(.robot-eyes, .robot-smile) { transition: translate 0.2s ease-out, scale 0.18s; }
+.login-robot.shy .robot-eyes { opacity: 0; }
+.login-robot.shy .robot-happy { opacity: 1; }
+.login-robot.sorry .robot-smile { scale: 1 -1; }
+.login-intro { position: relative; z-index: 1; margin-top: 36px; color: #33485f; }
+.login-headline { color: var(--text); font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 700; line-height: 1.4; }
+.login { grid-area: form; display: grid; place-items: center; padding: 24px 40px 40px; }
+.login-card { width: 100%; max-width: 420px; }
+.login-card h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+.login-card h1 + p { margin-bottom: 12px; }
 .login-card form { display: grid; }
 .login-card label { margin: 12px 0 6px; font-weight: 500; }
-.login-card input { width: 100%; min-height: 48px; padding: 8px 16px; border: 1px solid var(--mid); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; }
+.login-card input { width: 100%; min-height: 52px; padding: 8px 16px 8px 50px; border: 1px solid var(--mid); border-radius: 16px; background: var(--surface); color: var(--text); font: inherit; transition: border-color 0.2s, background-color 0.2s; }
+.login-card input:focus { border-color: var(--accent); background: var(--bg); }
+.login-field { position: relative; }
+.login-field > svg { position: absolute; top: 15px; left: 15px; color: var(--muted); pointer-events: none; transition: color 0.2s; }
+.login-field:focus-within > svg { color: var(--accent); }
+.login-card input[aria-invalid='true'] { border-color: var(--danger); }
 .login-card input::placeholder { color: var(--muted); opacity: 1; }
 .login-card .button { min-height: 48px; }
-.demo-account { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-radius: 12px; background: var(--raised); font-size: 0.95rem; }
-.demo-account .text-button { flex: none; }
+.demo-account { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 14px 12px 18px; border-radius: 16px; background: var(--raised); font-size: 0.95rem; }
+.demo-account p { min-width: 0; overflow-wrap: anywhere; }
+.demo-account .button { flex: none; min-height: 44px; padding: 6px 18px; border-color: var(--accent); background: var(--bg); color: var(--accent); }
 .login-error:not(:empty) { margin-bottom: 12px; color: #a34a22; }
-.password-field { position: relative; }
 /* ซ่อนปุ่มรูปตาที่ Edge ใส่มาเอง */
 .password-field input::-ms-reveal { display: none; }
 .login-card .password-field input { padding-right: 52px; }
-.password-field button { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
+.password-field button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer; }
 .text-button { padding: 4px 0; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 500; cursor: pointer; }
 .text-button:hover { text-decoration: underline; }
 .forgot { justify-self: end; margin: 6px 0 14px; }
 .divider { display: flex; align-items: center; gap: 16px; margin: 16px 0; color: var(--muted); }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.social { display: grid; gap: 12px; }
+.social { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .social .button { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .login-notice { min-height: 1.7em; margin: 12px 0 4px; color: var(--accent); text-align: center; }
+
+/* โน้ตบุ๊กจอเตี้ย ให้เห็นฟอร์มครบโดยไม่ต้องเลื่อน */
+@media (min-width: 961px) and (max-height: 780px) {
+  .login-page header { padding-top: 18px; }
+  .login-scene { gap: 16px; padding-block: 24px 80px; }
+  .login { padding-block: 0 12px; }
+  .login-card h1 { font-size: 1.8rem; }
+  .login-card h1 + p { display: none; }
+  .login-card label { margin-top: 6px; }
+  .login-card input { min-height: 48px; }
+  .login-field > svg { top: 13px; }
+  .password-field button { top: 2px; }
+  .forgot { margin-block: 2px 8px; }
+  .divider { margin-block: 10px; }
+  .login-notice { margin-block: 6px 0; }
+}
 
 /* Dashboard */
 .dashboard { display: flex; min-height: 100vh; }
@@ -1099,6 +1145,19 @@ section.cta { max-width: none; padding-bottom: 0; background: var(--surface); }
     .robot-arm.wave { animation: robot-greet 0.2s ease-in-out infinite alternate; }
   }
   .agent .robot-float { animation-duration: 0.7s; }
+  /* หน้าเข้าสู่ระบบ: กระโดดดีใจครู่เดียวแล้วหยุด */
+  .login-robot.cheer :is(.robot-float, .robot-shadow, .robot-arm, .robot-arm.wave) { animation-iteration-count: 8; }
+  .login-scene::before { animation: login-glow 14s ease-in-out infinite alternate; }
+  .login-figure { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .login-ripple { animation: login-ripple 5s ease-out infinite; }
+  .login-ripple + .login-ripple { animation-delay: 2.5s; }
+  .login-chip { animation: pop 0.45s var(--wait) cubic-bezier(0.2, 0.8, 0.2, 1) backwards, login-drift 3.4s var(--wait) ease-in-out infinite alternate; }
+  .login-chip:nth-of-type(1) { --wait: 0.5s; }
+  .login-chip:nth-of-type(2) { --wait: 0.8s; }
+  .login-chip:nth-of-type(3) { --wait: 1.1s; }
+  .login-chip:nth-of-type(4) { --wait: 1.4s; }
+  .login-robot.sorry .robot-head { animation: phone-shake 0.5s linear 2; }
+  .login-says { animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .agent .robot-mouth { animation: robot-talk 0.18s ease-in-out infinite alternate; }
   .agent .robot-heart, .customer .robot-antenna { animation: robot-pulse 0.6s ease-in-out infinite alternate; }
   .customer .robot-head { rotate: 8deg; }
@@ -1217,6 +1276,9 @@ section.cta { max-width: none; padding-bottom: 0; background: var(--surface); }
 @keyframes person-in { from { scale: 0.6; translate: 0 10px; } }
 @keyframes coin-drop { from { opacity: 0; translate: 0 -60px; } }
 @keyframes step-glow { to { box-shadow: 0 0 0 6px rgb(33 199 232 / 0.3); } }
+@keyframes login-glow { to { transform: translate(-45%, 40%) scale(1.15); } }
+@keyframes login-ripple { from { opacity: 0.9; scale: 0.9; } to { opacity: 0; scale: 2.1; } }
+@keyframes login-drift { from { rotate: -2deg; scale: 0.98; } to { rotate: 2deg; scale: 1.04; } }
 @keyframes wire-run { from { opacity: 1; left: 0; } to { opacity: 1; left: calc(100% - 16px); } }
 @keyframes wire-drop { from { opacity: 1; top: 0; } to { opacity: 1; top: calc(100% - 16px); } }
 @keyframes phone-shake { 0%, 100% { rotate: 0deg; } 15%, 45% { rotate: -2deg; } 30%, 60% { rotate: 2deg; } 75% { rotate: 0deg; } }
@@ -1306,6 +1368,19 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
   .faq-side { display: contents; }
   .faq h2 { margin-bottom: 8px; }
   .faq-ask { order: 1; }
+  /* หุ่นยนต์เป็นแถบเตี้ยเหนือฟอร์ม */
+  .login-page { grid-template: 'header' auto 'scene' auto 'form' 1fr / minmax(0, 1fr); }
+  .login-page header { padding: 16px 20px; }
+  .login-scene { margin: 0 16px; padding: 16px 20px 0; border-radius: 24px; }
+  .login-scene .hero-wave { height: 50px; }
+  .login-robot { grid-template-columns: 96px minmax(0, auto); align-items: center; gap: 22px; }
+  .login-figure { order: -1; width: 96px; margin-bottom: -8px; }
+  .login-figure::before { content: none; }
+  .login-chip, .login-ripple { display: none; }
+  .login-says { padding: 8px 16px; font-size: 1rem; text-align: left; }
+  .login-says::after { bottom: calc(50% - 7px); left: -7px; }
+  .login-intro { display: none; }
+  .login { align-items: start; padding: 24px 20px 40px; }
   .playground { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .code-window { width: 100%; }
   .wire { width: 4px; height: 56px; margin-top: 0; background: repeating-linear-gradient(var(--line) 0 8px, transparent 8px 16px); }
@@ -1348,13 +1423,10 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
   .panel { padding: 22px; }
   .channels { justify-content: center; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
-  .login { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; }
-  .login .lead { display: none; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 0; }
   .kpis > div { padding-inline: 16px 8px; }
   .kpis > div:nth-child(3) { border-color: transparent; }
   .chart-card { padding: 20px 16px; }
-  .login-card { padding: 24px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
