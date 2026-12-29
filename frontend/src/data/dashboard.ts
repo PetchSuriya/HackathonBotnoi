@@ -7,6 +7,19 @@ const END = Date.UTC(2026, 11, 1) // วันสุดท้ายของข�
 const HISTORY_DAYS = 366
 const LONGEST_CALL_MINUTES = 6
 
+/** ชั่วโมงที่ระบบโทร 08:00–19:59 */
+export const OPEN_HOURS = Array.from({ length: 12 }, (_, i) => i + 8)
+export const WEEKDAYS = [
+  { short: 'จ.', name: 'จันทร์' },
+  { short: 'อ.', name: 'อังคาร' },
+  { short: 'พ.', name: 'พุธ' },
+  { short: 'พฤ.', name: 'พฤหัสบดี' },
+  { short: 'ศ.', name: 'ศุกร์' },
+  { short: 'ส.', name: 'เสาร์' },
+  { short: 'อา.', name: 'อาทิตย์' },
+]
+export const formatHour = (hour: number) => `${String(hour).padStart(2, '0')}:00`
+
 export const ALL = 'ทั้งหมด'
 export const AGENTS = ['น้องบอทน้อย', 'ฝ่ายขาย', 'บริการลูกค้า']
 export const SOURCES = ['Outbound', 'Preview']
@@ -52,6 +65,7 @@ export interface Point {
   total: number
   success: number
   failed: number
+  seconds: number
 }
 
 export interface CallRecord {
@@ -154,10 +168,9 @@ const formatDate = (time: number, options: Intl.DateTimeFormatOptions) =>
   new Date(time).toLocaleDateString('th-TH', { timeZone: 'UTC', ...options })
 const formatDay = (time: number) => formatDate(time, { day: 'numeric', month: 'short' })
 
-function getBuckets(days: number, granularity: Granularity) {
-  const start = END - days * DAY
+function getBuckets(start: number, stop: number, granularity: Granularity) {
   const buckets: { start: number; end: number; label: string; tick: string }[] = []
-  for (let time = start; time < END; ) {
+  for (let time = start; time < stop; ) {
     const date = new Date(time)
     let end = time + { hour: HOUR, day: DAY, week: 7 * DAY, month: 0 }[granularity]
     let label = formatDay(time)
@@ -178,18 +191,32 @@ function getBuckets(days: number, granularity: Granularity) {
   return buckets
 }
 
-export function getSeries(filter: Filter, days: number, granularity: Granularity): Point[] {
-  const records = select(filter, END - days * DAY, END)
-  const buckets = getBuckets(days, granularity)
-  const points = buckets.map(({ label, tick }) => ({ label, tick, total: 0, success: 0, failed: 0 }))
+/** periodsAgo = 1 คือช่วงก่อนหน้าที่ยาวเท่ากัน */
+export function getSeries(filter: Filter, days: number, granularity: Granularity, periodsAgo = 0): Point[] {
+  const stop = END - periodsAgo * days * DAY
+  const start = stop - days * DAY
+  const records = select(filter, start, stop)
+  const buckets = getBuckets(start, stop, granularity)
+  const points = buckets.map(({ label, tick }) => ({ label, tick, total: 0, success: 0, failed: 0, seconds: 0 }))
   let index = 0
   for (const record of records) {
     while (record.time >= buckets[index].end) index++
     points[index].total += record.total
     points[index].success += record.success
     points[index].failed += record.total - record.success
+    points[index].seconds += record.seconds
   }
   return points
+}
+
+/** จำนวนสายตามวัน (แถว เริ่มวันจันทร์) และชั่วโมง (คอลัมน์ ตาม OPEN_HOURS) */
+export function getHourCounts(filter: Filter, days: number) {
+  const counts = WEEKDAYS.map(() => OPEN_HOURS.map(() => 0))
+  for (const record of select(filter, END - days * DAY, END)) {
+    const date = new Date(record.time)
+    counts[(date.getUTCDay() + 6) % 7][date.getUTCHours() - OPEN_HOURS[0]] += record.total
+  }
+  return counts
 }
 
 export const formatDuration = (seconds: number) =>

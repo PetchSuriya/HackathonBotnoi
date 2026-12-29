@@ -10,6 +10,19 @@ import { AGENTS, ALL, RANGES, formatDuration } from '../data/dashboard'
 const PAGE_SIZE = 10
 const NO_FILTER = { range: RANGES[0].label, agent: ALL, result: ALL, query: '' }
 
+/** เปิดจากหน้า Dashboard: กรองให้เหมือนกัน และเลือกสายที่กดมา */
+function readLink() {
+  const params = new URLSearchParams(window.location.search)
+  const range = RANGES.find((item) => String(item.days) === params.get('days')) ?? RANGES[0]
+  const agent = AGENTS.find((name) => name === params.get('agent')) ?? ALL
+  const index = params.has('call') ? getCalls(agent, range.days).findIndex((call) => call.id === params.get('call')) : -1
+  return {
+    filter: { ...NO_FILTER, range: range.label, agent },
+    page: Math.floor(Math.max(0, index) / PAGE_SIZE),
+    selectedId: index < 0 ? '' : (params.get('call') ?? ''),
+  }
+}
+
 function exportCalls(calls: Call[]) {
   const rows = [
     ['เวลา', 'ลูกค้า', 'Agent', 'ผล', 'ระยะเวลา', 'หัวข้อ'],
@@ -27,9 +40,10 @@ function exportCalls(calls: Call[]) {
 
 /** Mockup: ใช้ข้อมูลจำลองทั้งหมด */
 export function Analysis() {
-  const [filter, setFilter] = useState(NO_FILTER)
-  const [page, setPage] = useState(0)
-  const [selectedId, setSelectedId] = useState('')
+  const [link] = useState(readLink)
+  const [filter, setFilter] = useState(link.filter)
+  const [page, setPage] = useState(link.page)
+  const [selectedId, setSelectedId] = useState(link.selectedId)
   const table = useRef<HTMLDivElement>(null)
   const panelHeading = useRef<HTMLHeadingElement>(null)
 

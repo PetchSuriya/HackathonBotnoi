@@ -12,6 +12,15 @@ function getWavePath(base: number, height: number, shift: number) {
 
 const WAVES = [getWavePath(42, 34, 0), getWavePath(56, 28, 2), getWavePath(72, 20, 4)]
 
+/** คลื่นไหลที่ขอบล่าง วางใน .hero-backdrop */
+export function HeroWaves() {
+  return WAVES.map((path) => (
+    <svg key={path} className="hero-wave" viewBox="0 0 200 100" preserveAspectRatio="none">
+      <path d={path} />
+    </svg>
+  ))
+}
+
 /** พื้นหลังส่วนบนของหน้าแรก: วงเสียงแผ่จากการ์ดเดโม และคลื่นไหลที่ขอบล่าง */
 export function HeroBackdrop({ active }: { active: boolean }) {
   return (
@@ -22,11 +31,7 @@ export function HeroBackdrop({ active }: { active: boolean }) {
         <i />
         <i />
       </div>
-      {WAVES.map((path) => (
-        <svg key={path} className="hero-wave" viewBox="0 0 200 100" preserveAspectRatio="none">
-          <path d={path} />
-        </svg>
-      ))}
+      <HeroWaves />
     </div>
   )
 }

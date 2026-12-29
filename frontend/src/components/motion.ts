@@ -22,6 +22,31 @@ export function useSeen<T extends HTMLElement>(threshold = 0.4) {
   return { ref, seen }
 }
 
+const COUNT_TIME = 900
+
+/** ไล่ตัวเลขจากค่าที่แสดงอยู่ไปค่าใหม่ คืนค่าจำนวนเต็ม */
+export function useCountUp(target: number) {
+  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [shown, setShown] = useState(0)
+  const latest = useRef(0)
+
+  useEffect(() => {
+    if (reduced) return
+    const from = latest.current
+    let start = 0
+    let frame = requestAnimationFrame(function step(now) {
+      start ||= now
+      const progress = Math.min(1, (now - start) / COUNT_TIME)
+      latest.current = Math.round(from + (target - from) * (1 - (1 - progress) ** 3))
+      setShown(latest.current)
+      if (progress < 1) frame = requestAnimationFrame(step)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [target, reduced])
+
+  return reduced ? target : shown
+}
+
 /** เป็นจริงเฉพาะตอนที่อยู่ในจอ ใช้พักสิ่งที่เล่นวนเมื่อเลื่อนพ้นไป */
 export function useInView<T extends HTMLElement>(threshold = 0.4) {
   const ref = useRef<T>(null)

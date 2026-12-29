@@ -11,6 +11,7 @@ export interface Call {
   phone: string
   customer: string
   agent: string
+  source: string
   result: Result
   seconds: number
   topic: string
@@ -123,6 +124,7 @@ export function getCalls(agent: string, days: number): Call[] {
         phone: `${pick(PREFIXES, seed + 0.3)}-xxx-${String(Math.floor(noise(seed + 0.4) * 10_000)).padStart(4, '0')}`,
         customer: `คุณ${pick(NAMES, seed + 0.5)}`,
         agent: record.agent,
+        source: record.source,
         result: i < record.success ? 'สำเร็จ' : failedResult,
         seconds: Math.round((record.seconds * weight) / weightSum),
         topic: pick(TOPICS[a], seed + 0.6).name,
