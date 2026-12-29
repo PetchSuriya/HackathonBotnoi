@@ -122,6 +122,15 @@ const INDUSTRY_PATHS: Record<string, string> = {
   retail: 'M5 8h14l1 13H4zM8.5 11V7a3.5 3.5 0 017 0v4',
 }
 
+export function PersonIcon() {
+  return (
+    <svg viewBox="0 0 24 30" fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="7" r="6" />
+      <path d="M1 27a11 11 0 0122 0 2 2 0 01-2 2H3a2 2 0 01-2-2z" />
+    </svg>
+  )
+}
+
 export function IndustryIcon({ name }: { name: string }) {
   return (
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

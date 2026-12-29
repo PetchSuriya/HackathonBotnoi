@@ -336,7 +336,7 @@ const PLAN_DETAILS: Record<string, Pick<Plan, 'description' | 'lines'>> = {
   lite: { description: '1 สายพร้อมกัน', lines: 1 },
   starter: { description: '3 สายพร้อมกัน', lines: 3 },
   growth: { description: '5 สายพร้อมกัน · Campaign', lines: 5 },
-  enterprise: { description: 'เสียงเฉพาะแบรนด์ · SLA', lines: null },
+  enterprise: { description: '6 สายขึ้นไป · เสียงเฉพาะแบรนด์ · SLA', lines: null },
 }
 
 // ชื่อและราคามาจากหน้าแพ็กเกจและเครดิต จะได้ตรงกันเสมอ TODO: ใส่ราคาจริงหลังพี่เลี้ยงยืนยัน

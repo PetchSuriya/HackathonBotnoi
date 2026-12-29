@@ -392,14 +392,12 @@ section#clients { padding-block: 40px; }
 .plan h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .plan h3.price { margin: 0; }
 .plan .tag { background: var(--highlight); }
-/* หนึ่งคลื่นคือหนึ่งสายที่รับพร้อมกันได้ */
-.plan-lines, .coins { display: flex; flex-direction: column; justify-content: center; height: 176px; margin: 14px 0 6px; }
-.plan-lines { gap: 5px; }
-/* สายน้อยคลื่นใหญ่ สายมากคลื่นเล็กลงให้พอดีกรอบ */
-.plan-lines > div { flex: 0 1 56px; min-height: 0; }
-.plan-lines .waveform { height: 100%; }
-.plan-lines .waveform i { flex-basis: 5px; background: var(--line); }
-.plan-lines .on .waveform i { background: var(--brand); }
+/* หนึ่งคนคือหนึ่งสายที่รับพร้อมกันได้ สีฟ้าคือสายที่กำลังใช้ */
+.plan-people, .coins { display: flex; flex-direction: column; justify-content: center; height: 176px; margin: 14px 0 6px; }
+.plan-people { flex-flow: row wrap; align-content: center; gap: 14px 12px; width: 100%; max-width: calc(var(--columns) * 58px - 12px); margin-inline: auto; }
+.plan-people span { flex: 0 0 calc((100% - (var(--columns) - 1) * 12px) / var(--columns)); color: var(--line); transition: color 0.2s; }
+.plan-people svg { display: block; width: 100%; }
+.plan-people .on { color: var(--brand); }
 .plan-fit { color: #3f536b; font-size: 0.9rem; }
 .best .plan-fit { color: var(--accent); font-weight: 500; }
 .plan .price { margin: 8px 0 2px; font-size: 1.75rem; font-weight: 700; line-height: 1.5; }
@@ -1159,9 +1157,9 @@ section.cta { max-width: none; padding-bottom: 0; background: var(--surface); }
   .news:is(:hover, :focus-within, .paused) .news-time, .news.paused .cover * { animation-play-state: paused; }
 
   .floating { animation: rise 0.35s ease-out both; }
-  /* แพ็กเกจ: ชี้แล้วการ์ดยกขึ้น คลื่นเรียงกันติดทีละสาย เหรียญหล่นลงมาซ้อน */
+  /* แพ็กเกจ: ชี้แล้วการ์ดยกขึ้น คนเด้งขึ้นมาทีละสาย เหรียญหล่นลงมาซ้อน */
   .plan:hover { border-color: var(--brand); translate: 0 -8px; }
-  .plan-lines .on { animation: line-on 0.4s calc(var(--index) * 0.06s) ease-out both; }
+  .seen .plan-people .on { animation: person-in 0.4s calc(var(--index) * 0.06s) cubic-bezier(0.3, 1.4, 0.5, 1) both; }
   .call-picker strong { animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .coins i { animation: coin-drop 0.4s calc(var(--index) * 0.08s) cubic-bezier(0.3, 1.4, 0.5, 1) both; }
   .marquee li { transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s; }
@@ -1178,7 +1176,7 @@ section.cta { max-width: none; padding-bottom: 0; background: var(--surface); }
 @keyframes step-in { from { opacity: 0; transform: translateX(24px); } }
 @keyframes read { from { background: linear-gradient(var(--brand), var(--brand)) 0 / 0 100% no-repeat var(--line); } to { background: linear-gradient(var(--brand), var(--brand)) 0 / 100% 100% no-repeat var(--line); } }
 @keyframes highlight { from { background-size: 0 100%; } }
-@keyframes line-on { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes person-in { from { scale: 0.6; translate: 0 10px; } }
 @keyframes coin-drop { from { opacity: 0; translate: 0 -60px; } }
 @keyframes wire-run { from { opacity: 1; left: 0; } to { opacity: 1; left: calc(100% - 16px); } }
 @keyframes wire-drop { from { opacity: 1; top: 0; } to { opacity: 1; top: calc(100% - 16px); } }
@@ -1283,8 +1281,7 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
   .news-list button { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
   .news-list .cover { width: 96px; height: 72px; }
   .call-picker { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .plan-lines, .coins { height: auto; }
-  .plan-lines > div { flex-basis: 28px; }
+  .plan-people, .coins { height: auto; }
   .coins { padding-top: 14px; }
   .plan.best { translate: none; }
   .industry-picker .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }

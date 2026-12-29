@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ChoiceGroup } from '../components/ChoiceGroup'
-import { Waveform } from '../components/Waveform'
-import { useInView } from '../components/motion'
+import { PersonIcon } from '../components/Icons'
+import { useSeen } from '../components/motion'
 import { OFFERS } from '../data/billing'
 import { LINKS, PLANS } from '../data/content'
 
@@ -17,12 +17,12 @@ const COINS = [1, 2, 4, 7]
 
 /** เลื่อนจำนวนสายแล้วเห็นว่าแต่ละแพ็กเกจรับพร้อมกันได้กี่สาย */
 function MonthlyPlans() {
-  const { ref, inView } = useInView<HTMLDivElement>(0.2)
+  const { ref, seen } = useSeen<HTMLDivElement>(0.2)
   const [calls, setCalls] = useState(5)
   const best = PLANS.find(({ lines }) => lines === null || lines >= calls) ?? PLANS[PLANS.length - 1]
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className={seen ? 'seen' : undefined}>
       <div className="call-picker">
         <label htmlFor="plan-calls">ลูกค้าโทรพร้อมกันกี่สาย</label>
         <input
@@ -45,17 +45,20 @@ function MonthlyPlans() {
         {PLANS.map((plan) => {
           const isBest = plan === best
           const answered = Math.min(calls, plan.lines ?? calls)
+          const people = plan.lines ?? MAX_CALLS
+          // เกิน 3 คนแบ่งเป็นสองแถว
+          const columns = people > 3 ? Math.ceil(people / 2) : people
           return (
             <article key={plan.id} className={isBest ? 'plan best' : 'plan'}>
               <h3>
                 {plan.name}
                 {plan.popular && <span className="tag">ยอดนิยม</span>}
               </h3>
-              <div className="plan-lines" aria-hidden="true">
-                {Array.from({ length: plan.lines ?? MAX_CALLS }, (_, index) => (
-                  <div key={index} className={index < answered ? 'on' : undefined} style={{ '--index': index } as CSSProperties}>
-                    <Waveform bars={20} active={inView && index < answered} />
-                  </div>
+              <div className="plan-people" aria-hidden="true" style={{ '--columns': columns } as CSSProperties}>
+                {Array.from({ length: people }, (_, index) => (
+                  <span key={index} className={index < answered ? 'on' : undefined} style={{ '--index': index } as CSSProperties}>
+                    <PersonIcon />
+                  </span>
                 ))}
               </div>
               <p className="plan-fit">{answered < calls ? `รับได้ ${answered} จาก ${calls} สาย` : `รับครบ ${calls} สาย`}</p>
