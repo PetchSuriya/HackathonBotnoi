@@ -1,5 +1,6 @@
 // ข้อมูลจำลองของหน้า Tools
 // TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
+import type { NavIconName } from '../components/Icons'
 import { CHAT_AGENTS } from './chatChannels'
 import { AGENTS } from './dashboard'
 import { createStore } from './storage'
@@ -48,17 +49,15 @@ export interface Tool extends ToolValues {
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
 
-export const TOOL_TABS: { id: ToolTab; label: string; title: string; detail: string }[] = [
+export const TOOL_TABS: { id: ToolTab; label: string; detail: string }[] = [
   {
     id: 'api',
     label: 'Tools (API)',
-    title: 'Tools (API) คืออะไร',
     detail: 'เชื่อม API ของคุณทีละตัว เช่น เช็กสถานะออร์เดอร์',
   },
   {
     id: 'mcp',
     label: 'MCP Tools',
-    title: 'MCP Tools คืออะไร',
     detail: 'เชื่อมเซิร์ฟเวอร์ที่มีหลายเครื่องมือในครั้งเดียว (ขั้นสูง)',
   },
 ]
@@ -143,11 +142,35 @@ export const { load: loadTools, save: saveTools } = createStore('botnoi-demo-too
 
 export const tabOf = (kind: ToolKind): ToolTab => (kind === 'mcp' ? 'mcp' : 'api')
 
-/** ข้อความในคอลัมน์ “ทำอะไร” */
-export function describeTool({ kind, method, target, agents, parameters }: ToolValues) {
-  if (kind === 'relay') return { prefix: 'สั่งงานในแอป', text: parameters.length ? `ส่ง ${parameters.map((item) => item.name).join(', ')}` : '' }
-  if (kind === 'handoff') return { prefix: 'ส่งต่อให้', text: agents.join(', ') }
-  return { prefix: kind === 'http' ? method : '', text: target }
+const METHOD_WORK: Record<string, string> = { GET: 'ดึงข้อมูล', POST: 'ส่งข้อมูล', PUT: 'แก้ข้อมูล', PATCH: 'แก้ข้อมูล', DELETE: 'ลบข้อมูล' }
+
+/** งานของ Tool เป็นภาษาคนทั่วไป */
+export function describeWork({ kind, method }: ToolValues) {
+  if (kind === 'relay') return 'สั่งงานในแอป'
+  if (kind === 'handoff') return 'ส่งต่อบทสนทนา'
+  return kind === 'mcp' ? 'ใช้เครื่องมือในเซิร์ฟเวอร์' : METHOD_WORK[method]
+}
+
+/** ปลายทางที่ Tool ไปถึง รายละเอียดเชิงเทคนิคแยกไว้ใน detail */
+export function describeTarget({ kind, method, target, agents, parameters }: ToolValues): {
+  label: string
+  icon: NavIconName
+  place: string
+  detail: string
+} {
+  if (kind === 'relay') {
+    return { label: 'ทำงานที่', icon: 'globe', place: 'เว็บหรือแอปของคุณ', detail: parameters.map((item) => item.name).join(', ') }
+  }
+  if (kind === 'handoff') return { label: 'ส่งต่อให้', icon: 'agents', place: agents.join(', '), detail: '' }
+  const url = URL.canParse(target) ? new URL(target) : null
+  // ใช้ข้อความเดิมแทน pathname เพราะ URL แปลง {id} เป็นรหัส
+  const path = url ? target.slice(target.indexOf(url.host) + url.host.length) : ''
+  return {
+    label: kind === 'mcp' ? 'เซิร์ฟเวอร์ MCP' : 'ระบบของคุณ',
+    icon: 'cloud',
+    place: url?.host ?? target,
+    detail: kind === 'mcp' ? path : `${method} ${path || '/'}`,
+  }
 }
 
 /* ---------- พารามิเตอร์แบบ JSON Schema ---------- */

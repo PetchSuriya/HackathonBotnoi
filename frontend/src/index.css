@@ -992,14 +992,61 @@ mark { border-radius: 4px; background: #ffe9a8; color: inherit; }
 }
 
 /* Tools */
-.tool-help { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 32px; margin-top: 20px; padding: 20px 24px; border-radius: 20px; background: var(--surface); }
-.dashboard .tool-help h2 { font-size: 1rem; }
+.tool-hint { margin-top: 12px; }
+.tool-routes { display: grid; gap: 16px; }
+/* แต่ละ Tool เป็นเส้นทางจากซ้ายไปขวา: Agent, Tool, ระบบปลายทาง */
+.tool-route { display: grid; grid-template-columns: minmax(0, 1fr); padding: 20px; border: 1px solid #ffffff; border-radius: 24px; background: rgb(255 255 255 / 0.82); box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); overflow-wrap: anywhere; }
+.route-stop { min-width: 0; }
+.route-label { margin-bottom: 6px; font-size: 0.875rem; }
+.route-agents ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.route-agents ul li { display: flex; align-items: center; gap: 6px; padding: 3px 12px 3px 9px; border-radius: 999px; background: var(--raised); font-size: 0.95rem; font-weight: 500; }
+.route-agents svg { flex: none; width: 17px; height: 17px; color: var(--accent); }
+.route-stop .text-button { min-height: 44px; }
+.route-warning { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #8a5a0c; font-weight: 500; }
+.route-warning::before { content: ''; width: 10px; height: 10px; border: 2px solid var(--amber); border-radius: 50%; }
+.route-agents .button { padding: 7px 20px; }
+.route-tool { padding: 16px 22px 8px; border: 1px solid #b9dcf3; border-radius: 18px; background: linear-gradient(120deg, #e8f7fd, #f3f1ff); }
+.dashboard .route-tool h2 { font-size: 1.25rem; }
+.route-tool .route-label { color: var(--accent); font-weight: 500; }
+.route-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 6px; }
+.route-foot > .muted { margin-left: auto; font-size: 0.875rem; }
+.route-place { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.route-place svg { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: var(--raised); color: var(--accent); }
+.route-target code { display: block; margin-top: 8px; color: var(--muted); font-size: 0.875rem; }
+/* เส้นเชื่อม จอแคบเป็นแนวตั้ง */
+.route-line { position: relative; width: 0; height: 26px; margin: 4px 0 4px 28px; border: 0 solid #8cc7ea; border-left-width: 2px; }
+.route-line::after { content: ''; position: absolute; top: 0; left: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--button); opacity: 0; }
+.unused .route-line { border-color: var(--line); border-style: dashed; }
+@container (min-width: 600px) {
+  .agent-starts ul:has(li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 880px) {
+  .tool-route { grid-template-columns: minmax(0, 0.8fr) 64px minmax(0, 1.5fr) 64px minmax(0, 0.8fr); align-items: center; padding: 18px 24px; }
+  .route-line { width: auto; height: 0; margin: 0 6px; border-width: 2px 0 0; }
+  .route-line::after { top: -6px; left: 0; }
+  .agent-starts ul:has(li:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .tool-table tbody th { overflow-wrap: anywhere; }
 .tool-table td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
 .tool-actions { display: flex; justify-content: flex-end; gap: 16px; }
 .tool-actions .text-button { min-height: 44px; }
 .tool-empty { display: grid; justify-items: center; gap: 16px; padding: 56px 24px; border: 2px dashed var(--line); border-radius: 24px; background: var(--surface); text-align: center; }
 .empty-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--raised); color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tool-route { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transition: box-shadow 0.25s; }
+  .tool-route:nth-child(2) { animation-delay: 0.07s; }
+  .tool-route:nth-child(n + 3) { animation-delay: 0.14s; }
+  .tool-route:hover { box-shadow: 0 18px 38px rgb(21 47 75 / 0.12); }
+  /* จุดวิ่งเส้นแรกก่อน แล้วค่อยวิ่งเส้นที่สอง */
+  .tool-route:not(.unused):hover .route-line::after { animation: route-down 1.8s linear infinite; }
+  .tool-route:not(.unused):hover .route-tool + .route-line::after { animation-delay: 0.9s; }
+}
+@container (min-width: 880px) {
+  .tool-route:not(.unused):hover .route-line::after { animation-name: route-across; }
+}
+@keyframes route-down { 0% { top: 0; opacity: 1; } 45% { top: calc(100% - 10px); opacity: 1; } 50%, 100% { top: calc(100% - 10px); opacity: 0; } }
+@keyframes route-across { 0% { left: 0; opacity: 1; } 45% { left: calc(100% - 10px); opacity: 1; } 50%, 100% { left: calc(100% - 10px); opacity: 0; } }
 
 /* Knowledge */
 .usages { display: flex; flex-wrap: wrap; gap: 16px 32px; }
@@ -1625,9 +1672,9 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
   .sidebar .side-item { min-height: 40px; }
 }
 /* กล่องที่วางบนพื้นไล่สีโดยตรง: เกือบขาวทึบ ให้ข้อมูลอ่านง่าย */
-.dashboard-body :is(.filters, .panel, .coming-soon, .tool-help, .tool-empty, .capacity, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .set-panel, .channel-cards li, .setup-cards li, .outbound-form, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { background: rgb(255 255 255 / 0.82); }
+.dashboard-body :is(.filters, .panel, .coming-soon, .tool-empty, .capacity, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .set-panel, .channel-cards li, .setup-cards li, .outbound-form, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { background: rgb(255 255 255 / 0.82); }
 /* :where ให้กรอบของการ์ดที่เลือกอยู่ยังทับเงานี้ได้ */
-.dashboard-body :where(.filters, .panel, .coming-soon, .tool-help, .tool-empty, .capacity, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .set-panel, .channel-cards li, .setup-cards li, .outbound-form, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); }
+.dashboard-body :where(.filters, .panel, .coming-soon, .tool-empty, .capacity, .channel-cards .soon, .setup-panel, .recent-calls, .dev-start, .balance, .build-box, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .set-panel, .channel-cards li, .setup-cards li, .outbound-form, .dev-credentials, .offers li, .test-chat, .campaign-list li, .review-issues, .numbers ul, .data-table) { box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); }
 .dashboard-body .setup-warning { background: rgb(255 255 255 / 0.82); }
 .dashboard-body .data-table { padding: 6px; border-radius: 18px; border-collapse: separate; border-spacing: 0; }
 .dashboard-body .data-table tbody th { border-radius: 0; }

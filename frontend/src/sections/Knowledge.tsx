@@ -8,6 +8,7 @@ import { NavIcon } from '../components/Icons'
 import { UsageMeter } from '../components/UsageMeter'
 import { DEMO_PROCESSING_FILE, MAX_FILES, MAX_STORAGE, checkFiles, formatMegabytes, formatSize, getUsage, loadSets, saveSets } from '../data/knowledge'
 import type { KnowledgeFile, KnowledgeSet } from '../data/knowledge'
+import { loadAgents } from '../data/agents'
 import { useReloadOnReturn } from '../data/storage'
 
 const PROCESSING_TIME = 3000
@@ -199,7 +200,9 @@ export function Knowledge() {
           )}
           {dialog === 'bind' && (
             <BindAgentsDialog
-              setName={selected.name}
+              target={selected.name}
+              hint="Agent ที่เลือกจะใช้เอกสารในชุดนี้ตอบคำถาม"
+              names={loadAgents().map((agent) => agent.name)}
               initial={selected.agents}
               onCancel={() => setDialog(null)}
               onSave={(agents) => {

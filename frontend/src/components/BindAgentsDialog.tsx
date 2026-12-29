@@ -1,20 +1,22 @@
 import { useState } from 'react'
-import { loadAgents } from '../data/agents'
 import { Dialog } from './Dialog'
 
 interface BindAgentsDialogProps {
-  setName: string
+  /** ชื่อของสิ่งที่จะผูก เช่น ชุดความรู้หรือ Tool */
+  target: string
+  hint: string
+  /** Agent ที่เลือกได้ */
+  names: string[]
   initial: string[]
   onCancel: () => void
   onSave: (agents: string[]) => void
 }
 
-export function BindAgentsDialog({ setName, initial, onCancel, onSave }: BindAgentsDialogProps) {
-  const [names] = useState(() => loadAgents().map((agent) => agent.name))
+export function BindAgentsDialog({ target, hint, names, initial, onCancel, onSave }: BindAgentsDialogProps) {
   const [selected, setSelected] = useState(initial)
 
   return (
-    <Dialog title={`ผูก “${setName}” กับ Agent`} onClose={onCancel}>
+    <Dialog title={`ผูก “${target}” กับ Agent`} onClose={onCancel}>
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -22,7 +24,7 @@ export function BindAgentsDialog({ setName, initial, onCancel, onSave }: BindAge
         }}
       >
         <fieldset>
-          <legend className="bind-legend muted">Agent ที่เลือกจะใช้เอกสารในชุดนี้ตอบคำถาม</legend>
+          <legend className="bind-legend muted">{hint}</legend>
           {names.map((agent) => (
             <label key={agent} className="start-option">
               <input

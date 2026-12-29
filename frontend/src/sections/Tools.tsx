@@ -1,20 +1,29 @@
 import { useRef, useState } from 'react'
 import { AppShell } from '../components/AppShell'
-import { ChoiceGroup } from '../components/ChoiceGroup'
+import { BindAgentsDialog } from '../components/BindAgentsDialog'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { NavIcon } from '../components/Icons'
+import type { NavIconName } from '../components/Icons'
 import { ToolForm } from '../components/ToolForm'
-import { EMPTY_TOOL, TOOL_EXAMPLES, TOOL_TABS, describeTool, loadTools, saveTools, tabOf } from '../data/tools'
+import { ToolRoute } from '../components/ToolRoute'
+import { loadAgents } from '../data/agents'
+import { CHAT_AGENTS } from '../data/chatChannels'
+import { EMPTY_TOOL, TOOL_EXAMPLES, TOOL_TABS, TOOL_TYPES, loadTools, saveTools, tabOf } from '../data/tools'
 import { useReloadOnReturn } from '../data/storage'
-import type { Tool, ToolTab, ToolValues } from '../data/tools'
+import type { Tool, ToolKind, ToolTab, ToolValues } from '../data/tools'
 
-/** Mockup: Tool ที่แก้จะจำไว้จนกว่าจะปิดแท็บ ผูกกับ Agent ได้ที่หน้าแก้ไข Agent */
+const KIND_ICONS: Record<ToolKind, NavIconName> = { http: 'code', relay: 'globe', handoff: 'agents', mcp: 'cloud' }
+/** ทางลัดเพิ่ม Tool ตามประเภท */
+const STARTS = [...TOOL_TYPES, { id: 'mcp' as const, label: 'เชื่อม MCP', detail: TOOL_TABS[1].detail }]
+
+/** Mockup: Tool ที่แก้จะจำไว้จนกว่าจะปิดแท็บ ผูกกับ Agent ได้ที่นี่หรือที่หน้าแก้ไข Agent */
 export function Tools() {
   const [tools, setTools] = useState(loadTools)
   const [tab, setTab] = useState<ToolTab>('api')
   /** ค่าเริ่มต้นของฟอร์ม ถ้าเป็น Tool ที่มี id คือกำลังแก้ไข */
   const [form, setForm] = useState<ToolValues | Tool | null>(null)
   const [deleting, setDeleting] = useState<Tool | null>(null)
+  const [binding, setBinding] = useState<Tool | null>(null)
   const addButton = useRef<HTMLButtonElement>(null)
 
   useReloadOnReturn()
@@ -26,9 +35,10 @@ export function Tools() {
 
   const shown = tools.filter((tool) => tabOf(tool.kind) === tab)
   const editingId = form && 'id' in form ? form.id : null
-  const newToolLabel = tab === 'api' ? 'เพิ่ม Tool' : 'เพิ่ม MCP Tool'
+  const unused = tools.filter((tool) => !tool.usedBy.length).length
+  const getNewLabel = (kind: ToolKind) => (kind === 'mcp' ? 'เพิ่ม MCP Tool' : 'เพิ่ม Tool')
 
-  const openNew = () => setForm({ ...EMPTY_TOOL, kind: tab === 'api' ? 'http' : 'mcp' })
+  const openNew = (kind: ToolKind = tab === 'api' ? 'http' : 'mcp') => setForm({ ...EMPTY_TOOL, kind })
 
   // ปุ่มที่กดอาจหายไปหลังบันทึกหรือลบ จึงย้ายโฟกัสมาที่ปุ่มเพิ่ม
   const focusAddButton = () => requestAnimationFrame(() => addButton.current?.focus())
@@ -40,6 +50,8 @@ export function Tools() {
       updateTools([...tools, { ...values, id: crypto.randomUUID(), usedBy: [], lastCalled: '' }])
       focusAddButton()
     }
+    // เพิ่มจากทางลัดอาจเป็นอีกประเภท จึงพาไปแท็บที่เห็น Tool นั้น
+    setTab(tabOf(values.kind))
     setForm(null)
   }
 
@@ -51,69 +63,43 @@ export function Tools() {
             Tools <span className="tag">ข้อมูลจำลอง</span>
           </p>
           <div className="row between page-head">
-            <h1>ให้ Agent เรียกระบบภายนอกได้ ระหว่างหรือหลังสนทนา</h1>
-            <button ref={addButton} type="button" className="button primary" onClick={openNew}>
+            <div>
+              <h1>กล่องเครื่องมือของ Agent</h1>
+              <p className="muted">
+                {tools.length} Tool ให้ Agent ดึงหรือส่งข้อมูลกับระบบของคุณ
+                {unused > 0 && ` · ${unused} ตัวยังไม่มี Agent ใช้`}
+              </p>
+            </div>
+            <button ref={addButton} type="button" className="button primary" onClick={() => openNew()}>
               + เพิ่ม Tool
             </button>
           </div>
 
-          <ChoiceGroup label="ประเภท Tool" options={TOOL_TABS} value={tab} onChange={(id) => setTab(id as ToolTab)} />
-
-          <div className="tool-help">
+          <div className="result-tabs" role="group" aria-label="ประเภท Tool">
             {TOOL_TABS.map((item) => (
-              <div key={item.id}>
-                <h2>{item.title}</h2>
-                <p className="muted">{item.detail}</p>
-              </div>
+              <button key={item.id} type="button" className="total" aria-pressed={item.id === tab} onClick={() => setTab(item.id)}>
+                {item.label}
+                <span>{tools.filter((tool) => tabOf(tool.kind) === item.id).length}</span>
+              </button>
             ))}
           </div>
+          <p className="tool-hint muted">{TOOL_TABS.find((item) => item.id === tab)?.detail}</p>
 
           <div className="calls-container">
             {shown.length > 0 ? (
-              <table className="data-table tool-table">
-                <caption className="visually-hidden">{TOOL_TABS.find((item) => item.id === tab)?.label}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">ชื่อ</th>
-                    <th scope="col">{tab === 'api' ? 'ทำอะไร' : 'เซิร์ฟเวอร์'}</th>
-                    <th scope="col" className="wide-only">ใช้โดย</th>
-                    <th scope="col" className="wide-only">เรียกล่าสุด</th>
-                    <th scope="col">
-                      <span className="visually-hidden">การจัดการ</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((tool) => (
-                    <tr key={tool.id}>
-                      <th scope="row">{tool.name}</th>
-                      <td>
-                        <strong>{describeTool(tool).prefix}</strong> {describeTool(tool).text}
-                      </td>
-                      <td className="wide-only">{tool.usedBy.join(', ') || '–'}</td>
-                      <td className="wide-only">{tool.lastCalled || '–'}</td>
-                      <td>
-                        <div className="tool-actions">
-                          <button type="button" className="text-button" aria-label={`แก้ไข ${tool.name}`} onClick={() => setForm(tool)}>
-                            แก้ไข
-                          </button>
-                          <button type="button" className="text-button" aria-label={`ลบ ${tool.name}`} onClick={() => setDeleting(tool)}>
-                            ลบ
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ul className="tool-routes">
+                {shown.map((tool) => (
+                  <ToolRoute key={tool.id} tool={tool} onBind={() => setBinding(tool)} onEdit={() => setForm(tool)} onDelete={() => setDeleting(tool)} />
+                ))}
+              </ul>
             ) : (
               <div className="tool-empty">
                 <span className="empty-icon">
                   <NavIcon name="tools" />
                 </span>
                 <h2>{tab === 'api' ? 'เพิ่ม Tool แรกของคุณ' : 'เชื่อมเซิร์ฟเวอร์ MCP แรกของคุณ'}</h2>
-                <button type="button" className="button primary" onClick={openNew}>
-                  + {newToolLabel}
+                <button type="button" className="button primary" onClick={() => openNew()}>
+                  + {getNewLabel(tab === 'api' ? 'http' : 'mcp')}
                 </button>
                 {tab === 'api' && (
                   <div className="row center">
@@ -127,11 +113,42 @@ export function Tools() {
                 )}
               </div>
             )}
+
+            <section className="agent-starts" aria-labelledby="types-heading">
+              <h2 id="types-heading">อยากให้ Agent ทำอะไรได้อีก</h2>
+              <ul>
+                {STARTS.map((item) => (
+                  <li key={item.id}>
+                    <button type="button" onClick={() => openNew(item.id)}>
+                      <NavIcon name={KIND_ICONS[item.id]} />
+                      <span>
+                        <strong>{item.label}</strong>
+                        <span className="muted">{item.detail}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
 
+          {binding && (
+            <BindAgentsDialog
+              target={binding.name}
+              hint="Agent ที่เลือกจะเรียกใช้ Tool นี้ได้ระหว่างคุย"
+              names={[...new Set([...loadAgents().map((agent) => agent.name), ...CHAT_AGENTS, ...binding.usedBy])]}
+              initial={binding.usedBy}
+              onCancel={() => setBinding(null)}
+              onSave={(usedBy) => {
+                updateTools(tools.map((tool) => (tool.id === binding.id ? { ...tool, usedBy } : tool)))
+                setBinding(null)
+                notify(usedBy.length ? `ผูก “${binding.name}” กับ ${usedBy.length} Agent แล้ว` : `ไม่มี Agent ใช้ “${binding.name}” แล้ว`)
+              }}
+            />
+          )}
           {form && (
             <ToolForm
-              title={editingId ? 'แก้ไข Tool' : newToolLabel}
+              title={editingId ? 'แก้ไข Tool' : getNewLabel(form.kind)}
               isNew={!editingId}
               initial={form}
               existingNames={tools.filter((tool) => tool.id !== editingId).map((tool) => tool.name)}
