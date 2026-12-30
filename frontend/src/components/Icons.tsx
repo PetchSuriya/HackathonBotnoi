@@ -93,6 +93,15 @@ export function LineIcon() {
   )
 }
 
+export function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#0866ff" />
+      <path d="M13.4 24v-8.6h3l.6-3.5h-3.6V9.7c0-1 .5-1.9 2-1.9h1.7v-3s-1.4-.3-2.8-.3c-2.9 0-4.6 1.7-4.6 4.8v2.6H6.5v3.5h3.2V24z" fill="#fff" />
+    </svg>
+  )
+}
+
 export function GoogleIcon() {
   return (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">

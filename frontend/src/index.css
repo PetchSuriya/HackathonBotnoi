@@ -197,7 +197,16 @@ select { max-width: 100%; padding: 8px 12px; border: 1px solid var(--mid); borde
 
 /* Channels */
 section#channels { max-width: none; padding-block: 24px; border-bottom: 1px solid var(--line); }
-.channels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; max-width: 1152px; margin: 0 auto; font-weight: 500; }
+.channels-row { display: flex; align-items: center; gap: 14px 36px; max-width: 1152px; margin: 0 auto; }
+#channels-lead { flex: none; padding-right: 36px; border-right: 1px solid var(--mid); color: var(--accent); font-weight: 600; }
+.channels { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-weight: 500; }
+@media (max-width: 1160px) {
+  .channels-row { flex-direction: column; }
+  #channels-lead { padding: 0; border: 0; text-align: center; }
+  .channels { flex: none; justify-content: center; gap: 10px 32px; }
+}
+.channels li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.channels svg { flex: none; width: 22px; height: 22px; color: var(--accent); }
 
 /* หน้าจอจำลอง */
 .screen { display: grid; align-content: center; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 0.875rem; }
@@ -518,16 +527,32 @@ section.faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1
 .faq-answer a { color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
 /* CTA และ Footer */
-section.cta { max-width: none; padding-bottom: 0; background: var(--surface); }
-.wave-field { display: flex; align-items: flex-end; justify-content: space-between; height: 150px; margin: 40px -24px 0; overflow: hidden; }
-.wave-field span { flex: 0 1 8px; transform: scaleY(calc(1 + var(--near, 0) * 0.9)); transform-origin: bottom; transition: transform 0.18s ease-out; }
-.wave-field i { display: block; height: 100%; border-radius: 4px 4px 0 0; background: var(--voice); opacity: 0.55; transform-origin: bottom; animation: speak 2.4s var(--delay) ease-in-out infinite alternate; }
+section.cta { max-width: none; padding-block: clamp(48px, 6vw, 80px) 0; background: var(--surface); }
+.wave-field { display: flex; align-items: flex-end; justify-content: space-between; height: 190px; margin-inline: -24px; overflow: hidden; }
+/* --near คือระยะจากเมาส์ --lift คือตอนชี้ปุ่มหลัก ใช้ค่าที่มากกว่า */
+.wave-field span { flex: 0 1 8px; transform: scaleY(max(1 + var(--near, 0) * 0.6, var(--lift, 1))); transform-origin: bottom; transition: transform 0.25s ease-out; }
+.wave-field i { display: block; height: 100%; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--violet) var(--tint), var(--voice)); opacity: 0.6; transform-origin: bottom; }
+.cta:has(.primary:is(:hover, :focus-visible)) .wave-field { --lift: 1.4; }
+@media (prefers-reduced-motion: no-preference) {
+  .wave-field span { animation: wave-rise 0.7s calc(var(--from-middle) * 22ms) cubic-bezier(0.3, 1.4, 0.5, 1) both paused; }
+  .wave-field i { animation: wave-travel 1.3s calc(var(--index) * 0.13s - 12s) ease-in-out infinite alternate paused; }
+  .wave-field.playing :is(span, i) { animation-play-state: running; }
+}
+@keyframes wave-rise { from { scale: 1 0; } }
+@keyframes wave-travel { from { transform: scaleY(0.45); } to { transform: scaleY(1.15); } }
 @media (max-width: 720px) {
   .wave-field span:nth-child(even) { display: none; }
 }
-.site-footer { padding-block: 56px 96px; }
-.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 48px; }
-.footer-grid li { margin-top: 8px; color: var(--muted); }
+.site-footer { padding-block: 48px 24px; background: #152f4b; color: #ffffff; }
+.site-footer :focus-visible { outline-color: var(--voice); }
+.site-footer a:not(.logo) { display: inline-block; padding-block: 6px; color: #c6d8ea; }
+.site-footer a:not(.logo):hover { color: #ffffff; text-decoration: underline; text-underline-offset: 4px; }
+.footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 32px clamp(36px, 6vw, 76px); margin-bottom: 36px; }
+.footer-brand .logo { display: inline-block; }
+.footer-brand p { color: #c6d8ea; }
+.footer-brand .logo { margin-bottom: 14px; }
+.footer-grid ul { margin-top: 6px; }
+.footer-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 0.18); color: #c6d8ea; font-size: 0.95rem; }
 .floating { position: fixed; right: 24px; bottom: 24px; z-index: 5; box-shadow: 0 8px 24px rgb(21 47 75 / 0.2); }
 
 /* Login: ซ้ายเป็นหุ่นยนต์ที่โต้ตอบกับฟอร์ม ขวาเป็นฟอร์ม */
@@ -2805,7 +2830,8 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
   .guide-says::after { bottom: 50%; left: -6px; transform: translateY(50%) rotate(45deg); }
   .panel { padding: 22px; }
   .channels { justify-content: center; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 28px 20px; }
+  .footer-brand { grid-column: 1 / -1; }
   .dash-grid, .shares { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .dash-card.wide, .busy-hours { grid-column: auto; }
   .result-tabs { justify-content: space-between; gap: 8px; }
@@ -2828,6 +2854,6 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .sidebar, .sidebar.collapsed, .sidebar.open, .side-item span { transition: none; }
-  .voice-bar i, .wave-field i, .marquee-track, .waveform.active i { animation: none; }
+  .voice-bar i, .marquee-track, .waveform.active i { animation: none; }
   .voice-ring.active i { transform: scaleY(1); }
 }

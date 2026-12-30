@@ -111,7 +111,7 @@ export const CHANNELS = [
   'Website',
   'Genesys Cloud',
   'Developer API',
-]
+] as const
 
 /** guide = คำพูดของหุ่นยนต์ในขั้นนั้น */
 export const STEPS = [

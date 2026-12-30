@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
 
-/** ปุ่มลอยกลับไปที่ไมค์ ซ่อนไว้ขณะที่ Hero ยังอยู่บนจอ */
+/** ปุ่มลอยกลับไปที่ไมค์ ซ่อนขณะที่ Hero อยู่บนจอ และช่วงท้ายหน้าที่มีปุ่มเริ่มใช้อยู่แล้ว */
 export function FloatingCta() {
-  const [isHeroVisible, setIsHeroVisible] = useState(true)
+  const [isHidden, setIsHidden] = useState(true)
 
   useEffect(() => {
-    const hero = document.getElementById('hero')
-    if (!hero) return
-    const observer = new IntersectionObserver(([entry]) => setIsHeroVisible(entry.isIntersecting))
-    observer.observe(hero)
+    const visible = new Set<Element>()
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => (isIntersecting ? visible.add(target) : visible.delete(target)))
+      setIsHidden(visible.size > 0)
+    })
+    document.querySelectorAll('#hero, #cta, .site-footer').forEach((element) => observer.observe(element))
     return () => observer.disconnect()
   }, [])
 
-  if (isHeroVisible) return null
+  if (isHidden) return null
   return (
     <a className="button primary floating" href="#hero">
       ทดลองคุยกับ Voicebot
