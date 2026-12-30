@@ -1,5 +1,5 @@
 // ข้อมูลจำลองของหน้าทดสอบแชท คำตอบเลือกจากคำสำคัญในข้อความ
-// TODO: เปลี่ยน getReply ให้เรียก agent จริงผ่าน API
+// Agent จริงบน BOTNOI ใช้ realAgents.ts แทน getReply
 import { FALLBACK_REPLIES, GREETINGS } from './chatbots'
 import type { ChatAgent } from './chatbots'
 import { createStore } from './storage'
@@ -24,6 +24,8 @@ export interface BotTest {
   turns: TestTurn[]
   /** คะแนนต่อคำถาม ถามซ้ำแล้วใช้คะแนนเดิมจนกว่าจะเปลี่ยน */
   verdicts: Record<string, Verdict>
+  /** รหัสคู่สนทนากับ Agent จริง เริ่มใหม่แล้วได้รหัสใหม่ Agent จึงไม่จำเรื่องเดิม */
+  user?: string
 }
 
 export const EMPTY_TEST: BotTest = { turns: [], verdicts: {} }

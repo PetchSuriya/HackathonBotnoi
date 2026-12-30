@@ -24,11 +24,11 @@ export function AnswerDetails({ bot, turn }: { bot: ChatAgent; turn?: TestTurn }
             </li>
             <li className={turn.known ? undefined : 'missing'}>
               <span className="detail-icon">
-                <NavIcon name={turn.tool ? 'tools' : turn.known ? 'knowledge' : 'search'} />
+                <NavIcon name={bot.realId ? 'agents' : turn.tool ? 'tools' : turn.known ? 'knowledge' : 'search'} />
               </span>
               <div>
-                <span className="muted">{turn.tool ? 'ใช้เครื่องมือ' : turn.known ? 'ใช้ข้อมูลที่ตั้งไว้ในบอท' : 'หาข้อมูลไม่เจอ'}</span>
-                <p>{turn.tool ?? (turn.known ? bot.description : 'บอทยังไม่มีข้อมูลเรื่องนี้')}</p>
+                <span className="muted">{bot.realId ? 'ส่งให้ Agent จริง' : turn.tool ? 'ใช้เครื่องมือ' : turn.known ? 'ใช้ข้อมูลที่ตั้งไว้ในบอท' : 'หาข้อมูลไม่เจอ'}</span>
+                <p>{turn.tool ?? (bot.realId ? bot.name : turn.known ? bot.description : 'บอทยังไม่มีข้อมูลเรื่องนี้')}</p>
               </div>
             </li>
             <li>
@@ -52,9 +52,11 @@ export function AnswerDetails({ bot, turn }: { bot: ChatAgent; turn?: TestTurn }
                 เพิ่มความรู้
               </a>
             )}
-            <a className="button" href={editHref}>
-              แก้บอท
-            </a>
+            {!bot.realId && (
+              <a className="button" href={editHref}>
+                แก้บอท
+              </a>
+            )}
           </div>
         </>
       )}

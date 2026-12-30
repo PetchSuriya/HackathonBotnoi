@@ -1,0 +1,4 @@
+# ไฟล์เก็บ key ห้ามขึ้น git
+.env
+.env.*
+!.env.example

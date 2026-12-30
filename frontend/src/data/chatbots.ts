@@ -17,6 +17,8 @@ export interface ChatAgent {
   tone: Tone
   fallback: Fallback
   connections: Connections
+  /** มีเฉพาะ Agent จริงบน BOTNOI ไม่ใช่ข้อมูลจำลอง */
+  realId?: string
 }
 
 const DETAILS: Record<string, Pick<ChatAgent, 'description' | 'tone' | 'fallback'>> = {

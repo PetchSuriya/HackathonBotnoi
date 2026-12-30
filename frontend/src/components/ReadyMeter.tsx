@@ -10,7 +10,7 @@ export function ReadyMeter({ bot, verdicts }: { bot: ChatAgent; verdicts: (Verdi
   const passed = good === verdicts.length
   const left = verdicts.length - good - bad
   const hint = passed
-    ? isLive(bot)
+    ? isLive(bot) || bot.realId
       ? 'ผ่านครบทุกข้อ บอทตัวนี้พร้อมดูแลลูกค้า'
       : 'ผ่านครบทุกข้อ เชื่อมช่องทางแล้วเปิดใช้ได้เลย'
     : bad && !left
@@ -33,7 +33,7 @@ export function ReadyMeter({ bot, verdicts }: { bot: ChatAgent; verdicts: (Verdi
           ))}
         </div>
         <p>{hint}</p>
-        {passed && !isLive(bot) && (
+        {passed && !isLive(bot) && !bot.realId && (
           <a className="button primary" href={`/chat-channels.html?agent=${encodeURIComponent(bot.name)}`}>
             เชื่อมช่องทาง
           </a>

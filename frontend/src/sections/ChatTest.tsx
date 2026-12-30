@@ -8,9 +8,13 @@ import { GREETINGS, getBotColor, isLive, loadChatAgents } from '../data/chatbots
 import type { ChatAgent } from '../data/chatbots'
 import { EMPTY_TEST, getReply, getTestQuestions, loadTests, saveTests } from '../data/chatTest'
 import type { BotTest, Verdict } from '../data/chatTest'
+import { askRealAgent, loadRealAgents } from '../data/realAgents'
 import { useReloadOnReturn } from '../data/storage'
 
 const REPLY_DELAY = 700
+
+/** ชื่อ Agent จริงอาจซ้ำกับบอทจำลอง จึงแยกด้วยรหัส */
+const getKey = (bot: ChatAgent) => bot.realId ?? bot.name
 
 /** เลือกบอทจากลิงก์ ?agent= ที่มาจากหน้า Chatbots */
 function getInitialBot(bots: ChatAgent[]) {
@@ -18,27 +22,50 @@ function getInitialBot(bots: ChatAgent[]) {
   return (bots.find((bot) => bot.name === name) ?? bots[0]).name
 }
 
-/** Mockup: ห้องซ้อมของบอท คำตอบกำหนดไว้ล่วงหน้า ไม่ได้เรียกบอทหรือเครื่องมือจริง */
+/** ห้องซ้อมของบอท บอทจำลองตอบตามที่กำหนดไว้ ถ้ามี API key จะคุยกับ Agent จริงบน BOTNOI ได้ด้วย */
 export function ChatTest() {
   useReloadOnReturn()
-  const [bots] = useState(loadChatAgents)
+  const [mockBots] = useState(loadChatAgents)
+  const [realBots, setRealBots] = useState<ChatAgent[]>([])
+  const [connectError, setConnectError] = useState(false)
+  const bots = [...mockBots, ...realBots]
   const [tests, setTests] = useState(loadTests)
-  const [botName, setBotName] = useState(() => getInitialBot(bots))
+  const [botKey, setBotKey] = useState(() => getInitialBot(mockBots))
   /** ลำดับของคำตอบที่กำลังดูเบื้องหลัง null คือดูคำตอบล่าสุด */
   const [picked, setPicked] = useState<number | null>(null)
   const [message, setMessage] = useState('')
   const [waiting, setWaiting] = useState('')
+  const [failed, setFailed] = useState<{ question: string; reason: string } | null>(null)
   const log = useRef<HTMLUListElement>(null)
   const phone = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const timer = useRef(0)
+  const request = useRef<AbortController>(null)
 
   useEffect(() => saveTests(tests), [tests])
-  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+      request.current?.abort()
+    },
+    [],
+  )
+  useEffect(() => {
+    let active = true
+    loadRealAgents().then(
+      (agents) => active && setRealBots(agents),
+      () => active && setConnectError(true),
+    )
+    return () => {
+      active = false
+    }
+  }, [])
 
-  const index = Math.max(0, bots.findIndex((item) => item.name === botName))
+  const index = Math.max(0, bots.findIndex((item) => getKey(item) === botKey))
   const bot = bots[index]
-  const { turns, verdicts } = tests[bot.name] ?? EMPTY_TEST
+  const key = getKey(bot)
+  const { turns, verdicts } = tests[key] ?? EMPTY_TEST
+  const getTone = (item: ChatAgent) => (item.realId ? 'green' : getBotColor(mockBots, mockBots.indexOf(item)))
   const suggested = getTestQuestions(bot)
   // คำถามที่พิมพ์เองนับเป็นข้อทดสอบเมื่อให้คะแนนแล้ว
   const questions = [...suggested, ...Object.keys(verdicts).filter((question) => !suggested.includes(question))]
@@ -46,24 +73,47 @@ export function ChatTest() {
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight })
-  }, [bot.name, turns.length, waiting])
+  }, [key, turns.length, waiting, failed])
 
-  const updateTest = (change: (test: BotTest) => BotTest) => setTests((all) => ({ ...all, [bot.name]: change(all[bot.name] ?? EMPTY_TEST) }))
+  const updateTest = (change: (test: BotTest) => BotTest) => setTests((all) => ({ ...all, [key]: change(all[key] ?? EMPTY_TEST) }))
 
   /** เลิกรอคำตอบที่ค้างอยู่ ใช้เมื่อเปลี่ยนบอทหรือเริ่มใหม่ */
   const stopWaiting = () => {
     clearTimeout(timer.current)
+    request.current?.abort()
     setWaiting('')
+    setFailed(null)
     setPicked(null)
+  }
+
+  const askReal = async (agentId: string, question: string) => {
+    const user = tests[key]?.user ?? crypto.randomUUID()
+    updateTest((test) => ({ ...test, user }))
+    const controller = new AbortController()
+    request.current = controller
+    try {
+      const text = await askRealAgent(agentId, user, question, controller.signal)
+      if (controller.signal.aborted) return
+      updateTest((test) => ({ ...test, turns: [...test.turns, { question, text, known: true }] }))
+    } catch (error) {
+      if (controller.signal.aborted) return
+      setFailed({ question, reason: error instanceof TypeError ? 'ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' : (error as Error).message })
+    }
+    setWaiting('')
   }
 
   const ask = (text: string) => {
     const question = text.trim()
     if (!question || waiting) return
     setWaiting(question)
+    setFailed(null)
     setPicked(null)
     // จอเล็กโทรศัพท์อยู่เหนือรายการคำถาม จึงเลื่อนกลับไปให้เห็นคำตอบ
     phone.current?.scrollIntoView({ block: 'nearest' })
+    if (bot.realId) {
+      void askReal(bot.realId, question)
+      return
+    }
     timer.current = window.setTimeout(() => {
       updateTest((test) => ({ ...test, turns: [...test.turns, { question, ...getReply(bot, question) }] }))
       setWaiting('')
@@ -82,7 +132,7 @@ export function ChatTest() {
   return (
     <AppShell mode="chat" page="Chat test" width="fluid">
       <p className="row muted">
-        Chat test <span className="tag">ข้อมูลจำลอง</span>
+        Chat test <span className="tag">{bot.realId ? 'Agent จริง' : 'ข้อมูลจำลอง'}</span>
       </p>
       <div className="page-head">
         <h1>ห้องซ้อมของบอท</h1>
@@ -94,15 +144,15 @@ export function ChatTest() {
           <section className="rehearsal-card bot-picker" aria-labelledby="pick-heading">
             <h2 id="pick-heading">บอทที่จะซ้อม</h2>
             <ul>
-              {bots.map((item, position) => (
-                <li key={item.name} className={`tone-${getBotColor(bots, position)}`}>
+              {bots.map((item) => (
+                <li key={getKey(item)} className={`tone-${getTone(item)}`}>
                   <button
                     type="button"
                     aria-pressed={item === bot}
                     onClick={() => {
                       stopWaiting()
                       setMessage('')
-                      setBotName(item.name)
+                      setBotKey(getKey(item))
                     }}
                   >
                     <span className="bot-face">
@@ -110,15 +160,20 @@ export function ChatTest() {
                     </span>
                     <span>
                       <strong>{item.name}</strong>
-                      <span className={isLive(item) ? 'bot-status live' : 'bot-status'}>{isLive(item) ? 'ตอบลูกค้าอยู่' : 'แบบร่าง'}</span>
+                      <span className={isLive(item) || item.realId ? 'bot-status live' : 'bot-status'}>{item.realId ? 'Agent จริงบน BOTNOI' : isLive(item) ? 'ตอบลูกค้าอยู่' : 'แบบร่าง'}</span>
                     </span>
                   </button>
                 </li>
               ))}
             </ul>
+            {connectError && (
+              <p className="muted field-hint" role="status">
+                ดึง Agent จริงจาก BOTNOI ไม่ได้ ตรวจ API key ในไฟล์ .env ตอนนี้ใช้บอทจำลองไปก่อน
+              </p>
+            )}
           </section>
 
-          <div ref={phone} className={`rehearsal-phone tone-${getBotColor(bots, index)}`}>
+          <div ref={phone} className={`rehearsal-phone tone-${getTone(bot)}`}>
             <PhoneFrame
               name={bot.name}
               status={<p className="bot-status live">{waiting ? 'กำลังพิมพ์…' : 'พร้อมคุย'}</p>}
@@ -126,7 +181,7 @@ export function ChatTest() {
                 <button
                   type="button"
                   className="text-button"
-                  disabled={!turns.length && !waiting}
+                  disabled={!turns.length && !waiting && !failed}
                   onClick={() => {
                     stopWaiting()
                     updateTest(() => EMPTY_TEST)
@@ -137,8 +192,8 @@ export function ChatTest() {
                 </button>
               }
             >
-              <ul key={bot.name} ref={log} className="bot-chat" role="log" aria-label={`แชทกับ ${bot.name}`} tabIndex={0}>
-                <li>{GREETINGS[bot.tone]}</li>
+              <ul key={key} ref={log} className="bot-chat" role="log" aria-label={`แชทกับ ${bot.name}`} tabIndex={0}>
+                {!bot.realId && <li>{GREETINGS[bot.tone]}</li>}
                 {turns.map((turn, position) => [
                   <li key={`q${position}`} className="mine">
                     {turn.question}
@@ -157,7 +212,15 @@ export function ChatTest() {
                     </span>
                   </li>,
                 ])}
-                {waiting && <li className="mine">{waiting}</li>}
+                {(waiting || failed) && <li className="mine">{waiting || failed?.question}</li>}
+                {failed && (
+                  <li>
+                    {failed.reason}{' '}
+                    <button type="button" className="text-button" onClick={() => ask(failed.question)}>
+                      ลองอีกครั้ง
+                    </button>
+                  </li>
+                )}
                 {waiting && (
                   <li>
                     <span className="bot-typing" role="img" aria-label="บอทกำลังพิมพ์">
@@ -195,7 +258,7 @@ export function ChatTest() {
               </form>
             </PhoneFrame>
             <p id="test-note" className="muted">
-              เครื่องมือทำงานจริง อาจเปลี่ยนข้อมูลจริงได้ · การซ้อมไม่เสียเครดิต
+              {bot.realId ? 'ข้อความส่งไปหา Agent จริงบน BOTNOI และอาจใช้เครดิต อย่าพิมพ์ข้อมูลส่วนตัว' : 'เครื่องมือทำงานจริง อาจเปลี่ยนข้อมูลจริงได้ · การซ้อมไม่เสียเครดิต'}
             </p>
           </div>
 
