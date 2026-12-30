@@ -1,22 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { AppShell } from '../components/AppShell'
 import { Select } from '../components/Select'
-import { CHAT_AGENTS } from '../data/chatChannels'
+import { loadChatAgents } from '../data/chatbots'
+import type { ChatAgent } from '../data/chatbots'
 import { INITIAL_CHATS, getReply, getSuggestions } from '../data/chatTest'
 import type { ChatLine, TestChat } from '../data/chatTest'
+import { useReloadOnReturn } from '../data/storage'
 
 const REPLY_DELAY = 700
 
 /** เลือก agent จากลิงก์ ?agent= ที่มาจากหน้า Chatbots */
-function getInitialAgent() {
-  const agent = new URLSearchParams(window.location.search).get('agent')
-  return agent && CHAT_AGENTS.includes(agent) ? agent : CHAT_AGENTS[0]
+function getInitialAgent(agents: ChatAgent[]) {
+  const name = new URLSearchParams(window.location.search).get('agent')
+  return agents.find((agent) => agent.name === name) ?? agents[0]
 }
 
 /** Mockup: คำตอบกำหนดไว้ล่วงหน้า ไม่ได้เรียก agent หรือเครื่องมือจริง */
 export function ChatTest() {
-  const [chats, setChats] = useState(INITIAL_CHATS)
-  const [agent, setAgent] = useState(getInitialAgent)
+  useReloadOnReturn()
+  const [agents] = useState(loadChatAgents)
+  // บอทที่เพิ่งสร้างยังไม่เคยคุย เริ่มจากแชทว่าง
+  const [chats, setChats] = useState(() => [
+    ...INITIAL_CHATS,
+    ...agents.filter(({ name }) => !INITIAL_CHATS.some((chat) => chat.agent === name)).map(({ name }): TestChat => ({ id: name, agent: name, title: '', lines: [] })),
+  ])
+  const [current, setCurrent] = useState(() => getInitialAgent(agents))
+  const agent = current.name
   const [activeId, setActiveId] = useState(() => INITIAL_CHATS.find((chat) => chat.agent === agent)?.id)
   const [message, setMessage] = useState('')
   const log = useRef<HTMLUListElement>(null)
@@ -31,8 +40,8 @@ export function ChatTest() {
   }, [active.id, active.lines.length])
 
   const addLine = (id: string, line: ChatLine) =>
-    setChats((current) =>
-      current.map((chat) => (chat.id === id ? { ...chat, title: chat.title || line.text, lines: [...chat.lines, line] } : chat)),
+    setChats((all) =>
+      all.map((chat) => (chat.id === id ? { ...chat, title: chat.title || line.text, lines: [...chat.lines, line] } : chat)),
     )
 
   const send = (text: string) => {
@@ -40,7 +49,7 @@ export function ChatTest() {
     if (!text.trim() || waiting) return
     addLine(active.id, { from: 'user', text: text.trim() })
     setMessage('')
-    setTimeout(() => addLine(active.id, getReply(agent, text)), REPLY_DELAY)
+    setTimeout(() => addLine(active.id, getReply(current, text)), REPLY_DELAY)
   }
 
   const startNewChat = () => {
@@ -62,10 +71,10 @@ export function ChatTest() {
         <h1>ทดสอบแชท</h1>
         <Select
           label="Agent"
-          options={CHAT_AGENTS}
+          options={agents.map(({ name }) => name)}
           value={agent}
           onChange={(name) => {
-            setAgent(name)
+            setCurrent(agents.find((item) => item.name === name) ?? current)
             setMessage('')
           }}
         />
@@ -107,7 +116,7 @@ export function ChatTest() {
               <div className="test-empty">
                 <p>ลองถามแบบที่ลูกค้าจะถาม {agent}</p>
                 <div className="row center">
-                  {getSuggestions(agent).map((question) => (
+                  {getSuggestions(current).map((question) => (
                     <button key={question} type="button" className="button" onClick={() => send(question)}>
                       {question}
                     </button>

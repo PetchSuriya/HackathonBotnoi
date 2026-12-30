@@ -44,7 +44,7 @@ export function TopUpPicker({ value, onChange, onPay }: TopUpPickerProps) {
             <dd>{(BALANCE.total + credits).toLocaleString()} เครดิต</dd>
           </div>
         </dl>
-        <button type="button" className="button primary" onClick={onPay}>
+        <button type="button" className="button primary steady" onClick={onPay}>
           ไปชำระเงิน {value.price}
         </button>
       </div>

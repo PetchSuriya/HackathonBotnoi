@@ -9,8 +9,8 @@ export type Mode = 'voice' | 'chat'
 
 export type PageName = 'Dashboard' | 'Analysis' | 'Agents' | 'Chatbots' | 'Chat test' | 'Tools' | 'Knowledge' | 'ช่องทาง' | 'โทรออก' | 'Developers' | 'แพ็กเกจและเครดิต' | 'ทีมและองค์กร' | 'การแจ้งเตือน' | 'โปรไฟล์ของฉัน'
 
-/** ไม่ใส่ href ถ้ายังไม่มีหน้าปลายทาง */
-const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]> = {
+/** มีเฉพาะเมนูที่กดแล้วไปถึงหน้าจริง Dashboard และ Analysis เป็นข้อมูลสายโทร จึงอยู่ฝั่ง Voice อย่างเดียว */
+const MENUS: Record<Mode, { label: string; icon: NavIconName; href: string; shared?: boolean }[]> = {
   voice: [
     { label: 'Dashboard', icon: 'dashboard', href: '/dashboard.html' },
     { label: 'Analysis', icon: 'analysis', href: '/analysis.html' },
@@ -24,19 +24,17 @@ const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]>
     { label: 'ทีมและองค์กร', icon: 'team', href: '/members.html' },
   ],
   chat: [
-    { label: 'Dashboard', icon: 'dashboard' },
-    { label: 'Analysis', icon: 'analysis' },
     { label: 'Chatbots', icon: 'agents', href: '/chatbots.html' },
     { label: 'Chat test', icon: 'test', href: '/chat-test.html' },
     { label: 'ช่องทาง', icon: 'channels', href: '/chat-channels.html' },
-    { label: 'Tools', icon: 'tools' },
-    { label: 'Knowledge', icon: 'knowledge' },
-    { label: 'ทีมและองค์กร', icon: 'team', href: '/members.html?mode=chat' },
+    { label: 'Tools', icon: 'tools', href: '/tools.html?mode=chat', shared: true },
+    { label: 'Knowledge', icon: 'knowledge', href: '/knowledge.html?mode=chat', shared: true },
+    { label: 'ทีมและองค์กร', icon: 'team', href: '/members.html?mode=chat', shared: true },
   ],
 }
 
 /** หน้าแรกที่ไปเมื่อสลับโหมด */
-const MODE_HOME: Record<Mode, string> = { voice: '/channels.html', chat: '/chat-channels.html' }
+const MODE_HOME: Record<Mode, string> = { voice: '/channels.html', chat: '/chatbots.html' }
 
 type Props = {
   mode: Mode
@@ -68,20 +66,11 @@ export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
     }
   }, [open, onClose])
 
-  const item = (label: string, icon: NavIconName, onClick: () => void) => (
-    <button
-      key={label}
-      type="button"
-      className="side-item"
-      title={collapsed ? label : undefined}
-      onClick={() => {
-        onClose()
-        onClick()
-      }}
-    >
+  const link = ({ label, icon, href }: { label: string; icon: NavIconName; href: string }) => (
+    <a key={label} className="side-item" href={href} aria-current={label === page ? 'page' : undefined} title={collapsed ? label : undefined}>
       <NavIcon name={icon} />
       <span>{label}</span>
-    </button>
+    </a>
   )
 
   return (
@@ -117,24 +106,28 @@ export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
             }}
           />
         </div>
-        {item('ค้นหา', 'search', () => onNotice('การค้นหา'))}
+        {mode === 'voice' && (
+          <button
+            type="button"
+            className="side-item"
+            title={collapsed ? 'ค้นหา' : undefined}
+            onClick={() => {
+              onClose()
+              onNotice('การค้นหา')
+            }}
+          >
+            <NavIcon name="search" />
+            <span>ค้นหา</span>
+          </button>
+        )}
         <nav aria-label="เมนูหลัก">
-          {MENUS[mode].map(({ label, icon, href }) =>
-            href ? (
-              <a
-                key={label}
-                className="side-item"
-                href={href}
-                aria-current={label === page ? 'page' : undefined}
-                title={collapsed ? label : undefined}
-              >
-                <NavIcon name={icon} />
-                <span>{label}</span>
-              </a>
-            ) : (
-              item(label, icon, () => onNotice(`หน้า ${label} ${mode === 'chat' ? 'ของโหมด Chat ' : ''}`))
-            ),
+          {MENUS[mode].filter((item) => !item.shared).map(link)}
+          {mode === 'chat' && (
+            <p className="side-group">
+              <span>ใช้ร่วมกับ Voice</span>
+            </p>
           )}
+          {MENUS[mode].filter((item) => item.shared).map(link)}
         </nav>
         <div className="side-foot">
           <a

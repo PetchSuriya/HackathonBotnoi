@@ -5,6 +5,7 @@ import { useInView, useLookAtPointer } from './motion'
 
 /** 0 รอลูกค้า, 1 ลูกค้าติดต่อเข้ามา, 2 Agent คุย (มิลลิวินาทีของแต่ละช่วง) */
 const STEP_TIMES = [1600, 2200, 4200]
+const ROUNDS = 2
 /** รอก่อนเริ่มรอบไม่เท่ากัน จะได้ไม่ขยับพร้อมกันทุกการ์ด */
 const EXTRA_WAIT: Record<string, number> = { web: 1700, 'digital-human': 3300, genesys: 4700 }
 
@@ -105,19 +106,25 @@ interface ChannelSceneProps {
   cheer?: boolean
 }
 
-/** ภาพจำลองว่าลูกค้าเจอ Agent ตรงไหนของช่องทางนี้ เล่นเป็นเรื่องสั้นวนไปเฉพาะตอนที่อยู่ในจอ */
+/** ภาพจำลองว่าลูกค้าเจอ Agent ตรงไหนของช่องทางนี้ เล่นเป็นเรื่องสั้นสองรอบตอนอยู่ในจอ แล้วหยุดที่ภาพ Agent คุย */
 export function ChannelScene({ id, cheer }: ChannelSceneProps) {
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   // ปิดการเคลื่อนไหวไว้: หยุดที่ภาพตอน Agent คุย ซึ่งเล่าเรื่องครบที่สุด
   const [step, setStep] = useState(reduced ? 2 : 0)
+  const [rounds, setRounds] = useState(1)
   const { ref, inView } = useInView<HTMLDivElement>()
   const stage = useLookAtPointer<HTMLDivElement>()
 
   useEffect(() => {
-    if (reduced || !inView) return
-    const timer = setTimeout(() => setStep((step + 1) % STEP_TIMES.length), STEP_TIMES[step] + (step === 0 ? (EXTRA_WAIT[id] ?? 0) : 0))
+    const isLast = step === STEP_TIMES.length - 1
+    if (reduced || !inView || (isLast && rounds === ROUNDS)) return
+    const next = () => {
+      setStep(isLast ? 0 : step + 1)
+      if (isLast) setRounds(rounds + 1)
+    }
+    const timer = setTimeout(next, STEP_TIMES[step] + (step === 0 ? (EXTRA_WAIT[id] ?? 0) : 0))
     return () => clearTimeout(timer)
-  }, [id, step, inView, reduced])
+  }, [id, step, rounds, inView, reduced])
 
   const mood = cheer && step !== 2 ? 'cheer' : step === 2 ? 'agent' : ''
   return (

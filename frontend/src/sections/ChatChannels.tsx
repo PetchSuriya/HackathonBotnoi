@@ -4,17 +4,26 @@ import { ChannelCard } from '../components/ChannelCard'
 import { ChatChannelDialog } from '../components/ChatChannelDialog'
 import { LineIcon, NavIcon } from '../components/Icons'
 import { Select } from '../components/Select'
-import { CHAT_AGENTS, CHAT_CHANNELS, INITIAL_CONNECTIONS } from '../data/chatChannels'
+import { CHAT_CHANNELS } from '../data/chatChannels'
 import type { ChatChannel } from '../data/chatChannels'
+import { loadChatAgents, saveChatAgents } from '../data/chatbots'
+import { useReloadOnReturn } from '../data/storage'
 
-/** Mockup: ยังไม่ได้เชื่อมกับ LINE หรือเว็บไซต์จริง รีเฟรชแล้วกลับเป็นค่าเดิม */
+/** Mockup: ยังไม่ได้เชื่อมกับ LINE หรือเว็บไซต์จริง เลือกบอทจากลิงก์ ?agent= ที่มาจากหน้า Chatbots ได้ */
 export function ChatChannels() {
-  const [connections, setConnections] = useState(INITIAL_CONNECTIONS)
-  const [agent, setAgent] = useState(CHAT_AGENTS[0])
+  useReloadOnReturn()
+  const [agents, setAgents] = useState(loadChatAgents)
+  const [agent, setAgent] = useState(() => {
+    const linked = new URLSearchParams(window.location.search).get('agent')
+    return (agents.find(({ name }) => name === linked) ?? agents[0]).name
+  })
+  const connections = (agents.find(({ name }) => name === agent) ?? agents[0]).connections
   const [editing, setEditing] = useState<ChatChannel | null>(null)
 
   const saveConnection = (channel: ChatChannel, value: string) => {
-    setConnections({ ...connections, [agent]: { ...connections[agent], [channel.id]: value } })
+    const next = agents.map((item) => (item.name === agent ? { ...item, connections: { ...connections, [channel.id]: value } } : item))
+    setAgents(next)
+    saveChatAgents(next)
     setEditing(null)
   }
 
@@ -27,12 +36,12 @@ export function ChatChannels() {
           </p>
           <div className="row between page-head">
             <h1>Agent ตอบแชทได้จากที่ไหนบ้าง</h1>
-            <Select label="Agent" options={CHAT_AGENTS} value={agent} onChange={setAgent} />
+            <Select label="Agent" options={agents.map(({ name }) => name)} value={agent} onChange={setAgent} />
           </div>
 
           <ul className="channel-cards">
             {CHAT_CHANNELS.map((channel) => {
-              const account = connections[agent][channel.id]
+              const account = connections[channel.id]
               const action = account ? 'ตั้งค่า' : 'เชื่อมต่อ'
               return (
                 <ChannelCard
@@ -60,7 +69,7 @@ export function ChatChannels() {
             <ChatChannelDialog
               channel={editing}
               agent={agent}
-              current={connections[agent][editing.id]}
+              current={connections[editing.id]}
               onCancel={() => setEditing(null)}
               onSave={(value) => {
                 saveConnection(editing, value)

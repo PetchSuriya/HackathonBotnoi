@@ -138,7 +138,7 @@ export function Billing() {
                 </button>
                 <button
                   type="button"
-                  className="button primary"
+                  className="button primary steady"
                   onClick={() => {
                     closeOffer()
                     notify('ขั้นตอนชำระเงินยังไม่เปิดใช้งานในตัวอย่างนี้')

@@ -4,10 +4,11 @@ import { BindAgentsDialog } from '../components/BindAgentsDialog'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { NavIcon } from '../components/Icons'
 import type { NavIconName } from '../components/Icons'
+import { getLinkedMode } from '../components/linkedMode'
 import { ToolForm } from '../components/ToolForm'
 import { ToolRoute } from '../components/ToolRoute'
 import { loadAgents } from '../data/agents'
-import { CHAT_AGENTS } from '../data/chatChannels'
+import { loadChatAgents } from '../data/chatbots'
 import { EMPTY_TOOL, TOOL_EXAMPLES, TOOL_TABS, TOOL_TYPES, loadTools, saveTools, tabOf } from '../data/tools'
 import { useReloadOnReturn } from '../data/storage'
 import type { Tool, ToolKind, ToolTab, ToolValues } from '../data/tools'
@@ -56,7 +57,7 @@ export function Tools() {
   }
 
   return (
-    <AppShell page="Tools" width="wide">
+    <AppShell page="Tools" mode={getLinkedMode()} width="wide">
       {(notify) => (
         <>
           <p className="row muted">
@@ -136,7 +137,7 @@ export function Tools() {
             <BindAgentsDialog
               target={binding.name}
               hint="Agent ที่เลือกจะเรียกใช้ Tool นี้ได้ระหว่างคุย"
-              names={[...new Set([...loadAgents().map((agent) => agent.name), ...CHAT_AGENTS, ...binding.usedBy])]}
+              names={[...new Set([...[...loadAgents(), ...loadChatAgents()].map((agent) => agent.name), ...binding.usedBy])]}
               initial={binding.usedBy}
               onCancel={() => setBinding(null)}
               onSave={(usedBy) => {

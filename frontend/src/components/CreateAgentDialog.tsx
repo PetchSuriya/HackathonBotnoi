@@ -6,8 +6,6 @@ import { ChoiceGroup } from './ChoiceGroup'
 import { Dialog } from './Dialog'
 
 interface CreateAgentDialogProps {
-  /** สร้างเองเลย ไม่ต้องเลือกวิธีเริ่ม */
-  manual?: boolean
   /** วิธีเริ่มที่เลือกมาให้แล้ว เป็น id ใน START_OPTIONS */
   initialStart?: string
   existingNames: string[]
@@ -16,7 +14,7 @@ interface CreateAgentDialogProps {
   onCreate: (name: string, description: string, start: string, text: StartText) => void
 }
 
-export function CreateAgentDialog({ manual = false, initialStart = START_OPTIONS[0].id, existingNames, onCancel, onCreate }: CreateAgentDialogProps) {
+export function CreateAgentDialog({ initialStart = START_OPTIONS[0].id, existingNames, onCancel, onCreate }: CreateAgentDialogProps) {
   const [start, setStart] = useState(initialStart)
   const [template, setTemplate] = useState(TEMPLATES[0])
   const [name, setName] = useState('')
@@ -39,32 +37,30 @@ export function CreateAgentDialog({ manual = false, initialStart = START_OPTIONS
   }
 
   return (
-    <Dialog title={manual ? 'สร้าง Agent เอง' : 'สร้าง Agent ใหม่ · เริ่มยังไงดี?'} onClose={onCancel}>
+    <Dialog title="สร้าง Agent ใหม่ · เริ่มยังไงดี?" onClose={onCancel}>
       <form onSubmit={handleSubmit} noValidate>
-        {!manual && (
-          <fieldset>
-            <legend className="visually-hidden">วิธีเริ่มสร้าง</legend>
-            {START_OPTIONS.map((option) => (
-              <Fragment key={option.id}>
-                <label className="start-option">
-                  <input type="radio" name="start" checked={start === option.id} onChange={() => setStart(option.id)} />
-                  <span>
-                    <strong>{option.title}</strong>
-                    <span className="muted">{option.detail}</span>
-                  </span>
-                </label>
-                {option.id === 'template' && start === 'template' && (
-                  <ChoiceGroup
-                    label="เลือก template"
-                    options={TEMPLATES.map((item) => ({ id: item, label: item }))}
-                    value={template}
-                    onChange={setTemplate}
-                  />
-                )}
-              </Fragment>
-            ))}
-          </fieldset>
-        )}
+        <fieldset>
+          <legend className="visually-hidden">วิธีเริ่มสร้าง</legend>
+          {START_OPTIONS.map((option) => (
+            <Fragment key={option.id}>
+              <label className="start-option">
+                <input type="radio" name="start" checked={start === option.id} onChange={() => setStart(option.id)} />
+                <span>
+                  <strong>{option.title}</strong>
+                  <span className="muted">{option.detail}</span>
+                </span>
+              </label>
+              {option.id === 'template' && start === 'template' && (
+                <ChoiceGroup
+                  label="เลือก template"
+                  options={TEMPLATES.map((item) => ({ id: item, label: item }))}
+                  value={template}
+                  onChange={setTemplate}
+                />
+              )}
+            </Fragment>
+          ))}
+        </fieldset>
 
         <label className="field">
           ชื่อ Agent
@@ -95,7 +91,7 @@ export function CreateAgentDialog({ manual = false, initialStart = START_OPTIONS
             ยกเลิก
           </button>
           <button type="submit" className="button primary">
-            {manual ? 'สร้างแบบร่าง' : 'ถัดไป'}
+            ถัดไป
           </button>
         </div>
       </form>

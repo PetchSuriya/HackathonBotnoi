@@ -1,5 +1,7 @@
 // ข้อมูลจำลองของหน้าทดสอบแชท คำตอบเลือกจากคำสำคัญในข้อความ
 // TODO: เปลี่ยน getReply ให้เรียก agent จริงผ่าน API
+import { FALLBACK_REPLIES, GREETINGS, INITIAL_CHAT_AGENTS } from './chatbots'
+import type { ChatAgent } from './chatbots'
 import { TOOL_EXAMPLES } from './tools'
 
 export interface ChatLine {
@@ -41,28 +43,35 @@ const REPLIES: Record<string, Reply[]> = {
   ],
 }
 
-const FALLBACK = 'ขออภัยค่ะ เรื่องนี้ยังไม่มีข้อมูล ให้ทีมงานติดต่อกลับดีไหมคะ?'
+/** บอทที่ผู้ใช้สร้างเองยังไม่มีบทตอบ จึงตอบจากสิ่งที่ตั้งค่าไว้ */
+const getReplies = (agent: ChatAgent): Reply[] =>
+  REPLIES[agent.name] ?? [
+    { question: 'ช่วยอะไรได้บ้าง', keywords: ['ช่วย', 'ทำอะไร'], text: `ถามได้เลยค่ะ เรื่องที่ดูแลอยู่คือ “${agent.description}”` },
+    { question: 'สวัสดี', keywords: ['สวัสดี', 'หวัดดี', 'hello'], text: GREETINGS[agent.tone] },
+  ]
 
-export const getSuggestions = (agent: string) => REPLIES[agent].map((reply) => reply.question)
+export const getSuggestions = (agent: ChatAgent) => getReplies(agent).map((reply) => reply.question)
 
-export function getReply(agent: string, message: string): ChatLine {
+export function getReply(agent: ChatAgent, message: string): ChatLine {
   const text = `${message.toLowerCase()} `
-  const match = REPLIES[agent].find(({ keywords }) => keywords.some((keyword) => text.includes(keyword)))
-  return { from: 'agent', text: match?.text ?? FALLBACK, tool: match?.tool }
+  const match = getReplies(agent).find(({ keywords }) => keywords.some((keyword) => text.includes(keyword)))
+  return { from: 'agent', text: match?.text ?? FALLBACK_REPLIES[agent.fallback], tool: match?.tool }
 }
 
-const startChat = (id: string, agent: string, questions: string[]): TestChat => ({
+const [SHOP, CARE] = INITIAL_CHAT_AGENTS
+
+const startChat = (id: string, agent: ChatAgent, questions: string[]): TestChat => ({
   id,
-  agent,
+  agent: agent.name,
   title: questions[0],
   lines: questions.flatMap((question) => [{ from: 'user' as const, text: question }, getReply(agent, question)]),
 })
 
 export const INITIAL_CHATS: TestChat[] = [
-  startChat('shop-1', 'แชทร้านค้า', ['ออร์เดอร์ A1024 ถึงไหนแล้ว', 'ขอนัดลองสินค้าที่ร้านพรุ่งนี้บ่ายสอง']),
-  startChat('shop-2', 'แชทร้านค้า', ['ค่าส่งเท่าไหร่']),
-  startChat('shop-3', 'แชทร้านค้า', ['ร้านเปิดกี่โมง']),
-  startChat('shop-4', 'แชทร้านค้า', ['มีหน้าร้านที่เชียงใหม่ไหม']),
-  startChat('care-1', 'แชทหลังการขาย', ['พัสดุ A1024 ถึงไหนแล้ว', 'ขอคุยกับเจ้าหน้าที่']),
-  startChat('care-2', 'แชทหลังการขาย', ['อยากเปลี่ยนสินค้า']),
+  startChat('shop-1', SHOP, ['ออร์เดอร์ A1024 ถึงไหนแล้ว', 'ขอนัดลองสินค้าที่ร้านพรุ่งนี้บ่ายสอง']),
+  startChat('shop-2', SHOP, ['ค่าส่งเท่าไหร่']),
+  startChat('shop-3', SHOP, ['ร้านเปิดกี่โมง']),
+  startChat('shop-4', SHOP, ['มีหน้าร้านที่เชียงใหม่ไหม']),
+  startChat('care-1', CARE, ['พัสดุ A1024 ถึงไหนแล้ว', 'ขอคุยกับเจ้าหน้าที่']),
+  startChat('care-2', CARE, ['อยากเปลี่ยนสินค้า']),
 ]

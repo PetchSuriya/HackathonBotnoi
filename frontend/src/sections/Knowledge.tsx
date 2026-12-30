@@ -5,11 +5,13 @@ import { CreateSetDialog } from '../components/CreateSetDialog'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { FilePages } from '../components/FilePages'
 import { NavIcon } from '../components/Icons'
+import { getLinkedMode } from '../components/linkedMode'
 import { KnowledgeBrain } from '../components/KnowledgeBrain'
 import { UsageMeter } from '../components/UsageMeter'
 import { DEMO_PROCESSING_FILE, MAX_FILES, MAX_STORAGE, checkFiles, formatMegabytes, getTone, getUsage, loadSets, saveSets } from '../data/knowledge'
 import type { KnowledgeFile, KnowledgeSet } from '../data/knowledge'
 import { loadAgents } from '../data/agents'
+import { loadChatAgents } from '../data/chatbots'
 import { useReloadOnReturn } from '../data/storage'
 
 const PROCESSING_TIME = 3000
@@ -73,7 +75,7 @@ export function Knowledge() {
   }
 
   return (
-    <AppShell page="Knowledge" width="wide">
+    <AppShell page="Knowledge" mode={getLinkedMode()} width="wide">
       {(notify) => (
         <>
           <p className="row muted">
@@ -181,7 +183,7 @@ export function Knowledge() {
             <BindAgentsDialog
               target={selected.name}
               hint="Agent ที่เลือกจะใช้เอกสารในชุดนี้ตอบคำถาม"
-              names={loadAgents().map((agent) => agent.name)}
+              names={[...loadAgents(), ...loadChatAgents()].map((agent) => agent.name)}
               initial={selected.agents}
               onCancel={() => setDialog(null)}
               onSave={(agents) => {
