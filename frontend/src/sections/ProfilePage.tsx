@@ -9,6 +9,8 @@ import { getLinkedMode } from '../components/linkedMode'
 import { Logo } from '../components/Logo'
 import { PhotoPicker } from '../components/PhotoPicker'
 import { Switch } from '../components/SimCard'
+import { useTheme } from '../components/theme'
+import type { Theme } from '../components/theme'
 import { TwoFactorDialog } from '../components/TwoFactorDialog'
 import { DEMO_ACCOUNT } from '../data/content'
 import { loadTeam } from '../data/members'
@@ -23,6 +25,7 @@ export function ProfilePage() {
   const [{ workspace, members }] = useState(loadTeam)
   const [draft, setDraft] = useState({ name: profile.name, phone: profile.phone, tone: profile.tone, photo: profile.photo })
   const [errors, setErrors] = useState({ name: '', phone: '' })
+  const [theme, setTheme] = useTheme()
   const [dialog, setDialog] = useState<'enable' | 'disable' | null>(null)
   const nameInput = useRef<HTMLInputElement>(null)
   const phoneInput = useRef<HTMLInputElement>(null)
@@ -164,7 +167,7 @@ export function ProfilePage() {
                   <h2 id="look-heading">ธีมและภาษา</h2>
                   <div className="look-choices">
                     <p>ธีม</p>
-                    <ChoiceGroup label="ธีม" options={[{ id: 'light', label: 'สว่าง' }, { id: 'dark', label: 'มืด (เร็ว ๆ นี้)', disabled: true }]} value="light" onChange={() => {}} />
+                    <ChoiceGroup label="ธีม" options={[{ id: 'light', label: 'สว่าง' }, { id: 'dark', label: 'มืด' }]} value={theme} onChange={(id) => setTheme(id as Theme)} />
                     <p>ภาษา</p>
                     <ChoiceGroup label="ภาษา" options={[{ id: 'th', label: 'ไทย' }, { id: 'en', label: 'English (เร็ว ๆ นี้)', disabled: true }]} value="th" onChange={() => {}} />
                   </div>

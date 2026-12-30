@@ -4,6 +4,7 @@ import { HeroBackdrop } from '../components/HeroBackdrop'
 import { EyeIcon, EyeOffIcon, FaqIcon, GlobeIcon, GoogleIcon, LineIcon, LockIcon, MailIcon } from '../components/Icons'
 import { Logo } from '../components/Logo'
 import { RobotFigure } from '../components/MiniRobot'
+import { ThemeButton } from '../components/ThemeButton'
 import { useLookAtPointer } from '../components/motion'
 import { Waveform } from '../components/Waveform'
 import { DEMO_ACCOUNT } from '../data/content'
@@ -61,6 +62,7 @@ export function Login() {
     <div className="login-page">
       <header>
         <Logo />
+        <ThemeButton />
       </header>
 
       <div ref={scene} className="login-scene">

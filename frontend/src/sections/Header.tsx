@@ -3,6 +3,7 @@ import { LINKS, NAV_ITEMS } from '../data/content'
 import { GlobeIcon } from '../components/Icons'
 import { Logo } from '../components/Logo'
 import { ScrollProgress } from '../components/ScrollProgress'
+import { ThemeButton } from '../components/ThemeButton'
 
 export function Header() {
   // TODO: ต่อกับระบบแปลภาษา ตอนนี้เก็บค่าที่เลือกไว้เท่านั้น
@@ -32,6 +33,7 @@ export function Header() {
             ))}
           </nav>
           <div className="row">
+            <ThemeButton />
             <span className="language" title="เปลี่ยนภาษา">
               <GlobeIcon />
               <select
