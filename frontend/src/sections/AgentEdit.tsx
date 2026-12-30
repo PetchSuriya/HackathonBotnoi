@@ -4,13 +4,13 @@ import { AgentBindings } from '../components/AgentBindings'
 import { AppShell } from '../components/AppShell'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { TestCallDrawer } from '../components/TestCallDrawer'
+import { VoiceSample, VoiceSelect } from '../components/VoicePicker'
 import {
   LANGUAGES,
   MAX_PROMPT,
   REQUIRED_FIELDS,
   SPEEDS,
   TEMPLATES,
-  VOICES,
   getAgentErrors,
   getAgentNumbers,
   getTemplateText,
@@ -23,6 +23,7 @@ import { getAllAgentNames } from '../data/chatbots'
 import { loadSets } from '../data/knowledge'
 import { useReloadOnReturn } from '../data/storage'
 import { loadTools } from '../data/tools'
+import { useVoices } from '../data/voices'
 
 const toOptions = (items: string[]) => items.map((item) => ({ id: item, label: item }))
 const focusField = (id: AgentField) => document.getElementById(`agent-${id}`)?.focus()
@@ -89,6 +90,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
   const [tools] = useState(loadTools)
   const [sets] = useState(loadSets)
   const [testing, setTesting] = useState(false)
+  const { voices, status: voiceStatus } = useVoices()
 
   const published = agent.status === 'เผยแพร่แล้ว'
   const isDirty = snapshot(values) !== snapshot(saved)
@@ -252,14 +254,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
             <section aria-labelledby="agent-voice">
               <h2 id="agent-voice">เสียงและภาษา</h2>
               <div className="field-pair">
-                <label className="field">
-                  เสียงพูด
-                  <select value={values.voice} onChange={(event) => change({ voice: event.target.value })}>
-                    {VOICES.map((voice) => (
-                      <option key={voice}>{voice}</option>
-                    ))}
-                  </select>
-                </label>
+                <VoiceSelect voices={voices} value={values.voice} onChange={(voice) => change({ voice })} />
                 <label className="field">
                   ภาษา
                   <select value={values.language} onChange={(event) => change({ language: event.target.value })}>
@@ -269,9 +264,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                   </select>
                 </label>
               </div>
-              <button type="button" className="text-button" onClick={() => notify('การฟังตัวอย่างเสียงยังไม่เปิดใช้งานในตัวอย่างนี้')}>
-                ฟังตัวอย่างเสียง
-              </button>
+              <VoiceSample key={values.voice} voice={voices.find((voice) => voice.id === values.voice)} status={voiceStatus} />
               <h3>ความเร็วในการพูด</h3>
               <ChoiceGroup label="ความเร็วในการพูด" options={toOptions(SPEEDS)} value={values.speed} onChange={(speed) => change({ speed })} />
             </section>

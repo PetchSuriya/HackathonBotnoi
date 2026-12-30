@@ -608,6 +608,7 @@ section.cta { max-width: none; padding-block: clamp(48px, 6vw, 80px) 0; backgrou
 .password-field button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer; }
 .text-button { padding: 4px 0; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 500; cursor: pointer; }
 .text-button:hover { text-decoration: underline; }
+.text-button:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: none; }
 .forgot { justify-self: end; margin: 6px 0 14px; }
 .divider { display: flex; align-items: center; gap: 16px; margin: 16px 0; color: var(--muted); }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }

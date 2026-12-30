@@ -6,6 +6,7 @@ import { loadSets, saveSets } from './knowledge'
 import { createStore } from './storage'
 import { loadNumbers, saveNumbers } from './telephony'
 import { loadTools, saveTools } from './tools'
+import { STARTER_VOICES } from './voices'
 
 interface AgentFields {
   name: string
@@ -33,8 +34,8 @@ export interface AgentValues extends AgentFields {
 
 export const LANGUAGES = ['ไทย', 'อังกฤษ', 'ไทยและอังกฤษ']
 export const SPEEDS = ['ช้า', 'ปกติ', 'เร็ว']
-// TODO: ใส่รายชื่อเสียงจริงของ BOTNOI
-export const VOICES = ['ผู้หญิง · สดใส', 'ผู้หญิง · นุ่มนวล', 'ผู้ชาย · สุขุม', 'ผู้ชาย · เป็นกันเอง']
+/** เสียงตั้งต้น รายชื่อเต็มดึงจาก BOTNOI Voice ใน voices.ts */
+export const VOICES = STARTER_VOICES.map((voice) => voice.id)
 export const MAX_PROMPT = 4000
 
 export const START_OPTIONS = [
