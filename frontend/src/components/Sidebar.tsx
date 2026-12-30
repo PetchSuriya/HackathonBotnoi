@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { useUnreadCount } from '../data/notifications'
 import { ChoiceGroup } from './ChoiceGroup'
 import { NavIcon } from './Icons'
 import type { NavIconName } from './Icons'
+import { Logo } from './Logo'
 
 export type Mode = 'voice' | 'chat'
 
-export type PageName = 'Dashboard' | 'Analysis' | 'Agents' | 'Chatbots' | 'Chat test' | 'Tools' | 'Knowledge' | 'ช่องทาง' | 'โทรออก' | 'Developers' | 'แพ็กเกจและเครดิต' | 'บัญชี'
+export type PageName = 'Dashboard' | 'Analysis' | 'Agents' | 'Chatbots' | 'Chat test' | 'Tools' | 'Knowledge' | 'ช่องทาง' | 'โทรออก' | 'Developers' | 'แพ็กเกจและเครดิต' | 'ทีมและองค์กร' | 'การแจ้งเตือน' | 'โปรไฟล์ของฉัน'
 
-/** ไม่ใส่ href ถ้ายังไม่มีหน้าปลายทาง */
-const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]> = {
+/** มีเฉพาะเมนูที่กดแล้วไปถึงหน้าจริง Dashboard และ Analysis ของแต่ละฝั่งใช้ข้อมูลคนละชุด */
+const MENUS: Record<Mode, { label: string; icon: NavIconName; href: string; shared?: boolean }[]> = {
   voice: [
     { label: 'Dashboard', icon: 'dashboard', href: '/dashboard.html' },
     { label: 'Analysis', icon: 'analysis', href: '/analysis.html' },
@@ -19,7 +21,7 @@ const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]>
     { label: 'โทรออก', icon: 'call', href: '/outbound.html' },
     { label: 'Developers', icon: 'code', href: '/developers.html' },
     { label: 'แพ็กเกจและเครดิต', icon: 'card', href: '/billing.html' },
-    { label: 'บัญชี', icon: 'settings', href: '/members.html' },
+    { label: 'ทีมและองค์กร', icon: 'team', href: '/members.html' },
   ],
   chat: [
     { label: 'Dashboard', icon: 'dashboard', href: '/chat-dashboard.html' },
@@ -27,14 +29,14 @@ const MENUS: Record<Mode, { label: string; icon: NavIconName; href?: string }[]>
     { label: 'Chatbots', icon: 'agents', href: '/chatbots.html' },
     { label: 'Chat test', icon: 'test', href: '/chat-test.html' },
     { label: 'ช่องทาง', icon: 'channels', href: '/chat-channels.html' },
-    { label: 'Tools', icon: 'tools', href: '/chat-tools.html' },
-    { label: 'Knowledge', icon: 'knowledge', href: '/chat-knowledge.html' },
-    { label: 'บัญชี', icon: 'settings', href: '/chat-members.html' },
+    { label: 'Tools', icon: 'tools', href: '/tools.html?mode=chat', shared: true },
+    { label: 'Knowledge', icon: 'knowledge', href: '/knowledge.html?mode=chat', shared: true },
+    { label: 'ทีมและองค์กร', icon: 'team', href: '/members.html?mode=chat', shared: true },
   ],
 }
 
 /** หน้าแรกที่ไปเมื่อสลับโหมด */
-const MODE_HOME: Record<Mode, string> = { voice: '/channels.html', chat: '/chat-channels.html' }
+const MODE_HOME: Record<Mode, string> = { voice: '/channels.html', chat: '/chatbots.html' }
 
 type Props = {
   mode: Mode
@@ -48,6 +50,7 @@ type Props = {
 /** จอใหญ่พับเหลือแต่ไอคอนได้ จอเล็กเป็นเมนูที่เลื่อนออกมาจากด้านซ้าย */
 export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
   const [collapsed, setCollapsed] = useState(false)
+  const unread = useUnreadCount()
   const closeButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -65,20 +68,11 @@ export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
     }
   }, [open, onClose])
 
-  const item = (label: string, icon: NavIconName, feature: string) => (
-    <button
-      key={label}
-      type="button"
-      className="side-item"
-      title={collapsed ? label : undefined}
-      onClick={() => {
-        onClose()
-        onNotice(feature)
-      }}
-    >
+  const link = ({ label, icon, href }: { label: string; icon: NavIconName; href: string }) => (
+    <a key={label} className="side-item" href={href} aria-current={label === page ? 'page' : undefined} title={collapsed ? label : undefined}>
       <NavIcon name={icon} />
       <span>{label}</span>
-    </button>
+    </a>
   )
 
   return (
@@ -86,9 +80,7 @@ export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
       {open && <div className="backdrop" onClick={onClose} />}
       <aside id="sidebar" className={`sidebar${collapsed ? ' collapsed' : ''}${open ? ' open' : ''}`}>
         <div className="side-head">
-          <a className="logo" href="/">
-            BOTNOI
-          </a>
+          <Logo />
           <button
             type="button"
             className="side-toggle collapse-toggle"
@@ -116,28 +108,53 @@ export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
             }}
           />
         </div>
-        {item('ค้นหา', 'search', 'การค้นหา')}
+        {mode === 'voice' && (
+          <button
+            type="button"
+            className="side-item"
+            title={collapsed ? 'ค้นหา' : undefined}
+            onClick={() => {
+              onClose()
+              onNotice('การค้นหา')
+            }}
+          >
+            <NavIcon name="search" />
+            <span>ค้นหา</span>
+          </button>
+        )}
         <nav aria-label="เมนูหลัก">
-          {MENUS[mode].map(({ label, icon, href }) =>
-            href ? (
-              <a
-                key={label}
-                className="side-item"
-                href={href}
-                aria-current={label === page ? 'page' : undefined}
-                title={collapsed ? label : undefined}
-              >
-                <NavIcon name={icon} />
-                <span>{label}</span>
-              </a>
-            ) : (
-              item(label, icon, `หน้า ${label} ${mode === 'chat' ? 'ของโหมด Chat ' : ''}`)
-            ),
+          {MENUS[mode].filter((item) => !item.shared).map(link)}
+          {mode === 'chat' && (
+            <p className="side-group">
+              <span>ใช้ร่วมกับ Voice</span>
+            </p>
           )}
+          {MENUS[mode].filter((item) => item.shared).map(link)}
         </nav>
         <div className="side-foot">
-          {item('การแจ้งเตือน', 'bell', 'การแจ้งเตือน')}
-          {item('บัญชีผู้ใช้', 'user', 'เมนูบัญชี')}
+          <a
+            className="side-item"
+            href={mode === 'chat' ? '/notifications.html?mode=chat' : '/notifications.html'}
+            aria-current={page === 'การแจ้งเตือน' ? 'page' : undefined}
+            title={collapsed ? 'การแจ้งเตือน' : undefined}
+          >
+            <NavIcon name="bell" />
+            <span>การแจ้งเตือน</span>
+            {unread > 0 && (
+              <b className="side-count">
+                {unread} <i className="visually-hidden">เรื่องที่ยังไม่อ่าน</i>
+              </b>
+            )}
+          </a>
+          <a
+            className="side-item"
+            href={mode === 'chat' ? '/profile.html?mode=chat' : '/profile.html'}
+            aria-current={page === 'โปรไฟล์ของฉัน' ? 'page' : undefined}
+            title={collapsed ? 'โปรไฟล์ของฉัน' : undefined}
+          >
+            <NavIcon name="user" />
+            <span>โปรไฟล์ของฉัน</span>
+          </a>
           {/* TODO: ล้าง session จริงก่อนไปหน้าเข้าสู่ระบบ */}
           <a className="side-item" href="/login.html" title={collapsed ? 'ออกจากระบบ' : undefined}>
             <NavIcon name="logout" />

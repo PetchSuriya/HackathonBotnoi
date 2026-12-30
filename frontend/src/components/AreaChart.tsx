@@ -4,7 +4,9 @@ import { METRICS } from '../data/dashboard'
 import type { Metric, Point } from '../data/dashboard'
 
 const HEIGHT = 300
-const MARGIN = { top: 16, right: 28, bottom: 32, left: 52 }
+const MARGIN = { top: 28, right: 28, bottom: 32, left: 44 }
+/** จุดน้อยกว่านี้จึงวาดจุดกำกับไว้บนเส้น */
+const MAX_DOTS = 14
 const TICK_WIDTH = 64
 const TOOLTIP_WIDTH = 172
 const TOOLTIP_GAP = 14
@@ -19,10 +21,12 @@ function getTicks(max: number) {
 interface AreaChartProps {
   label: string
   points: Point[]
+  /** ช่วงก่อนหน้า จุดต่อจุดตรงกับ points ไม่ใส่เมื่อเทียบกันไม่ได้ */
+  previous?: Point[]
   metric: Metric
 }
 
-export function AreaChart({ label, points, metric }: AreaChartProps) {
+export function AreaChart({ label, points, previous, metric }: AreaChartProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   const [active, setActive] = useState<number | null>(null)
@@ -37,11 +41,13 @@ export function AreaChart({ label, points, metric }: AreaChartProps) {
   const last = points.length - 1
   const plotWidth = Math.max(width - MARGIN.left - MARGIN.right, 1)
   const bottom = HEIGHT - MARGIN.bottom
-  const ticks = getTicks(Math.max(...points.map((point) => point[metric])))
+  const ticks = getTicks(Math.max(...[...points, ...(previous ?? [])].map((point) => point[metric])))
   const max = ticks[ticks.length - 1] || 1
   const x = (i: number) => MARGIN.left + (i / last) * plotWidth
   const y = (value: number) => bottom - (value / max) * (bottom - MARGIN.top)
-  const line = points.map((point, i) => `${i ? 'L' : 'M'}${x(i)},${y(point[metric])}`).join('')
+  const toLine = (series: Point[]) => series.map((point, i) => `${i ? 'L' : 'M'}${x(i)},${y(point[metric])}`).join('')
+  const line = toLine(points)
+  const peak = points.reduce((best, point, i) => (point[metric] > points[best][metric] ? i : best), 0)
 
   // เว้นป้ายให้ไม่ชนกัน โดยนับจากจุดล่าสุดถอยกลับไป
   const tickIndexes = points.flatMap((point, i) => (point.tick ? [i] : []))
@@ -98,12 +104,28 @@ export function AreaChart({ label, points, metric }: AreaChartProps) {
               {points[i].tick}
             </text>
           ))}
+          <defs>
+            <linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="var(--series)" stopOpacity="0.32" />
+              <stop offset="1" stopColor="var(--series)" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+          {previous && <path className="line previous" d={toLine(previous)} />}
           <path className="area" d={`${line}L${x(last)},${bottom}L${x(0)},${bottom}Z`} />
-          <path className="line" d={line} />
+          {/* key ใหม่ทำให้เส้นวาดซ้ำเมื่อเปลี่ยนข้อมูล แต่ไม่วาดซ้ำเมื่อย่อขยายจอ */}
+          <path key={points.map((point) => point[metric]).join()} className="line current" pathLength="1" d={line} />
+          {points.length <= MAX_DOTS && points.map((point, i) => <circle key={point.label} cx={x(i)} cy={y(point[metric])} r="4" />)}
+          {/* จุดล่าสุดมีวงแผ่ ให้รู้ว่าปลายเส้นคือตอนนี้ */}
+          <circle className="latest" cx={x(last)} cy={y(points[last][metric])} r="4" />
+          {points[peak][metric] > 0 && activeIndex === null && (
+            <text className="peak" x={x(peak)} y={y(points[peak][metric]) - 12} textAnchor="middle">
+              {points[peak][metric].toLocaleString()}
+            </text>
+          )}
           {activeIndex !== null && activePoint && (
             <>
               <line className="crosshair" x1={x(activeIndex)} x2={x(activeIndex)} y1={MARGIN.top} y2={bottom} />
-              <circle cx={x(activeIndex)} cy={y(activePoint[metric])} r="5" />
+              <circle cx={x(activeIndex)} cy={y(activePoint[metric])} r="6" />
             </>
           )}
         </svg>
@@ -116,6 +138,11 @@ export function AreaChart({ label, points, metric }: AreaChartProps) {
               <i /> <strong>{activePoint[item.id].toLocaleString()}</strong> {item.label}
             </p>
           ))}
+          {previous?.[activeIndex] && (
+            <p className="previous">
+              <i /> <strong>{previous[activeIndex][metric].toLocaleString()}</strong> ช่วงก่อน
+            </p>
+          )}
         </div>
       )}
     </div>

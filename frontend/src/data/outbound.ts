@@ -9,9 +9,26 @@ export interface OutboundCall {
   phone: string
   agent: string
   time: string
-  status: Result | 'กำลังโทร'
+  status: Result
   seconds: number
 }
+
+/** สายที่โทรจากหน้านี้ */
+export interface LiveCall {
+  id: string
+  phone: string
+  agent: string
+  /** เวลาคุย ค่าติดลบคือยังรอปลายทางรับ */
+  seconds: number
+  /** ว่างคือสายยังไม่จบ */
+  result?: Result
+}
+
+/** จำลอง: รอรับสาย 3 วินาที คุย 12 วินาที แล้วจบเอง */
+export const RING_SECONDS = 3
+export const TALK_SECONDS = 12
+export const CUSTOMER_REPLY_AT = 6
+export const CUSTOMER_REPLY = 'ครับ สะดวกคุยครับ'
 
 export interface MetadataRow {
   id: number
@@ -21,6 +38,13 @@ export interface MetadataRow {
 
 /** ระบบเติมให้เอง ผู้ใช้จึงตั้งชื่อซ้ำไม่ได้ */
 export const CALLER_KEY = 'callerNumber'
+
+/** ข้อมูลที่ใช้บ่อย กดเพิ่มได้เลยไม่ต้องคิดชื่อ key เอง */
+export const METADATA_HINTS = [
+  { key: 'name', label: 'ชื่อลูกค้า', example: 'เช่น คุณเอ' },
+  { key: 'date', label: 'วันนัด', example: 'เช่น 5 ธ.ค. 10:00' },
+  { key: 'amount', label: 'ยอดเงิน', example: 'เช่น 1,200 บาท' },
+]
 
 export const RECENT_CALLS: OutboundCall[] = getCalls(ALL, 1)
   .slice(0, 5)

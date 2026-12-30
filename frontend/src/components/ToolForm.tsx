@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { loadAgentsOf } from '../data/chatbots'
+import { getPublishedNames } from '../data/agents'
+import { isLive, loadChatAgents } from '../data/chatbots'
 import {
   EMPTY_TOOL,
   FIELD_STEPS,
@@ -49,8 +50,8 @@ interface ToolFormProps {
 export function ToolForm({ mode, title, isNew, initial, existingNames, onClose, onSave }: ToolFormProps) {
   // รวม Agent ที่เลือกไว้แล้วจากอีกฝั่งด้วย บันทึกแล้วจะได้ไม่หลุด
   const [agentNames] = useState(() => {
-    const published = loadAgentsOf(mode).filter((agent) => agent.status === 'เผยแพร่แล้ว')
-    return [...new Set([...published.map((agent) => agent.name), ...initial.agents])]
+    const ready = mode === 'chat' ? loadChatAgents().filter(isLive).map((bot) => bot.name) : getPublishedNames()
+    return [...new Set([...ready, ...initial.agents])]
   })
   const [values, setValues] = useState(initial)
   /** รหัสที่พิมพ์ใหม่ ไม่ส่งออกไปนอกฟอร์ม */

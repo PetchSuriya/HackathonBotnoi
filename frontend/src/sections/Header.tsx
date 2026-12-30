@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { LINKS, NAV_ITEMS } from '../data/content'
+import { GlobeIcon } from '../components/Icons'
+import { Logo } from '../components/Logo'
+import { ScrollProgress } from '../components/ScrollProgress'
 
 export function Header() {
   // TODO: ต่อกับระบบแปลภาษา ตอนนี้เก็บค่าที่เลือกไว้เท่านั้น
@@ -8,10 +11,9 @@ export function Header() {
 
   return (
     <header className="site-header">
+      <ScrollProgress />
       <div className="container">
-        <a className="logo" href="#top">
-          BOTNOI
-        </a>
+        <Logo href="#top" />
         <button
           type="button"
           className="button menu-toggle"
@@ -30,14 +32,17 @@ export function Header() {
             ))}
           </nav>
           <div className="row">
-            <select
-              aria-label="ภาษาของเว็บไซต์"
-              value={language}
-              onChange={(event) => setLanguage(event.target.value)}
-            >
-              <option>TH</option>
-              <option>EN</option>
-            </select>
+            <span className="language" title="เปลี่ยนภาษา">
+              <GlobeIcon />
+              <select
+                aria-label="ภาษาของเว็บไซต์"
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
+              >
+                <option value="TH">ไทย</option>
+                <option value="EN">English</option>
+              </select>
+            </span>
             <a href={LINKS.login}>เข้าสู่ระบบ</a>
             <a className="button primary" href={LINKS.startFree} onClick={() => setIsMenuOpen(false)}>
               เริ่มใช้ฟรี

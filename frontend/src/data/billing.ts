@@ -38,6 +38,8 @@ export interface Offer {
   /** ต่อท้ายราคา เช่น / เดือน */
   period?: string
   detail: string
+  /** จำนวนเครดิตที่ได้ มีเฉพาะการเติมเงิน */
+  credits?: number
   popular?: boolean
   contact?: boolean
 }
@@ -48,6 +50,7 @@ const createTopUp = (baht: number): Offer => {
     id: `topup-${baht}`,
     name: `เติม ${baht.toLocaleString()} บาท`,
     price: `฿${baht.toLocaleString()}`,
+    credits,
     detail: `${credits.toLocaleString()} เครดิต ≈ ${estimate(credits).minutes} นาที`,
   }
 }

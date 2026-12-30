@@ -6,6 +6,19 @@ const DAY = 24 * HOUR
 const END = Date.UTC(2026, 11, 1) // วันสุดท้ายของข้อมูลคือ 30 พ.ย. 2026
 const HISTORY_DAYS = 366
 
+/** ชั่วโมงที่มีข้อมูล 08:00–19:59 */
+export const OPEN_HOURS = Array.from({ length: 12 }, (_, i) => i + 8)
+export const WEEKDAYS = [
+  { short: 'จ.', name: 'จันทร์' },
+  { short: 'อ.', name: 'อังคาร' },
+  { short: 'พ.', name: 'พุธ' },
+  { short: 'พฤ.', name: 'พฤหัสบดี' },
+  { short: 'ศ.', name: 'ศุกร์' },
+  { short: 'ส.', name: 'เสาร์' },
+  { short: 'อา.', name: 'อาทิตย์' },
+]
+export const formatHour = (hour: number) => `${String(hour).padStart(2, '0')}:00`
+
 export const ALL = 'ทั้งหมด'
 export const AGENTS = ['น้องบอทน้อย', 'ฝ่ายขาย', 'บริการลูกค้า']
 export const SOURCES = ['Outbound', 'Preview']
@@ -51,6 +64,7 @@ export interface Point {
   total: number
   success: number
   failed: number
+  seconds: number
 }
 
 export interface CallRecord {
@@ -76,8 +90,6 @@ interface ActivityConfig {
   sources: string[]
   /** ตัวตั้งต้นของการสุ่ม เปลี่ยนแล้วตัวเลขทั้งชุดจะเปลี่ยน */
   seed: number
-  /** ชั่วโมงแรกและชั่วโมงสุดท้ายที่มีข้อมูล */
-  hours: [number, number]
   /** จำนวนเฉลี่ยต่อชั่วโมง ของแต่ละ agent แยกตามแหล่ง */
   volumes: number[][]
   /** อัตราสำเร็จของแต่ละ agent */
@@ -89,14 +101,14 @@ interface ActivityConfig {
   longestMinutes: number
 }
 
-function createRecords({ agents, sources, seed: firstSeed, hours, volumes, rates, averageSeconds: averages, secondsTrend, longestMinutes }: ActivityConfig) {
+function createRecords({ agents, sources, seed: firstSeed, volumes, rates, averageSeconds: averages, secondsTrend, longestMinutes }: ActivityConfig) {
   const records: CallRecord[] = []
   let seed = firstSeed
   for (let hour = 0; hour < HISTORY_DAYS * 24; hour++) {
     const time = END - HISTORY_DAYS * DAY + hour * HOUR
     const date = new Date(time)
     const hourOfDay = date.getUTCHours()
-    if (hourOfDay < hours[0] || hourOfDay > hours[1]) continue
+    if (!OPEN_HOURS.includes(hourOfDay)) continue
     const weekday = date.getUTCDay()
     const dayWeight = weekday === 0 ? 0.35 : weekday === 6 ? 0.55 : 1
     const hourWeight = 0.45 + 0.55 * Math.abs(Math.sin(((hourOfDay - 7) / 13) * Math.PI * 2))
@@ -138,10 +150,9 @@ const formatDate = (time: number, options: Intl.DateTimeFormatOptions) =>
   new Date(time).toLocaleDateString('th-TH', { timeZone: 'UTC', ...options })
 const formatDay = (time: number) => formatDate(time, { day: 'numeric', month: 'short' })
 
-function getBuckets(days: number, granularity: Granularity) {
-  const start = END - days * DAY
+function getBuckets(start: number, stop: number, granularity: Granularity) {
   const buckets: { start: number; end: number; label: string; tick: string }[] = []
-  for (let time = start; time < END; ) {
+  for (let time = start; time < stop; ) {
     const date = new Date(time)
     let end = time + { hour: HOUR, day: DAY, week: 7 * DAY, month: 0 }[granularity]
     let label = formatDay(time)
@@ -197,35 +208,47 @@ export function createActivity(config: ActivityConfig) {
     }
   }
 
-  function getSeries(filter: Filter, days: number, granularity: Granularity): Point[] {
-    const selected = select(filter, END - days * DAY, END)
-    const buckets = getBuckets(days, granularity)
-    const points = buckets.map(({ label, tick }) => ({ label, tick, total: 0, success: 0, failed: 0 }))
+  /** periodsAgo = 1 คือช่วงก่อนหน้าที่ยาวเท่ากัน */
+  function getSeries(filter: Filter, days: number, granularity: Granularity, periodsAgo = 0): Point[] {
+    const stop = END - periodsAgo * days * DAY
+    const start = stop - days * DAY
+    const buckets = getBuckets(start, stop, granularity)
+    const points = buckets.map(({ label, tick }) => ({ label, tick, total: 0, success: 0, failed: 0, seconds: 0 }))
     let index = 0
-    for (const record of selected) {
+    for (const record of select(filter, start, stop)) {
       while (record.time >= buckets[index].end) index++
       points[index].total += record.total
       points[index].success += record.success
       points[index].failed += record.total - record.success
+      points[index].seconds += record.seconds
     }
     return points
   }
 
-  return { getRecords, summarize, getSeries }
+  /** จำนวนตามวัน (แถว เริ่มวันจันทร์) และชั่วโมง (คอลัมน์ ตาม OPEN_HOURS) */
+  function getHourCounts(filter: Filter, days: number) {
+    const counts = WEEKDAYS.map(() => OPEN_HOURS.map(() => 0))
+    for (const record of select(filter, END - days * DAY, END)) {
+      const date = new Date(record.time)
+      counts[(date.getUTCDay() + 6) % 7][date.getUTCHours() - OPEN_HOURS[0]] += record.total
+    }
+    return counts
+  }
+
+  return { getRecords, summarize, getSeries, getHourCounts }
 }
 
 export const voiceActivity = createActivity({
   agents: AGENTS,
   sources: SOURCES,
   seed: 39000, // ชุดที่สัปดาห์ล่าสุดดีกว่าช่วงก่อนเล็กน้อย
-  hours: [8, 19],
   volumes: [0.6, 0.44, 0.33].map((volume) => [1, 0.45].map((share) => volume * share)),
   rates: [0.78, 0.66, 0.72],
   averageSeconds: [128, 164, 146],
   secondsTrend: 24,
   longestMinutes: 6,
 })
-export const { getRecords, summarize, getSeries } = voiceActivity
+export const { getRecords, summarize } = voiceActivity
 
 export const formatDuration = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`

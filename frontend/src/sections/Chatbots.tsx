@@ -1,121 +1,136 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { AppShell } from '../components/AppShell'
-import { BuildChatDialog } from '../components/BuildChatDialog'
-import { CreateAgentDialog } from '../components/CreateAgentDialog'
-import { createAgent, getAgentUrl } from '../data/agents'
-import { getAllAgentNames, loadChatAgents, saveChatAgents } from '../data/chatbots'
-import type { ChatAgent } from '../data/chatbots'
+import { BotBuilder } from '../components/BotBuilder'
+import { BotPhone, PhoneFrame } from '../components/BotPhone'
+import { DeleteDialog } from '../components/DeleteDialog'
+import { FALLBACK_REPLIES, GREETINGS, getAllAgentNames, getBotColor, isLive, loadChatAgents, saveChatAgents } from '../data/chatbots'
+import type { ChatAgent, Fallback, Tone } from '../data/chatbots'
 import { useReloadOnReturn } from '../data/storage'
 
-/** Mockup: agent ที่สร้างหรือแก้จะจำไว้จนกว่าจะปิดแท็บ */
+/** ปุ่มที่กดหายไปหลังบันทึก จึงเลื่อนและย้ายโฟกัสไปที่บอทตัวนั้น */
+const showBot = (name: string) =>
+  requestAnimationFrame(() => {
+    const phone = document.querySelector<HTMLElement>(`[data-bot="${CSS.escape(name)}"]`)
+    phone?.focus({ preventScroll: true })
+    phone?.scrollIntoView({ block: 'nearest' })
+  })
+
+/** Mockup: ซ้ายคุยเพื่อสร้าง ขวาเป็นบอททุกตัว บอทที่กำลังสร้างเห็นตัวอย่างสดในโทรศัพท์เครื่องแรก */
 export function Chatbots() {
-  const [agents] = useState(loadChatAgents)
-  const [idea, setIdea] = useState('')
-  const [error, setError] = useState('')
-  const [creating, setCreating] = useState<'chat' | 'manual' | null>(null)
-  const ideaInput = useRef<HTMLInputElement>(null)
-
   useReloadOnReturn()
+  const [bots, setBots] = useState(loadChatAgents)
+  const [answers, setAnswers] = useState<string[]>([])
+  // ลิงก์ ?edit= มาจากหน้า Chat test
+  const [editing, setEditing] = useState(() => new URLSearchParams(window.location.search).get('edit') ?? '')
+  const [deleting, setDeleting] = useState('')
+  const live = bots.filter(isLive).length
+  const [idea, tone, fallback, name] = answers as [string?, Tone?, Fallback?, string?]
 
-  const openNewAgent = (agent: ChatAgent, start: string) => {
-    saveChatAgents([agent, ...agents])
-    window.location.assign(`${getAgentUrl(agent.id, 'chat')}&created=${start}`)
+  const update = (next: ChatAgent[]) => {
+    setBots(next)
+    saveChatAgents(next)
   }
 
   return (
-    <AppShell mode="chat" page="Chatbots">
-      <>
-        <p className="row muted">
-          Chatbots <span className="tag">ข้อมูลจำลอง</span>
-        </p>
-        <div className="row between page-head">
-          <h1>Agents แชท</h1>
-          <button type="button" className="button" onClick={() => setCreating('manual')}>
-            + สร้างเอง
-          </button>
-        </div>
-
-        <section className="build-box" aria-labelledby="build-heading">
-          <h2 id="build-heading">สร้าง agent แชทด้วยการคุย</h2>
-          <p id="build-hint" className="muted">
-            เล่าว่าธุรกิจของคุณคืออะไร และอยากให้ agent ช่วยอะไร
+    <AppShell mode="chat" page="Chatbots" width="fluid">
+      {(notify) => (
+        <>
+          <p className="row muted">
+            Chatbots <span className="tag">ข้อมูลจำลอง</span>
           </p>
-          <form
-            className="build-form"
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (idea.trim()) return setCreating('chat')
-              setError('เล่าสั้น ๆ ก่อนว่าอยากให้ agent ช่วยเรื่องอะไร')
-              ideaInput.current?.focus()
-            }}
-          >
-            <input
-              ref={ideaInput}
-              type="text"
-              aria-labelledby="build-heading"
-              aria-describedby="build-hint build-error"
-              aria-invalid={Boolean(error)}
-              placeholder="เช่น “ร้านกาแฟ อยากให้ตอบเรื่องเมนูและรับจองโต๊ะทาง LINE”"
-              maxLength={300}
-              value={idea}
-              onChange={(event) => {
-                setIdea(event.target.value)
-                setError('')
+          <div className="page-head">
+            <h1>แชทบอทของคุณ</h1>
+            <p className="muted">
+              {bots.length} ตัว · ตอบลูกค้าอยู่ {live} ตัว
+            </p>
+          </div>
+
+          <div className="calls-container">
+            <div className="chatbots">
+              <BotBuilder
+                answers={answers}
+                existingNames={getAllAgentNames()}
+                onChange={setAnswers}
+                onCreate={() => {
+                  if (!idea || !tone || !fallback || !name) return
+                  update([{ name, description: idea, tone, fallback, connections: { line: '', website: '' } }, ...bots])
+                  setAnswers([])
+                  notify(`สร้าง “${name}” แล้ว ลองคุยดูก่อนเชื่อมช่องทางได้เลย`)
+                  showBot(name)
+                }}
+              />
+
+              <ul className="bots" aria-label="บอททั้งหมด">
+                <li className={idea ? 'bot-item next building' : 'bot-item next'}>
+                  <PhoneFrame name={name ?? 'บอทตัวใหม่'} status={<p className="bot-status">{idea ? 'กำลังสร้าง' : 'รอเรื่องเล่าจากคุณ'}</p>}>
+                    {idea ? (
+                      <ul className="bot-chat" aria-label="ตัวอย่างบอทที่กำลังสร้าง">
+                        <li key={tone ?? 'typing'}>{tone ? GREETINGS[tone] : <Typing />}</li>
+                        {tone && <li className="mine">เรื่องนี้ตอบได้ไหม</li>}
+                        {tone && <li key={fallback ?? 'wait'}>{fallback ? FALLBACK_REPLIES[fallback] : <Typing />}</li>}
+                      </ul>
+                    ) : (
+                      <p className="bot-waiting">ตอบน้องบอทไปทีละข้อ แล้วดูบอทของคุณเป็นรูปเป็นร่างตรงนี้</p>
+                    )}
+                  </PhoneFrame>
+                  {idea && (
+                    <div className="bot-foot">
+                      <p>{idea}</p>
+                    </div>
+                  )}
+                </li>
+
+                {bots.map((bot, index) => (
+                  <BotPhone
+                    key={bot.name}
+                    bot={bot}
+                    color={getBotColor(bots, index)}
+                    isEditing={editing === bot.name}
+                    onEdit={() => setEditing(bot.name)}
+                    onCancel={() => {
+                      setEditing('')
+                      showBot(bot.name)
+                    }}
+                    onSave={(change) => {
+                      update(bots.map((item) => (item.name === bot.name ? { ...item, ...change } : item)))
+                      setEditing('')
+                      notify(`บันทึก “${bot.name}” แล้ว`)
+                      showBot(bot.name)
+                    }}
+                    onDelete={!isLive(bot) && bots.length > 1 ? () => setDeleting(bot.name) : undefined}
+                  />
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {deleting && (
+            <DeleteDialog
+              name={deleting}
+              confirmLabel="ลบบอท"
+              onCancel={() => setDeleting('')}
+              onConfirm={() => {
+                update(bots.filter((bot) => bot.name !== deleting))
+                setDeleting('')
+                setEditing('')
+                notify(`ลบ “${deleting}” แล้ว`)
               }}
-            />
-            <button type="submit" className="button primary">
-              เริ่มคุย →
-            </button>
-          </form>
-          <p id="build-error" className="field-error" role="alert">
-            {error}
-          </p>
-        </section>
-
-        <section aria-labelledby="chat-agents-heading">
-          <h2 id="chat-agents-heading" className="bot-heading">
-            Agents ของคุณ
-          </h2>
-          <ul className="agent-cards bot-cards">
-            {agents.map((agent) => (
-              <li key={agent.id}>
-                <h3>{agent.name}</h3>
-                <p className="muted">{[...agent.channels, agent.status].join(' · ')}</p>
-                <p>{agent.description || 'ยังไม่มีคำอธิบาย'}</p>
-                <div className="bot-actions">
-                  <a className="button primary" aria-label={`แก้ไข ${agent.name}`} href={getAgentUrl(agent.id, 'chat')}>
-                    แก้ไข
-                  </a>
-                  <a className="button" aria-label={`ทดสอบ ${agent.name}`} href={`/chat-test.html?agent=${encodeURIComponent(agent.id)}`}>
-                    ทดสอบ
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {creating === 'chat' && (
-          <BuildChatDialog
-            mode="chat"
-            idea={idea.trim()}
-            existingNames={getAllAgentNames()}
-            onCancel={() => setCreating(null)}
-            onCreate={(name, { description, greeting, prompt, language, channels }) =>
-              openNewAgent({ ...createAgent(name, description, { greeting, prompt, language }), channels }, 'chat')
-            }
-          />
-        )}
-        {creating === 'manual' && (
-          <CreateAgentDialog
-            manual
-            existingNames={getAllAgentNames()}
-            onCancel={() => setCreating(null)}
-            onCreate={(name, description, _start, text) => openNewAgent({ ...createAgent(name, description, text), channels: [] }, 'manual')}
-          />
-        )}
-      </>
+            >
+              บอทตัวนี้ยังไม่ได้ตอบลูกค้า
+            </DeleteDialog>
+          )}
+        </>
+      )}
     </AppShell>
+  )
+}
+
+function Typing() {
+  return (
+    <span className="bot-typing" role="img" aria-label="กำลังรอคำตอบของคุณ">
+      <i />
+      <i />
+      <i />
+    </span>
   )
 }

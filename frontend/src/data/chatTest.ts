@@ -1,22 +1,35 @@
 // ข้อมูลจำลองของหน้าทดสอบแชท คำตอบเลือกจากคำสำคัญในข้อความ
 // TODO: เปลี่ยน getReply ให้เรียก agent จริงผ่าน API
+import { FALLBACK_REPLIES, GREETINGS } from './chatbots'
+import type { ChatAgent } from './chatbots'
+import { createStore } from './storage'
 import { TOOL_EXAMPLES } from './tools'
 
-export interface ChatLine {
-  from: 'user' | 'agent'
+interface Answer {
   text: string
-  /** เครื่องมือที่ agent ใช้เพื่อตอบข้อความนี้ */
+  /** เครื่องมือที่บอทใช้เพื่อตอบข้อความนี้ */
   tool?: string
+  /** ไม่จริงเมื่อบอทไม่มีข้อมูล และตอบตามที่ตั้งไว้สำหรับกรณีนั้น */
+  known: boolean
 }
 
-export interface TestChat {
-  id: string
-  /** id ของ agent */
-  agent: string
-  /** ว่างจนกว่าจะส่งข้อความแรก */
-  title: string
-  lines: ChatLine[]
+/** ถามหนึ่งครั้งพร้อมคำตอบ */
+export interface TestTurn extends Answer {
+  question: string
 }
+
+export type Verdict = 'good' | 'bad'
+
+export interface BotTest {
+  turns: TestTurn[]
+  /** คะแนนต่อคำถาม ถามซ้ำแล้วใช้คะแนนเดิมจนกว่าจะเปลี่ยน */
+  verdicts: Record<string, Verdict>
+}
+
+export const EMPTY_TEST: BotTest = { turns: [], verdicts: {} }
+
+/** ผลการซ้อมของแต่ละบอท ไปแก้หน้าอื่นแล้วกลับมายังอยู่ */
+export const { load: loadTests, save: saveTests } = createStore<Record<string, BotTest>>('botnoi-demo-chattest', {})
 
 interface Reply {
   question: string
@@ -42,35 +55,21 @@ const REPLIES: Record<string, Reply[]> = {
   ],
 }
 
-/** ใช้กับ agent ที่สร้างเอง ซึ่งยังไม่มีบทตอบเฉพาะ */
-const COMMON_REPLIES: Reply[] = [
-  { question: 'ช่วยเรื่องอะไรได้บ้าง', keywords: ['ช่วย', 'ทำอะไร'], text: 'สอบถามข้อมูลหรือฝากเรื่องถึงทีมงานได้เลยค่ะ อยากให้ช่วยเรื่องไหนคะ?' },
-  { question: 'ขอคุยกับเจ้าหน้าที่', keywords: ['เจ้าหน้าที่', 'พนักงาน'], text: 'ส่งเรื่องให้เจ้าหน้าที่แล้วค่ะ จะติดต่อกลับภายในวันนี้' },
-]
-const getReplies = (agent: string) => REPLIES[agent] ?? COMMON_REPLIES
+/** บอทที่ผู้ใช้สร้างเองยังไม่มีบทตอบ จึงตอบจากสิ่งที่ตั้งค่าไว้ */
+const getReplies = (agent: ChatAgent): Reply[] =>
+  REPLIES[agent.name] ?? [
+    { question: 'ช่วยอะไรได้บ้าง', keywords: ['ช่วย', 'ทำอะไร'], text: `ถามได้เลยค่ะ เรื่องที่ดูแลอยู่คือ “${agent.description}”` },
+    { question: 'สวัสดี', keywords: ['สวัสดี', 'หวัดดี', 'hello'], text: GREETINGS[agent.tone] },
+  ]
 
-const FALLBACK = 'ขออภัยค่ะ เรื่องนี้ยังไม่มีข้อมูล ให้ทีมงานติดต่อกลับดีไหมคะ?'
+/** คำถามที่บอทน่าจะไม่มีข้อมูล ไว้ดูว่าบอทรับมือยังไง */
+const UNKNOWN_QUESTIONS: Record<string, string> = { แชทร้านค้า: 'มีหน้าร้านที่เชียงใหม่ไหม', แชทหลังการขาย: 'รับซ่อมสินค้าไหม' }
 
-export const getSuggestions = (agent: string) => getReplies(agent).map((reply) => reply.question)
+export const getSuggestions = (agent: ChatAgent) => getReplies(agent).map((reply) => reply.question)
+export const getTestQuestions = (agent: ChatAgent) => [...getSuggestions(agent), UNKNOWN_QUESTIONS[agent.name] ?? 'มีโปรโมชันอะไรบ้าง']
 
-export function getReply(agent: string, message: string): ChatLine {
+export function getReply(agent: ChatAgent, message: string): Answer {
   const text = `${message.toLowerCase()} `
   const match = getReplies(agent).find(({ keywords }) => keywords.some((keyword) => text.includes(keyword)))
-  return { from: 'agent', text: match?.text ?? FALLBACK, tool: match?.tool }
+  return { text: match?.text ?? FALLBACK_REPLIES[agent.fallback], tool: match?.tool, known: Boolean(match) }
 }
-
-const startChat = (id: string, agent: string, questions: string[]): TestChat => ({
-  id,
-  agent,
-  title: questions[0],
-  lines: questions.flatMap((question) => [{ from: 'user' as const, text: question }, getReply(agent, question)]),
-})
-
-export const INITIAL_CHATS: TestChat[] = [
-  startChat('shop-1', 'แชทร้านค้า', ['ออร์เดอร์ A1024 ถึงไหนแล้ว', 'ขอนัดลองสินค้าที่ร้านพรุ่งนี้บ่ายสอง']),
-  startChat('shop-2', 'แชทร้านค้า', ['ค่าส่งเท่าไหร่']),
-  startChat('shop-3', 'แชทร้านค้า', ['ร้านเปิดกี่โมง']),
-  startChat('shop-4', 'แชทร้านค้า', ['มีหน้าร้านที่เชียงใหม่ไหม']),
-  startChat('care-1', 'แชทหลังการขาย', ['พัสดุ A1024 ถึงไหนแล้ว', 'ขอคุยกับเจ้าหน้าที่']),
-  startChat('care-2', 'แชทหลังการขาย', ['อยากเปลี่ยนสินค้า']),
-]

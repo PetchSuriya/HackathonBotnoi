@@ -1,6 +1,5 @@
 // ข้อมูลจำลองของหน้า Agents ชื่อและจำนวนสายตรงกับหน้า Dashboard
 // TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
-import type { Mode } from '../components/Sidebar'
 import { loadCampaigns, saveCampaigns } from './campaigns'
 import { AGENTS, ALL, summarize } from './dashboard'
 import { loadSets, saveSets } from './knowledge'
@@ -135,14 +134,15 @@ const INITIAL_AGENTS: Agent[] = [
   },
 ]
 
-export const agentStore = createStore('botnoi-demo-agents', INITIAL_AGENTS)
-export const { load: loadAgents, save: saveAgents } = agentStore
+export const { load: loadAgents, save: saveAgents } = createStore('botnoi-demo-agents', INITIAL_AGENTS)
 
 /** Agent ที่รับสายหรือโทรออกได้ แบบร่างยังใช้ไม่ได้ */
-export const getPublishedNames = () =>
-  loadAgents()
-    .filter((agent) => agent.status === 'เผยแพร่แล้ว')
-    .map((agent) => agent.name)
+export const getPublishedAgents = () => loadAgents().filter((agent) => agent.status === 'เผยแพร่แล้ว')
+export const getPublishedNames = () => getPublishedAgents().map((agent) => agent.name)
+
+const TONES = ['cyan', 'violet', 'blue']
+/** สีประจำตัว คิดจาก id จึงไม่เปลี่ยนเมื่อเพิ่มหรือลบ Agent ตัวอื่น */
+export const getAgentTone = (id: string) => TONES[id.charCodeAt(id.length - 1) % TONES.length]
 
 export const getAgentNumbers = (name: string) =>
   loadNumbers()
@@ -160,8 +160,7 @@ export const createAgent = (name: string, description: string, text: StartText &
   edited: 'วันนี้',
 })
 
-export const getAgentUrl = (id: string, mode: Mode = 'voice') =>
-  `/agent.html?id=${encodeURIComponent(id)}${mode === 'chat' ? '&mode=chat' : ''}`
+export const getAgentUrl = (id: string) => `/agent.html?id=${encodeURIComponent(id)}`
 
 export function getValues({ name, description, greeting, prompt, voice, speed, language }: Agent): AgentValues {
   const tools = loadTools().filter((tool) => tool.usedBy.includes(name))
@@ -215,17 +214,11 @@ function bindAgent(name: string, tools: string[], sets: string[]) {
   saveSets(loadSets().map((set) => ({ ...set, agents: bind(set.agents, sets.includes(set.id)) })))
 }
 
-interface AgentStore<T> {
-  load: () => T[]
-  save: (agents: T[]) => void
-}
-
-/** store คือที่เก็บของฝั่ง Voice หรือ Chat ที่ Agent นี้อยู่ */
-export function updateAgent<T extends Agent>(agent: T, { tools, sets, ...fields }: AgentValues, status: Agent['status'], store: AgentStore<T>): T {
+export function updateAgent(agent: Agent, { tools, sets, ...fields }: AgentValues, status: Agent['status']): Agent {
   const updated = { ...agent, ...fields, status, edited: 'วันนี้' }
   if (agent.name !== updated.name) renameAgent(agent.name, updated.name)
   bindAgent(updated.name, tools, sets)
-  store.save(store.load().map((item) => (item.id === agent.id ? updated : item)))
+  saveAgents(loadAgents().map((item) => (item.id === agent.id ? updated : item)))
   return updated
 }
 

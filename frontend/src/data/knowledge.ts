@@ -60,6 +60,10 @@ const INITIAL_SETS: KnowledgeSet[] = [
 
 export const { load: loadSets, save: saveSets } = createStore('botnoi-demo-knowledge', INITIAL_SETS)
 
+const TONES = ['cyan', 'violet', 'blue']
+/** สีปก คิดจาก id จึงไม่เปลี่ยนเมื่อเพิ่มชุดอื่น */
+export const getTone = (id: string) => TONES[id.charCodeAt(0) % TONES.length]
+
 export function getUsage(sets: KnowledgeSet[]) {
   const files = sets.flatMap((set) => set.files)
   return { count: files.length, bytes: files.reduce((total, file) => total + file.size, 0) }

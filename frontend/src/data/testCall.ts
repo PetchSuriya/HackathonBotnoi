@@ -6,8 +6,13 @@ import type { CallDetail, Line, Result } from './analysis'
 export const RING_SECONDS = 2
 export const LINE_SECONDS = 2
 
-const LABELS = ['ชื่อ', 'ความต้องการ', 'นัดหมาย', 'ความรู้สึก'] as const
-type Fields = Partial<Record<(typeof LABELS)[number], string>>
+const FIELDS = [
+  { label: 'ชื่อ', icon: 'user' },
+  { label: 'ความต้องการ', icon: 'target' },
+  { label: 'นัดหมาย', icon: 'calendar' },
+  { label: 'ความรู้สึก', icon: 'smile' },
+] as const
+type Fields = Partial<Record<(typeof FIELDS)[number]['label'], string>>
 
 interface Step {
   text: string
@@ -123,7 +128,7 @@ export function createTestCall(values: AgentValues): TestCall {
       return {
         result: complete ? 'สำเร็จ' : 'ไม่สำเร็จ',
         summary: complete ? summary : 'วางสายก่อนจบบทสนทนา ข้อมูลที่ได้จึงอาจไม่ครบ',
-        fields: LABELS.map((label) => ({ label, value: found[label] ?? (label === 'นัดหมาย' ? 'ไม่มี' : 'ยังไม่ได้ข้อมูล') })),
+        fields: FIELDS.map(({ label, icon }) => ({ label, icon, value: found[label] ?? (label === 'นัดหมาย' ? 'ไม่มี' : 'ยังไม่ได้ข้อมูล') })),
       }
     },
   }

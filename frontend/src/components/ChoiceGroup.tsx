@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react'
+
 interface ChoiceGroupProps {
   label: string
-  options: { id: string; label: string; disabled?: boolean }[]
+  options: readonly { id: string; label: string; icon?: ReactNode; disabled?: boolean }[]
   value: string
   onChange: (id: string) => void
 }
@@ -18,6 +20,7 @@ export function ChoiceGroup({ label, options, value, onChange }: ChoiceGroupProp
           disabled={option.disabled}
           onClick={() => onChange(option.id)}
         >
+          {option.icon}
           {option.label}
         </button>
       ))}

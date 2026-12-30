@@ -10,7 +10,6 @@ export const chatActivity = createActivity({
   agents: CHAT_AGENTS,
   sources: CHAT_SOURCES,
   seed: 71000,
-  hours: [7, 22],
   // แชทร้านค้าเชื่อมไว้แค่ LINE ตรงกับหน้าช่องทาง
   volumes: [
     [2.4, 0],

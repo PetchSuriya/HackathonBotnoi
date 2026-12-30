@@ -1,3 +1,4 @@
+import { WaveField } from '../components/WaveField'
 import { LINKS } from '../data/content'
 
 export function Cta() {
@@ -12,6 +13,7 @@ export function Cta() {
           จอง Demo กับทีม
         </a>
       </div>
+      <WaveField />
     </section>
   )
 }

@@ -1,29 +1,30 @@
 import { useRef, useState } from 'react'
 import { AgentActions } from '../components/AgentActions'
+import { AgentProfile, AgentStatus } from '../components/AgentProfile'
 import { AppShell } from '../components/AppShell'
 import { BuildChatDialog } from '../components/BuildChatDialog'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { CreateAgentDialog } from '../components/CreateAgentDialog'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { Dialog } from '../components/Dialog'
-import { createAgent, deleteAgent, getAgentNumbers, getAgentUrl, getAgentUses, loadAgents, saveAgents } from '../data/agents'
+import { NavIcon } from '../components/Icons'
+import type { NavIconName } from '../components/Icons'
+import { START_OPTIONS, createAgent, deleteAgent, getAgentNumbers, getAgentUrl, getAgentUses, loadAgents, saveAgents } from '../data/agents'
 import type { Agent } from '../data/agents'
 import { getAllAgentNames } from '../data/chatbots'
+import { ALL } from '../data/dashboard'
 import { useReloadOnReturn } from '../data/storage'
 
 const VIEWS = [
-  { id: 'table', label: 'ตาราง' },
   { id: 'cards', label: 'การ์ด' },
+  { id: 'table', label: 'ตาราง' },
 ]
-
-function Status({ status }: { status: Agent['status'] }) {
-  return (
-    <span className={`result ${status === 'เผยแพร่แล้ว' ? 'success' : 'draft'}`}>
-      <i />
-      {status}
-    </span>
-  )
-}
+const TABS = [
+  { label: ALL, color: 'total' },
+  { label: 'เผยแพร่แล้ว', color: 'success' },
+  { label: 'แบบร่าง', color: 'draft' },
+]
+const START_ICONS: Record<string, NavIconName> = { chat: 'channels', template: 'dashboard', manual: 'settings' }
 
 const formatChannels = (agent: Agent) => (getAgentNumbers(agent.name).length ? 'เบอร์' : 'ยังไม่เลือก')
 const formatCalls = (agent: Agent) => agent.callsToday?.toLocaleString() ?? '–'
@@ -32,8 +33,10 @@ const formatCalls = (agent: Agent) => agent.callsToday?.toLocaleString() ?? '–
 export function Agents() {
   const [agents, setAgents] = useState(loadAgents)
   const [query, setQuery] = useState('')
-  const [view, setView] = useState('table')
-  const [creating, setCreating] = useState(false)
+  const [view, setView] = useState('cards')
+  const [status, setStatus] = useState(ALL)
+  /** วิธีเริ่มสร้างที่เลือกไว้ ว่างคือยังไม่เปิดหน้าต่างสร้าง */
+  const [creating, setCreating] = useState('')
   const [chatting, setChatting] = useState(false)
   const [deleting, setDeleting] = useState<Agent | null>(null)
   const createButton = useRef<HTMLButtonElement>(null)
@@ -42,38 +45,53 @@ export function Agents() {
 
   const uses = deleting ? getAgentUses(deleting.name) : []
   const text = query.trim().toLowerCase()
-  const shown = agents.filter((agent) => agent.name.toLowerCase().includes(text))
+  const found = agents.filter((agent) => `${agent.name} ${agent.description}`.toLowerCase().includes(text))
+  const shown = found.filter((agent) => status === ALL || agent.status === status)
+  const ready = agents.filter((agent) => agent.status === 'เผยแพร่แล้ว')
+  const callsToday = ready.reduce((total, agent) => total + (agent.callsToday ?? 0), 0)
+  const openCreate = () => setCreating(START_OPTIONS[0].id)
 
   return (
-    <AppShell page="Agents">
+    <AppShell page="Agents" width="wide">
       {(notify) => {
-        const actions = (agent: Agent) => (
-          <AgentActions
-            name={agent.name}
-            editHref={getAgentUrl(agent.id)}
-            onDelete={() => setDeleting(agent)}
-          />
-        )
         return (
           <>
             <p className="row muted">
               Agents <span className="tag">ข้อมูลจำลอง</span>
             </p>
             <div className="row between page-head">
-              <h1>ดูแล Agent ทุกตัวในที่เดียว</h1>
-              <button ref={createButton} type="button" className="button primary" onClick={() => setCreating(true)}>
+              <div>
+                <h1>ทีม Agent ของคุณ</h1>
+                <p className="muted">
+                  {ready.length
+                    ? `${ready.length} ตัวพร้อมทำงาน · วันนี้คุยไปแล้ว ${callsToday.toLocaleString()} สาย`
+                    : 'ยังไม่มีตัวไหนพร้อมทำงาน'}
+                </p>
+              </div>
+              <button ref={createButton} type="button" className="button primary" onClick={openCreate}>
                 + สร้าง Agent
               </button>
             </div>
 
-            <div className="filters">
-              <input
-                type="search"
-                aria-label="ค้นหา agent"
-                placeholder="ค้นหา agent..."
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
+            <div className="agent-bar-top">
+              <div className="result-tabs" role="group" aria-label="กรองตามสถานะ">
+                {TABS.map((tab) => (
+                  <button key={tab.label} type="button" className={tab.color} aria-pressed={tab.label === status} onClick={() => setStatus(tab.label)}>
+                    {tab.label}
+                    <span>{found.filter((agent) => tab.label === ALL || agent.status === tab.label).length}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="search-field">
+                <NavIcon name="search" />
+                <input
+                  type="search"
+                  aria-label="ค้นหา agent"
+                  placeholder="ค้นหาชื่อหรือหน้าที่"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </div>
               <div className="segmented">
                 <ChoiceGroup label="รูปแบบการแสดงผล" options={VIEWS} value={view} onChange={setView} />
               </div>
@@ -84,15 +102,22 @@ export function Agents() {
                 <div className="coming-soon" role="status">
                   {agents.length ? (
                     <>
-                      <p>ไม่พบ Agent ที่ชื่อตรงกับ “{query.trim()}”</p>
-                      <button type="button" className="text-button" onClick={() => setQuery('')}>
-                        ล้างคำค้นหา
+                      <p>ไม่พบ Agent ที่ตรงกับที่เลือก</p>
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => {
+                          setQuery('')
+                          setStatus(ALL)
+                        }}
+                      >
+                        ดู Agent ทั้งหมด
                       </button>
                     </>
                   ) : (
                     <>
                       <p>ยังไม่มี Agent</p>
-                      <button type="button" className="text-button" onClick={() => setCreating(true)}>
+                      <button type="button" className="text-button" onClick={openCreate}>
                         สร้าง Agent ตัวแรก
                       </button>
                     </>
@@ -122,12 +147,14 @@ export function Agents() {
                         <th scope="row">{agent.name}</th>
                         <td className="wide-only">{formatChannels(agent)}</td>
                         <td>
-                          <Status status={agent.status} />
+                          <AgentStatus status={agent.status} />
                         </td>
                         <td className="wide-only">{agent.language}</td>
                         <td className="wide-only">{formatCalls(agent)}</td>
                         <td className="wide-only">{agent.edited}</td>
-                        <td>{actions(agent)}</td>
+                        <td>
+                          <AgentActions name={agent.name} editHref={getAgentUrl(agent.id)} onDelete={() => setDeleting(agent)} />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -135,42 +162,38 @@ export function Agents() {
               )}
 
               {shown.length > 0 && view === 'cards' && (
-                <ul className="agent-cards">
+                <ul className="agent-team">
                   {shown.map((agent) => (
-                    <li key={agent.id}>
-                      <Status status={agent.status} />
-                      <h2>{agent.name}</h2>
-                      <p className="muted">{agent.description || 'ยังไม่มีคำอธิบาย'}</p>
-                      <dl>
-                        <div>
-                          <dt>ช่องทาง</dt>
-                          <dd>{formatChannels(agent)}</dd>
-                        </div>
-                        <div>
-                          <dt>ภาษา</dt>
-                          <dd>{agent.language}</dd>
-                        </div>
-                        <div>
-                          <dt>สายวันนี้</dt>
-                          <dd>{formatCalls(agent)}</dd>
-                        </div>
-                      </dl>
-                      <div className="card-foot">
-                        <span className="muted">แก้ไข {agent.edited}</span>
-                        {actions(agent)}
-                      </div>
-                    </li>
+                    <AgentProfile key={agent.id} agent={agent} menu={<AgentActions name={agent.name} onDelete={() => setDeleting(agent)} />} />
                   ))}
                 </ul>
               )}
+
+              <section className="agent-starts" aria-labelledby="starts-heading">
+                <h2 id="starts-heading">เพิ่ม Agent ตัวใหม่</h2>
+                <ul>
+                  {START_OPTIONS.map((option) => (
+                    <li key={option.id}>
+                      <button type="button" onClick={() => setCreating(option.id)}>
+                        <NavIcon name={START_ICONS[option.id]} />
+                        <span>
+                          <strong>{option.title}</strong>
+                          <span className="muted">{option.detail}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </div>
 
             {creating && (
               <CreateAgentDialog
+                initialStart={creating}
                 existingNames={getAllAgentNames()}
-                onCancel={() => setCreating(false)}
+                onCancel={() => setCreating('')}
                 onChat={() => {
-                  setCreating(false)
+                  setCreating('')
                   setChatting(true)
                 }}
                 onCreate={(name, description, start, text) => {
@@ -182,7 +205,6 @@ export function Agents() {
             )}
             {chatting && (
               <BuildChatDialog
-                mode="voice"
                 existingNames={getAllAgentNames()}
                 onCancel={() => {
                   setChatting(false)

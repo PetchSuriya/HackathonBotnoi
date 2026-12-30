@@ -1,0 +1,227 @@
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { AppShell } from '../components/AppShell'
+import { Avatar } from '../components/Avatar'
+import { ChoiceGroup } from '../components/ChoiceGroup'
+import { Dialog } from '../components/Dialog'
+import { NavIcon } from '../components/Icons'
+import { getLinkedMode } from '../components/linkedMode'
+import { Logo } from '../components/Logo'
+import { Switch } from '../components/SimCard'
+import { TwoFactorDialog } from '../components/TwoFactorDialog'
+import { DEMO_ACCOUNT } from '../data/content'
+import { loadTeam } from '../data/members'
+import { parsePhone } from '../data/outbound'
+import { ALERTS, AVATAR_TONES, loadProfile, saveProfile } from '../data/profile'
+import { useReloadOnReturn } from '../data/storage'
+
+/** Mockup: เรื่องส่วนตัวของคนที่ล็อกอินอยู่ บัตรด้านซ้ายเปลี่ยนตามค่าที่กำลังแก้ */
+export function ProfilePage() {
+  useReloadOnReturn()
+  const [profile, setProfile] = useState(loadProfile)
+  const [{ workspace, members }] = useState(loadTeam)
+  const [draft, setDraft] = useState({ name: profile.name, phone: profile.phone, tone: profile.tone })
+  const [errors, setErrors] = useState({ name: '', phone: '' })
+  const [dialog, setDialog] = useState<'enable' | 'disable' | null>(null)
+  const nameInput = useRef<HTMLInputElement>(null)
+  const phoneInput = useRef<HTMLInputElement>(null)
+  const role = members.find((member) => member.email === DEMO_ACCOUNT.email)?.role
+  const changed = draft.name !== profile.name || draft.phone !== profile.phone || draft.tone !== profile.tone
+
+  useEffect(() => saveProfile(profile), [profile])
+  // เนื้อหาเพิ่งวาดเสร็จ เบราว์เซอร์จึงเลื่อนไปตาม # ให้เองไม่ได้
+  useEffect(() => {
+    if (window.location.hash === '#alerts') document.getElementById('alerts')?.scrollIntoView()
+  }, [])
+
+  return (
+    <AppShell page="โปรไฟล์ของฉัน" mode={getLinkedMode()} width="fluid">
+      {(notify) => (
+        <>
+          <p className="row muted">
+            โปรไฟล์ของฉัน <span className="tag">ข้อมูลจำลอง</span>
+          </p>
+          <div className="page-head">
+            <h1>โปรไฟล์ของฉัน</h1>
+            <p className="muted">ตั้งค่าเฉพาะของคุณ คนอื่นในทีมไม่ได้รับผลด้วย</p>
+          </div>
+
+          <div className="calls-container">
+            <div className="profile">
+              <div className="badge-hanger">
+                <div className="id-badge">
+                  <Logo />
+                  <Avatar name={draft.name} tone={draft.tone} />
+                  <p className="badge-name">{draft.name.trim() || 'ชื่อของคุณ'}</p>
+                  <p>
+                    {role} · {workspace.name}
+                  </p>
+                  <p className="badge-email">{DEMO_ACCOUNT.email}</p>
+                  <p className={profile.twoFactor ? 'badge-seal on' : 'badge-seal'}>
+                    <NavIcon name={profile.twoFactor ? 'check' : 'key'} />
+                    {profile.twoFactor ? 'ยืนยัน 2 ขั้นแล้ว' : 'ยังไม่เปิด 2FA'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="profile-cards">
+                <section className="team-card" aria-labelledby="about-heading">
+                  <h2 id="about-heading">ข้อมูลของฉัน</h2>
+                  <form
+                    noValidate
+                    onSubmit={(event: FormEvent) => {
+                      event.preventDefault()
+                      const name = draft.name.trim()
+                      const phone = draft.phone.trim()
+                      const problems = {
+                        name: name ? '' : 'กรุณาใส่ชื่อ',
+                        phone: phone && !parsePhone(phone) ? 'ใส่เบอร์ไทยให้ครบ เช่น 081 000 0101' : '',
+                      }
+                      setErrors(problems)
+                      if (problems.name) return nameInput.current?.focus()
+                      if (problems.phone) return phoneInput.current?.focus()
+                      setDraft({ ...draft, name, phone })
+                      setProfile({ ...profile, ...draft, name, phone })
+                      notify('บันทึกโปรไฟล์แล้ว')
+                    }}
+                  >
+                    <div className="profile-fields">
+                      <div>
+                        <label className="field">
+                          ชื่อที่ทีมเห็น
+                          <input
+                            ref={nameInput}
+                            type="text"
+                            maxLength={40}
+                            autoComplete="name"
+                            value={draft.name}
+                            aria-invalid={Boolean(errors.name)}
+                            aria-describedby="name-error"
+                            onChange={(event) => {
+                              setDraft({ ...draft, name: event.target.value })
+                              setErrors({ ...errors, name: '' })
+                            }}
+                          />
+                        </label>
+                        <p id="name-error" className="field-error" role="alert">
+                          {errors.name}
+                        </p>
+                      </div>
+                      <div>
+                        <label className="field">
+                          เบอร์โทร (ไม่บังคับ)
+                          <input
+                            ref={phoneInput}
+                            type="tel"
+                            autoComplete="tel"
+                            value={draft.phone}
+                            aria-invalid={Boolean(errors.phone)}
+                            aria-describedby="phone-error"
+                            onChange={(event) => {
+                              setDraft({ ...draft, phone: event.target.value })
+                              setErrors({ ...errors, phone: '' })
+                            }}
+                          />
+                        </label>
+                        <p id="phone-error" className="field-error" role="alert">
+                          {errors.phone}
+                        </p>
+                      </div>
+                    </div>
+                    <fieldset className="tone-picker">
+                      <legend>สีประจำตัว</legend>
+                      {AVATAR_TONES.map((tone) => (
+                        <label key={tone.id} className={`tone-${tone.id}`} title={tone.label}>
+                          <input type="radio" name="tone" aria-label={tone.label} checked={draft.tone === tone.id} onChange={() => setDraft({ ...draft, tone: tone.id })} />
+                        </label>
+                      ))}
+                    </fieldset>
+                    <button type="submit" className="button primary" disabled={!changed}>
+                      บันทึก
+                    </button>
+                  </form>
+                </section>
+
+                <section className="team-card" aria-labelledby="security-heading">
+                  <h2 id="security-heading">ความปลอดภัย</h2>
+                  <Switch
+                    label="ยืนยัน 2 ขั้น (2FA)"
+                    name="ยืนยัน 2 ขั้น (2FA)"
+                    checked={profile.twoFactor}
+                    onChange={(on) => setDialog(on ? 'enable' : 'disable')}
+                  />
+                  <p className="muted">
+                    {profile.twoFactor ? 'ตอนเข้าสู่ระบบต้องใส่รหัสจากมือถือด้วย คนที่รู้รหัสผ่านอย่างเดียวจะเข้าไม่ได้' : 'แนะนำให้เปิด ถ้ารหัสผ่านหลุด คนอื่นก็ยังเข้าบัญชีไม่ได้'}
+                  </p>
+                </section>
+
+                <section className="team-card" aria-labelledby="look-heading">
+                  <h2 id="look-heading">ธีมและภาษา</h2>
+                  <div className="look-choices">
+                    <p>ธีม</p>
+                    <ChoiceGroup label="ธีม" options={[{ id: 'light', label: 'สว่าง' }, { id: 'dark', label: 'มืด (เร็ว ๆ นี้)', disabled: true }]} value="light" onChange={() => {}} />
+                    <p>ภาษา</p>
+                    <ChoiceGroup label="ภาษา" options={[{ id: 'th', label: 'ไทย' }, { id: 'en', label: 'English (เร็ว ๆ นี้)', disabled: true }]} value="th" onChange={() => {}} />
+                  </div>
+                </section>
+
+                <section id="alerts" className="team-card" aria-labelledby="alerts-heading">
+                  <h2 id="alerts-heading">อยากให้เตือนเรื่องอะไร</h2>
+                  <p className="muted">เปลี่ยนแล้วบันทึกให้ทันที</p>
+                  <ul className="alert-list">
+                    {ALERTS.map((alert) => {
+                      const setting = profile.alerts[alert.id]
+                      const set = (change: Partial<typeof setting>) => setProfile({ ...profile, alerts: { ...profile.alerts, [alert.id]: { ...setting, ...change } } })
+                      return (
+                        <li key={alert.id}>
+                          <div>
+                            <strong>{alert.label}</strong>
+                            <p className="muted">{alert.detail}</p>
+                          </div>
+                          <Switch label="ในระบบ" name={`${alert.label} ในระบบ`} checked={setting.app} onChange={(app) => set({ app })} />
+                          <Switch label="อีเมล" name={`${alert.label} ทางอีเมล`} checked={setting.email} onChange={(email) => set({ email })} />
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          {dialog === 'enable' && (
+            <TwoFactorDialog
+              onCancel={() => setDialog(null)}
+              onDone={() => {
+                setProfile({ ...profile, twoFactor: true })
+                setDialog(null)
+                notify('เปิดการยืนยัน 2 ขั้นแล้ว (จำลอง)')
+              }}
+            />
+          )}
+          {dialog === 'disable' && (
+            <Dialog title="ปิดการยืนยัน 2 ขั้นไหม?" onClose={() => setDialog(null)}>
+              <p>หลังปิด ใครที่รู้รหัสผ่านของคุณจะเข้าบัญชีได้ทันที</p>
+              <div className="dialog-actions">
+                <button type="button" className="button" onClick={() => setDialog(null)}>
+                  เปิดไว้เหมือนเดิม
+                </button>
+                <button
+                  type="button"
+                  className="button danger"
+                  onClick={() => {
+                    setProfile({ ...profile, twoFactor: false })
+                    setDialog(null)
+                    notify('ปิดการยืนยัน 2 ขั้นแล้ว (จำลอง)')
+                  }}
+                >
+                  ปิด 2FA
+                </button>
+              </div>
+            </Dialog>
+          )}
+        </>
+      )}
+    </AppShell>
+  )
+}

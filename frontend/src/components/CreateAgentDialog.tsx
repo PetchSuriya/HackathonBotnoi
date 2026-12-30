@@ -6,28 +6,28 @@ import { ChoiceGroup } from './ChoiceGroup'
 import { Dialog } from './Dialog'
 
 interface CreateAgentDialogProps {
-  /** สร้างเองเลย ไม่ต้องเลือกวิธีเริ่ม */
-  manual?: boolean
+  /** วิธีเริ่มที่เลือกมาให้แล้ว เป็น id ใน START_OPTIONS */
+  initialStart?: string
   existingNames: string[]
   onCancel: () => void
   /** เลือกคุยเพื่อสร้าง ชื่อและรายละเอียดจะถามในบทสนทนา */
-  onChat?: () => void
+  onChat: () => void
   /** text คือคำทักทายและคำสั่งตั้งต้นตามวิธีเริ่มที่เลือก */
   onCreate: (name: string, description: string, start: string, text: StartText) => void
 }
 
-export function CreateAgentDialog({ manual = false, existingNames, onCancel, onChat, onCreate }: CreateAgentDialogProps) {
-  const [start, setStart] = useState(START_OPTIONS[0].id)
+export function CreateAgentDialog({ initialStart = START_OPTIONS[0].id, existingNames, onCancel, onChat, onCreate }: CreateAgentDialogProps) {
+  const [start, setStart] = useState(initialStart)
   const [template, setTemplate] = useState(TEMPLATES[0])
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [error, setError] = useState('')
-  const chatting = !manual && start === 'chat'
+  const chatting = start === 'chat'
   const nameInput = useRef<HTMLInputElement>(null)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    if (chatting) return onChat?.()
+    if (chatting) return onChat()
     const trimmed = name.trim()
     const problem = !trimmed ? 'กรุณาตั้งชื่อ Agent' : existingNames.includes(trimmed) ? 'มี Agent ชื่อนี้แล้ว ลองใช้ชื่ออื่น' : ''
     if (problem) {
@@ -41,32 +41,30 @@ export function CreateAgentDialog({ manual = false, existingNames, onCancel, onC
   }
 
   return (
-    <Dialog title={manual ? 'สร้าง Agent เอง' : 'สร้าง Agent ใหม่ · เริ่มยังไงดี?'} onClose={onCancel}>
+    <Dialog title="สร้าง Agent ใหม่ · เริ่มยังไงดี?" onClose={onCancel}>
       <form onSubmit={handleSubmit} noValidate>
-        {!manual && (
-          <fieldset>
-            <legend className="visually-hidden">วิธีเริ่มสร้าง</legend>
-            {START_OPTIONS.map((option) => (
-              <Fragment key={option.id}>
-                <label className="start-option">
-                  <input type="radio" name="start" checked={start === option.id} onChange={() => setStart(option.id)} />
-                  <span>
-                    <strong>{option.title}</strong>
-                    <span className="muted">{option.detail}</span>
-                  </span>
-                </label>
-                {option.id === 'template' && start === 'template' && (
-                  <ChoiceGroup
-                    label="เลือก template"
-                    options={TEMPLATES.map((item) => ({ id: item, label: item }))}
-                    value={template}
-                    onChange={setTemplate}
-                  />
-                )}
-              </Fragment>
-            ))}
-          </fieldset>
-        )}
+        <fieldset>
+          <legend className="visually-hidden">วิธีเริ่มสร้าง</legend>
+          {START_OPTIONS.map((option) => (
+            <Fragment key={option.id}>
+              <label className="start-option">
+                <input type="radio" name="start" checked={start === option.id} onChange={() => setStart(option.id)} />
+                <span>
+                  <strong>{option.title}</strong>
+                  <span className="muted">{option.detail}</span>
+                </span>
+              </label>
+              {option.id === 'template' && start === 'template' && (
+                <ChoiceGroup
+                  label="เลือก template"
+                  options={TEMPLATES.map((item) => ({ id: item, label: item }))}
+                  value={template}
+                  onChange={setTemplate}
+                />
+              )}
+            </Fragment>
+          ))}
+        </fieldset>
 
         {!chatting && (
           <>
@@ -101,7 +99,7 @@ export function CreateAgentDialog({ manual = false, existingNames, onCancel, onC
             ยกเลิก
           </button>
           <button type="submit" className="button primary">
-            {chatting ? 'เริ่มคุย' : manual ? 'สร้างแบบร่าง' : 'ถัดไป'}
+            {chatting ? 'เริ่มคุย' : 'ถัดไป'}
           </button>
         </div>
       </form>

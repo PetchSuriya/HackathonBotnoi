@@ -71,7 +71,7 @@ export function TestCallDrawer({ values, onClose }: TestCallDrawerProps) {
         <p className="muted call-note">สายจำลอง ไม่ใช้ไมโครโฟนและไม่มีเสียงจริง ใช้ค่าในฟอร์มตอนนี้ แม้ยังไม่ได้บันทึก</p>
 
         {ended ? (
-          <section className="call-panel" aria-labelledby="test-call-result">
+          <section className="call-notes" aria-labelledby="test-call-result">
             <h2 ref={resultHeading} id="test-call-result" tabIndex={-1}>
               ผลการทดสอบ
             </h2>

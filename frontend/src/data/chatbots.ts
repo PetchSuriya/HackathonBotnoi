@@ -1,42 +1,62 @@
-// ข้อมูลจำลองของหน้า Agents แชท ชื่อและช่องทางตรงกับหน้าช่องทางฝั่ง Chat
+// ข้อมูลจำลองของแชทบอท ใช้ร่วมกันในหน้า Chatbots, Chat test และช่องทางฝั่ง Chat
 // TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
-import type { Mode } from '../components/Sidebar'
-import { CLOSING_RULE, createAgent, loadAgents, writePrompt } from './agents'
-import type { Agent } from './agents'
+import { loadAgents } from './agents'
 import { INITIAL_CONNECTIONS } from './chatChannels'
+import type { Connections } from './chatChannels'
 import { createStore } from './storage'
 
-export interface ChatAgent extends Agent {
-  /** ช่องทางที่เลือกไว้ตอนสร้าง ต้องไปเชื่อมต่อที่หน้าช่องทางก่อนจึงใช้ได้ */
-  channels: string[]
+export const TONES = ['เป็นกันเอง', 'สุภาพทางการ'] as const
+export type Tone = (typeof TONES)[number]
+/** สิ่งที่บอททำเมื่อเจอคำถามที่ตอบไม่ได้ */
+export const FALLBACKS = ['ส่งต่อให้ทีมงาน', 'ขอเบอร์ไว้ติดต่อกลับ'] as const
+export type Fallback = (typeof FALLBACKS)[number]
+
+export interface ChatAgent {
+  name: string
+  description: string
+  tone: Tone
+  fallback: Fallback
+  connections: Connections
 }
 
-const TEXTS: Record<string, { description: string; greeting: string; prompt: string }> = {
-  แชทร้านค้า: {
-    description: 'ตอบเรื่องสินค้า ราคา และการสั่งซื้อ',
-    greeting: 'สวัสดีค่ะ ยินดีต้อนรับสู่ร้านค่ะ สนใจสินค้าชิ้นไหนอยู่คะ',
-    prompt: writePrompt('ตอบแชทเรื่องสินค้า ราคา และการสั่งซื้อ', ['บอกเฉพาะราคาที่มีในเอกสาร ห้ามเดาราคา', CLOSING_RULE]),
-  },
-  แชทหลังการขาย: {
-    description: 'แจ้งสถานะพัสดุและรับเรื่องเปลี่ยนคืนสินค้า',
-    greeting: 'สวัสดีค่ะ แจ้งเลขคำสั่งซื้อได้เลยค่ะ จะช่วยตรวจสอบให้',
-    prompt: writePrompt('แจ้งสถานะพัสดุและรับเรื่องเปลี่ยนคืนสินค้า', ['ถามเลขคำสั่งซื้อก่อนตอบเรื่องพัสดุ', CLOSING_RULE]),
-  },
+const DETAILS: Record<string, Pick<ChatAgent, 'description' | 'tone' | 'fallback'>> = {
+  แชทร้านค้า: { description: 'ตอบเรื่องสินค้า ราคา และการสั่งซื้อ', tone: 'เป็นกันเอง', fallback: 'ขอเบอร์ไว้ติดต่อกลับ' },
+  แชทหลังการขาย: { description: 'แจ้งสถานะพัสดุและรับเรื่องเปลี่ยนคืนสินค้า', tone: 'สุภาพทางการ', fallback: 'ส่งต่อให้ทีมงาน' },
 }
 
-/** id คือชื่อตั้งต้น หน้าช่องทางและ Chat test ใช้ id นี้ จึงเปลี่ยนชื่อ Agent ได้โดยข้อมูลไม่หลุด */
-const INITIAL_CHAT_AGENTS: ChatAgent[] = Object.entries(INITIAL_CONNECTIONS).map(([name, { line, website }]) => ({
-  ...createAgent(name, TEXTS[name].description, TEXTS[name]),
-  id: name,
-  channels: [line && 'LINE', website && 'เว็บ'].filter(Boolean),
-  status: 'เผยแพร่แล้ว',
-  edited: '28 พ.ย. 2569',
-}))
+export const INITIAL_CHAT_AGENTS: ChatAgent[] = Object.entries(INITIAL_CONNECTIONS).map(([name, connections]) => ({ name, ...DETAILS[name], connections }))
 
-export const chatAgentStore = createStore('botnoi-demo-chat-agents', INITIAL_CHAT_AGENTS)
-export const { load: loadChatAgents, save: saveChatAgents } = chatAgentStore
-
-export const loadAgentsOf = (mode: Mode): Agent[] => (mode === 'chat' ? loadChatAgents() : loadAgents())
+export const { load: loadChatAgents, save: saveChatAgents } = createStore('botnoi-demo-chatbots', INITIAL_CHAT_AGENTS)
 
 /** Tools และ Knowledge อ้างถึง Agent ด้วยชื่อ ชื่อจึงต้องไม่ซ้ำกันทั้งฝั่ง Voice และ Chat */
 export const getAllAgentNames = () => [...loadAgents(), ...loadChatAgents()].map((agent) => agent.name)
+
+const BOT_COLORS = ['violet', 'blue', 'green', 'amber', 'red']
+/** สีประจำบอท นับจากท้าย บอทใหม่ที่แทรกด้านบนจึงไม่ทำให้สีของตัวเดิมเปลี่ยน */
+export const getBotColor = (bots: ChatAgent[], index: number) => BOT_COLORS[(bots.length - 1 - index) % BOT_COLORS.length]
+
+/** บอทที่เชื่อมช่องทางแล้วคือบอทที่ตอบลูกค้าจริง ที่เหลือเป็นแบบร่าง */
+export const isLive = ({ connections }: ChatAgent) => Boolean(connections.line || connections.website)
+
+export const GREETINGS: Record<Tone, string> = {
+  เป็นกันเอง: 'สวัสดีค่า มีอะไรให้ช่วย ทักมาได้เลยน้า 😊',
+  สุภาพทางการ: 'สวัสดีค่ะ ยินดีให้บริการ ต้องการสอบถามเรื่องใดคะ',
+}
+export const FALLBACK_REPLIES: Record<Fallback, string> = {
+  ส่งต่อให้ทีมงาน: 'ขออภัยค่ะ เรื่องนี้ยังไม่มีข้อมูล ขอส่งต่อให้ทีมงานช่วยตอบนะคะ',
+  ขอเบอร์ไว้ติดต่อกลับ: 'ขออภัยค่ะ เรื่องนี้ยังไม่มีข้อมูล ฝากเบอร์ไว้ให้ทีมงานติดต่อกลับได้ไหมคะ?',
+}
+
+/** ทางลัดสำหรับคนที่ยังนึกไม่ออกว่าจะเริ่มเล่ายังไง */
+export const IDEAS = [
+  { label: '☕ ร้านกาแฟ', text: 'ร้านกาแฟ ตอบเรื่องเมนูและรับจองโต๊ะ' },
+  { label: '🩺 คลินิก', text: 'คลินิก ตอบเรื่องบริการและรับนัดหมาย' },
+  { label: '🛍️ ร้านออนไลน์', text: 'ร้านออนไลน์ ตอบเรื่องราคาและค่าส่ง' },
+]
+
+/** คำถามตายตัวของบทสนทนาจำลอง ถามต่อจากที่ผู้ใช้เล่า */
+export const BUILD_QUESTIONS: { text: string; options?: readonly string[] }[] = [
+  { text: 'รับทราบครับ อยากให้บอทคุยกับลูกค้าแบบไหน?', options: TONES },
+  { text: 'ถ้าเจอคำถามที่ตอบไม่ได้ ให้ทำยังไงดี?', options: FALLBACKS },
+  { text: 'ข้อสุดท้าย ตั้งชื่อบอทตัวนี้ว่าอะไรดี?' },
+]

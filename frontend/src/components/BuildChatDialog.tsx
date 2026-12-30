@@ -1,24 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { draftFromAnswers, getBuildQuestions, suggestName } from '../data/buildChat'
+import { VOICE_QUESTIONS, draftFromAnswers, suggestName } from '../data/buildChat'
 import type { AgentDraft } from '../data/buildChat'
 import { Dialog } from './Dialog'
-import type { Mode } from './Sidebar'
 
 const TYPING_TIME = 700
 
 interface BuildChatDialogProps {
-  mode: Mode
-  /** สิ่งที่ผู้ใช้เล่าไว้ก่อนเริ่มคุย ใช้เป็นคำตอบของคำถามแรก */
-  idea?: string
   existingNames: string[]
   onCancel: () => void
   onCreate: (name: string, draft: AgentDraft) => void
 }
 
 /** บทสนทนาจำลอง ถามตามลำดับที่กำหนดไว้ ยังไม่ได้ใช้ AI จริง */
-export function BuildChatDialog({ mode, idea = '', existingNames, onCancel, onCreate }: BuildChatDialogProps) {
-  const [answers, setAnswers] = useState<string[]>(idea ? [idea] : [])
+export function BuildChatDialog({ existingNames, onCancel, onCreate }: BuildChatDialogProps) {
+  const [answers, setAnswers] = useState<string[]>([])
   const [typing, setTyping] = useState(false)
   const [message, setMessage] = useState('')
   const [name, setName] = useState('')
@@ -26,9 +22,8 @@ export function BuildChatDialog({ mode, idea = '', existingNames, onCancel, onCr
   const log = useRef<HTMLUListElement>(null)
   const reply = useRef<HTMLDivElement>(null)
 
-  const questions = getBuildQuestions(mode)
-  const question = questions[answers.length]
-  const draft = question ? null : draftFromAnswers(mode, answers)
+  const question = VOICE_QUESTIONS[answers.length]
+  const draft = question ? null : draftFromAnswers(answers)
 
   useEffect(() => {
     if (!typing) return
@@ -43,7 +38,7 @@ export function BuildChatDialog({ mode, idea = '', existingNames, onCancel, onCr
     else reply.current?.querySelector<HTMLElement>('input, button')?.focus()
   }, [answers.length, typing])
 
-  const lines = questions.slice(0, answers.length + 1).flatMap(({ text }, index) => [
+  const lines = VOICE_QUESTIONS.slice(0, answers.length + 1).flatMap(({ text }, index) => [
     ...(typing && index === answers.length ? [] : [{ mine: false, text }]),
     ...(index < answers.length ? [{ mine: true, text: answers[index] }] : []),
   ])
@@ -55,7 +50,7 @@ export function BuildChatDialog({ mode, idea = '', existingNames, onCancel, onCr
     setMessage('')
     setError('')
     setTyping(true)
-    if (next.length === questions.length) setName(suggestName(next[1], existingNames))
+    if (next.length === VOICE_QUESTIONS.length) setName(suggestName(next[1], existingNames))
   }
 
   const goBack = () => {
@@ -91,7 +86,7 @@ export function BuildChatDialog({ mode, idea = '', existingNames, onCancel, onCr
   )
 
   return (
-    <Dialog title={mode === 'chat' ? 'สร้าง Agent แชทด้วยการคุย' : 'สร้าง Agent ด้วยการคุย'} onClose={onCancel}>
+    <Dialog title="สร้าง Agent ด้วยการคุย" onClose={onCancel}>
       <ul ref={log} className="call-lines build-lines" role="log" aria-label="บทสนทนา" tabIndex={0}>
         {lines.map((line, index) => (
           <li key={index} className={line.mine ? 'mine' : undefined}>
@@ -153,8 +148,8 @@ export function BuildChatDialog({ mode, idea = '', existingNames, onCancel, onCr
             {errorText}
             <dl className="build-summary" aria-label="สรุปสิ่งที่จะสร้าง">
               {[
-                ...questions.map(({ label }, index) => [label, answers[index]]),
-                ...(mode === 'voice' ? [['เสียงพูด', draft.voice]] : []),
+                ...VOICE_QUESTIONS.map(({ label }, index) => [label, answers[index]]),
+                ['เสียงพูด', draft.voice],
                 ['คำทักทาย', draft.greeting],
               ].map(([label, value]) => (
                 <div key={label}>
@@ -169,7 +164,7 @@ export function BuildChatDialog({ mode, idea = '', existingNames, onCancel, onCr
 
       <p className="muted field-hint">บทสนทนานี้เป็นตัวอย่าง คำถามกำหนดไว้ล่วงหน้า</p>
       <div className="dialog-actions">
-        {answers.length > (idea ? 1 : 0) && (
+        {answers.length > 0 && (
           <button type="button" className="button" onClick={goBack}>
             ย้อนกลับ
           </button>

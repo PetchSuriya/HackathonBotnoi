@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import { EMPTY_SETTINGS, STATUS_LABELS, campaignName, describeSchedule, getCallLimit } from '../data/campaigns'
 import type { Campaign, CampaignSettings, CampaignStatus } from '../data/campaigns'
 import { CampaignForm } from './CampaignForm'
 import { DeleteDialog } from './DeleteDialog'
-import { UsageMeter } from './UsageMeter'
+import { NavIcon } from './Icons'
+import { RobotFigure } from './MiniRobot'
 
 const COLORS: Record<CampaignStatus, string> = { draft: 'draft', scheduled: 'second', running: 'total', paused: 'failed', done: 'success' }
 
@@ -61,6 +63,7 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
       </div>
 
       {campaigns.length ? (
+        <div className="calls-container">
         <ul className="campaign-list">
           {campaigns.map((campaign) => {
             const { id, status, called, answered } = campaign
@@ -68,28 +71,53 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
             const limit = getCallLimit(campaign)
             const blocked = busyReason || (outboundNumbers.includes(campaign.callerNumber) ? '' : `เบอร์ ${campaign.callerNumber} ปิดโทรออกอยู่`)
             return (
-              <li key={id}>
-                <div className="row between">
-                  <h2>{name}</h2>
-                  <span className={`result ${COLORS[status]}`}>
-                    <i />
-                    {STATUS_LABELS[status]}
-                  </span>
+              <li key={id} className={COLORS[status]}>
+                <div className="campaign-top">
+                  <div
+                    className="campaign-ring"
+                    role="meter"
+                    aria-label={`ความคืบหน้าของ ${name}`}
+                    aria-valuemin={0}
+                    aria-valuemax={limit}
+                    aria-valuenow={called}
+                    aria-valuetext={`โทรแล้ว ${called} จาก ${limit} คน`}
+                    style={{ '--done': `${limit ? (called / limit) * 100 : 0}%` } as CSSProperties}
+                  >
+                    {limit ? `${Math.round((called / limit) * 100)}%` : '–'}
+                  </div>
+                  <div>
+                    <span className={`result ${COLORS[status]}`}>
+                      <i />
+                      {STATUS_LABELS[status]}
+                    </span>
+                    <h2>{name}</h2>
+                  </div>
                 </div>
-                <p className="muted">
-                  {campaign.agent || 'ยังไม่ได้เลือก Agent'} · {campaign.contacts.length ? `${campaign.contacts.length.toLocaleString()} คน` : 'ยังไม่มีรายชื่อ'} ·{' '}
+                <dl className="campaign-numbers">
+                  <div>
+                    <dt>รายชื่อ</dt>
+                    <dd>{campaign.contacts.length.toLocaleString()}</dd>
+                  </div>
+                  <div>
+                    <dt>โทรแล้ว</dt>
+                    <dd>{called.toLocaleString()}</dd>
+                  </div>
+                  <div>
+                    <dt>รับสาย</dt>
+                    <dd>{answered.toLocaleString()}</dd>
+                  </div>
+                </dl>
+                <p className="campaign-fact">
+                  <NavIcon name="agents" />
+                  {campaign.agent || 'ยังไม่ได้เลือก Agent'}
+                </p>
+                <p className="campaign-fact">
+                  <NavIcon name="clock" />
                   {describeSchedule(campaign)}
                 </p>
-                {called > 0 || status === 'running' ? (
-                  <UsageMeter
-                    label="โทรแล้ว"
-                    value={called}
-                    max={limit}
-                    text={`${called} จาก ${limit} คน · รับสาย ${answered}${status === 'done' && limit < campaign.contacts.length ? ` · หยุดเพราะครบงบ เหลือ ${campaign.contacts.length - limit} คน` : ''}`}
-                  />
-                ) : null}
+                {status === 'done' && limit < campaign.contacts.length && <p className="blocked-reason">หยุดเพราะครบงบ เหลือ {campaign.contacts.length - limit} คน</p>}
                 {status === 'paused' && blocked && <p className="blocked-reason">{blocked}</p>}
-                <div className="row">
+                <div className="row campaign-foot">
                   {(status === 'draft' || status === 'scheduled') && (
                     <button type="button" className="button" aria-label={`แก้ไข ${name}`} onClick={() => setEditing(campaign)}>
                       {status === 'draft' ? 'ทำต่อ' : 'แก้ไข'}
@@ -115,8 +143,12 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
             )
           })}
         </ul>
+        </div>
       ) : (
-        <p className="campaign-list muted">ยังไม่มีแคมเปญ กด “สร้างแคมเปญ” เพื่อเริ่ม</p>
+        <div className="campaign-empty">
+          <RobotFigure />
+          <p>ยังไม่มีแคมเปญ กด “สร้างแคมเปญ” เพื่อเริ่ม</p>
+        </div>
       )}
 
       {editing && (

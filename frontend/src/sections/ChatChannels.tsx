@@ -1,86 +1,84 @@
 import { useState } from 'react'
 import { AppShell } from '../components/AppShell'
-import { ChannelCard } from '../components/ChannelCard'
-import { ChatChannelDialog } from '../components/ChatChannelDialog'
+import { ChannelShop } from '../components/ChannelShop'
 import { LineIcon, NavIcon } from '../components/Icons'
-import { Select } from '../components/Select'
-import { CHAT_CHANNELS, INITIAL_CONNECTIONS } from '../data/chatChannels'
-import type { ChatChannel, Connections } from '../data/chatChannels'
-import { loadChatAgents } from '../data/chatbots'
+import { CHAT_CHANNELS } from '../data/chatChannels'
+import type { ChatChannelId } from '../data/chatChannels'
+import { getBotColor, loadChatAgents, saveChatAgents } from '../data/chatbots'
 import { useReloadOnReturn } from '../data/storage'
 
-const NOT_CONNECTED: Connections = { line: '', website: '' }
-
-/** Mockup: ยังไม่ได้เชื่อมกับ LINE หรือเว็บไซต์จริง รีเฟรชแล้วกลับเป็นค่าเดิม */
+/** Mockup: ยังไม่ได้เชื่อมกับ LINE หรือเว็บไซต์จริง เลือกบอทจากลิงก์ ?agent= ที่มาจากหน้า Chatbots และ Chat test ได้ */
 export function ChatChannels() {
-  const [connections, setConnections] = useState(INITIAL_CONNECTIONS)
-  const [agents] = useState(loadChatAgents)
-  const [{ id, name: agent }, setAgent] = useState(agents[0])
-  const [editing, setEditing] = useState<ChatChannel | null>(null)
-
-  const current = connections[id] ?? NOT_CONNECTED
-
   useReloadOnReturn()
+  const [bots, setBots] = useState(loadChatAgents)
+  const [botName, setBotName] = useState(() => new URLSearchParams(window.location.search).get('agent'))
+  const bot = bots.find(({ name }) => name === botName) ?? bots[0]
+  const color = getBotColor(bots, bots.indexOf(bot))
+  const open = CHAT_CHANNELS.filter(({ id }) => bot.connections[id]).length
 
-  const saveConnection = (channel: ChatChannel, value: string) => {
-    setConnections({ ...connections, [id]: { ...current, [channel.id]: value } })
-    setEditing(null)
+  const saveConnection = (id: ChatChannelId, value: string) => {
+    const next = bots.map((item) => (item === bot ? { ...item, connections: { ...item.connections, [id]: value } } : item))
+    setBots(next)
+    saveChatAgents(next)
   }
 
   return (
-    <AppShell mode="chat" page="ช่องทาง">
+    <AppShell mode="chat" page="ช่องทาง" width="fluid">
       {(notify) => (
         <>
           <p className="row muted">
             ช่องทาง <span className="tag">ข้อมูลจำลอง</span>
           </p>
-          <div className="row between page-head">
-            <h1>Agent ตอบแชทได้จากที่ไหนบ้าง</h1>
-            <Select label="Agent" options={agents.map((item) => item.name)} value={agent} onChange={(name) => setAgent(agents.find((item) => item.name === name) ?? agents[0])} />
+          <div className="page-head">
+            <h1>ลูกค้าเจอบอทของคุณที่ไหนบ้าง</h1>
+            <p className="muted">
+              {bot.name} · เปิดอยู่ {open} จาก {CHAT_CHANNELS.length} ช่องทาง
+            </p>
           </div>
 
-          <ul className="channel-cards">
-            {CHAT_CHANNELS.map((channel) => {
-              const account = current[channel.id]
-              const action = account ? 'ตั้งค่า' : 'เชื่อมต่อ'
-              return (
-                <ChannelCard
-                  key={channel.id}
-                  name={channel.name}
-                  description={channel.description}
-                  icon={channel.id === 'line' ? <LineIcon /> : <NavIcon name="globe" />}
-                  status={account ? 'connected' : 'disconnected'}
-                  statusLabel={account ? `เชื่อมแล้ว · ${account}` : 'ยังไม่เชื่อม'}
-                >
-                  <button
-                    type="button"
-                    className={account ? 'button' : 'button primary'}
-                    aria-label={`${action} ${channel.name}`}
-                    onClick={() => setEditing(channel)}
-                  >
-                    {action}
+          <div className="calls-container">
+            <ul className="shop-bots" aria-label="เลือกบอท">
+              {bots.map((item, index) => (
+                <li key={item.name} className={`tone-${getBotColor(bots, index)}`}>
+                  <button type="button" aria-pressed={item === bot} onClick={() => setBotName(item.name)}>
+                    <span className="bot-face">
+                      <NavIcon name="agents" />
+                    </span>
+                    <strong>{item.name}</strong>
+                    {CHAT_CHANNELS.map(({ id, name }) => (
+                      <span key={id} className={item.connections[id] ? 'shop-dot on' : 'shop-dot'}>
+                        {id === 'line' ? <LineIcon /> : <NavIcon name="globe" />}
+                        <span className="visually-hidden">
+                          {name} {item.connections[id] ? 'เชื่อมแล้ว' : 'ยังไม่เชื่อม'}
+                        </span>
+                      </span>
+                    ))}
                   </button>
-                </ChannelCard>
-              )
-            })}
-          </ul>
+                </li>
+              ))}
+            </ul>
 
-          {editing && (
-            <ChatChannelDialog
-              channel={editing}
-              agent={agent}
-              current={current[editing.id]}
-              onCancel={() => setEditing(null)}
-              onSave={(value) => {
-                saveConnection(editing, value)
-                notify(`เชื่อม ${editing.name} ${value} กับ ${agent} แล้ว (จำลอง)`)
-              }}
-              onDisconnect={() => {
-                saveConnection(editing, '')
-                notify(`ยกเลิกการเชื่อมต่อ ${editing.name} แล้ว`)
-              }}
-            />
-          )}
+            <ul className={`shops tone-${color}`} aria-label={`ช่องทางของ ${bot.name}`}>
+              {CHAT_CHANNELS.map((channel) => (
+                <ChannelShop
+                  key={`${bot.name}/${channel.id}`}
+                  channel={channel}
+                  bot={bot}
+                  findOwner={(value) =>
+                    bots.find((item) => item !== bot && item.connections[channel.id].toLowerCase() === value.toLowerCase())?.name
+                  }
+                  onSave={(value) => {
+                    saveConnection(channel.id, value)
+                    notify(`เชื่อม ${channel.name} ${value} กับ ${bot.name} แล้ว (จำลอง)`)
+                  }}
+                  onUnlink={() => {
+                    saveConnection(channel.id, '')
+                    notify(`ยกเลิกการเชื่อม ${channel.name} แล้ว`)
+                  }}
+                />
+              ))}
+            </ul>
+          </div>
         </>
       )}
     </AppShell>

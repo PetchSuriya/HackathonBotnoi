@@ -1,5 +1,4 @@
-// บทสนทนาจำลองของ "คุยเพื่อสร้าง Agent" คำถามและการร่างข้อความกำหนดไว้ล่วงหน้า ไม่ได้ใช้ AI จริง
-import type { Mode } from '../components/Sidebar'
+// บทสนทนาจำลองของ "คุยเพื่อสร้าง Agent" ฝั่ง Voice (ฝั่ง Chat ใช้ BotBuilder) คำถามและการร่างข้อความกำหนดไว้ล่วงหน้า ไม่ได้ใช้ AI จริง
 import { CLOSING_RULE, LANGUAGES, VOICES, writePrompt } from './agents'
 
 export interface BuildQuestion {
@@ -16,8 +15,6 @@ export interface AgentDraft {
   prompt: string
   voice: string
   language: string
-  /** ใช้เฉพาะฝั่ง Chat */
-  channels: string[]
 }
 
 const DUTIES = [
@@ -27,7 +24,7 @@ const DUTIES = [
   { option: 'เก็บข้อมูลลูกค้า', name: 'ผู้ช่วยรับข้อมูล', rule: 'ถามทีละข้อ แล้วทวนข้อมูลทั้งหมดก่อนจบ' },
 ]
 
-export const getBuildQuestions = (mode: Mode): BuildQuestion[] => [
+export const VOICE_QUESTIONS: BuildQuestion[] = [
   {
     label: 'ธุรกิจ',
     text: 'สวัสดีค่ะ มาสร้าง Agent ด้วยกันนะคะ ธุรกิจของคุณทำเกี่ยวกับอะไรคะ?',
@@ -48,9 +45,9 @@ export const getBuildQuestions = (mode: Mode): BuildQuestion[] => [
   },
   {
     label: 'ช่องทาง',
-    text: mode === 'chat' ? 'ข้อสุดท้ายค่ะ จะให้ Agent ตอบแชทที่ช่องทางไหนคะ?' : 'ข้อสุดท้ายค่ะ จะให้ Agent ใช้โทรศัพท์แบบไหนคะ?',
-    placeholder: mode === 'chat' ? 'เช่น LINE ของร้าน' : 'เช่น รับสายนอกเวลาทำการ',
-    options: mode === 'chat' ? ['LINE', 'เว็บไซต์', 'LINE และเว็บไซต์'] : ['รับสาย', 'โทรออก', 'รับสายและโทรออก'],
+    text: 'ข้อสุดท้ายค่ะ จะให้ Agent ใช้โทรศัพท์แบบไหนคะ?',
+    placeholder: 'เช่น รับสายนอกเวลาทำการ',
+    options: ['รับสาย', 'โทรออก', 'รับสายและโทรออก'],
   },
 ]
 
@@ -73,13 +70,13 @@ function getBusinessName(business: string) {
   return name.length <= 40 && /^(ร้าน|บริษัท|คลินิก|โรง|ธนาคาร|สถาบัน|ศูนย์)/.test(name) ? name : ''
 }
 
-/** ร่างค่าของ Agent จากคำตอบ เรียงตาม getBuildQuestions */
-export function draftFromAnswers(mode: Mode, [business, duty, tone, channel]: string[]): AgentDraft {
+/** ร่างค่าของ Agent จากคำตอบ เรียงตาม VOICE_QUESTIONS */
+export function draftFromAnswers([business, duty, tone, channel]: string[]): AgentDraft {
   const male = /ผู้ชาย|ครับ/.test(tone)
   const friendly = tone.includes('กันเอง')
   const language = getLanguage(tone)
   const name = getBusinessName(business)
-  const outbound = mode === 'voice' && channel.includes('โทรออก') && !channel.includes('รับสาย')
+  const outbound = channel.includes('โทรออก') && !channel.includes('รับสาย')
   const [end, ask] = male ? ['ครับ', 'ครับ'] : ['ค่ะ', 'คะ']
 
   const thaiGreeting = outbound
@@ -100,6 +97,5 @@ export function draftFromAnswers(mode: Mode, [business, duty, tone, channel]: st
     ]),
     voice: male ? VOICES[friendly ? 3 : 2] : VOICES[friendly ? 0 : 1],
     language,
-    channels: mode === 'chat' ? [/line|ไลน์/i.test(channel) && 'LINE', /เว็บ|web/i.test(channel) && 'เว็บ'].filter((item) => item !== false) : [],
   }
 }

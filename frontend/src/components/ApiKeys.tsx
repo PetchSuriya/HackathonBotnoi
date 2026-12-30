@@ -118,52 +118,41 @@ export function ApiKeys({ keys, onChange, notify }: ApiKeysProps) {
   )
 
   return (
-    <>
+    <div className="key-page">
       <section aria-labelledby="keys-heading">
         <div className="row between dev-head">
           <div>
-            <h2 id="keys-heading">Developer keys</h2>
-            <p className="muted">ใช้ในระบบของคุณเพื่อเรียก BOTNOI API</p>
+            <h2 id="keys-heading">API key ของคุณ</h2>
+            <p className="muted">เหมือนกุญแจบ้าน ระบบของคุณใช้ยืนยันตัวตนทุกครั้งที่เรียก API</p>
           </div>
           {keys.length > 0 && createKeyButton}
         </div>
         {keys.length ? (
-          <table className="data-table tool-table">
-            <caption className="visually-hidden">API Keys</caption>
-            <thead>
-              <tr>
-                <th scope="col">ชื่อ</th>
-                <th scope="col">Key</th>
-                <th scope="col" className="wide-only">สร้างเมื่อ</th>
-                <th scope="col" className="wide-only">ใช้ล่าสุด</th>
-                <th scope="col">
-                  <span className="visually-hidden">การจัดการ</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {keys.map((key) => (
-                <tr key={key.id}>
-                  <th scope="row">{key.name}</th>
-                  <td>
-                    <code>{key.prefix}…</code>
-                  </td>
-                  <td className="wide-only">{key.created}</td>
-                  <td className="wide-only">{key.lastUsed || '–'}</td>
-                  <td>
-                    <div className="tool-actions">
-                      <button type="button" className="text-button" aria-label={`แก้ไข ${key.name}`} onClick={() => setEditing(key)}>
-                        แก้ไข
-                      </button>
-                      <button type="button" className="text-button" aria-label={`ลบ ${key.name}`} onClick={() => setDeleting(key)}>
-                        ลบ
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="key-cards">
+            {keys.map((key) => (
+              <li key={key.id}>
+                <span className="key-shape" aria-hidden="true">
+                  <NavIcon name="key" />
+                </span>
+                <h3>{key.name}</h3>
+                <code>
+                  {key.prefix}
+                  <span aria-hidden="true">••••••••</span>
+                </code>
+                <p className="muted">
+                  สร้าง {key.created} · {key.lastUsed ? `ใช้ล่าสุด ${key.lastUsed}` : 'ยังไม่เคยใช้'}
+                </p>
+                <div className="row">
+                  <button type="button" className="text-button" aria-label={`แก้ไข ${key.name}`} onClick={() => setEditing(key)}>
+                    แก้ไข
+                  </button>
+                  <button type="button" className="text-button" aria-label={`ลบ ${key.name}`} onClick={() => setDeleting(key)}>
+                    ลบ
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         ) : (
           <div className="tool-empty">
             <span className="empty-icon">
@@ -233,24 +222,23 @@ export function ApiKeys({ keys, onChange, notify }: ApiKeysProps) {
         )}
       </section>
 
-      <section className="other-credentials" aria-labelledby="other-heading">
-        <h2 id="other-heading">Credential อื่น</h2>
-        <p className="muted">ไม่ใช่ developer key อย่านำไปใส่ในโค้ดของคุณ</p>
-        <div className="dev-credentials">
-          <div className="row between">
-            <h3>Access token</h3>
-            <span className="tag">หมดอายุ {ACCESS_TOKEN.expires}</span>
-          </div>
-          <p>
-            token ที่ใช้เข้าสู่ระบบหน้านี้ ต่ออายุให้เองระหว่างที่ยังเข้าสู่ระบบอยู่ และยกเลิกเองไม่ได้ ถ้าคัดลอกไป จะใช้ได้จนถึงเวลาหมดอายุ
-          </p>
-          <p className="blocked-reason">เก็บเป็นความลับเหมือนรหัสผ่าน ใครมี token นี้ก็ทำทุกอย่างแทนคุณได้</p>
-          <div className="row between">
-            <p className="muted">ถ้าจะเชื่อมระบบหรือโค้ดของคุณ ให้สร้าง API key แทน</p>
+      <section className="key-others" aria-labelledby="other-heading">
+        <h2 id="other-heading">คล้ายกันแต่ใช้คนละงาน</h2>
+        <ul>
+          <li>
+            <h3>Connector API key</h3>
+            <p>ให้ระบบอื่นเรียกเข้ามาหา BOTNOI</p>
+          </li>
+          <li className="key-token">
+            <h3>
+              Access token <span className="tag">หมดอายุ {ACCESS_TOKEN.expires}</span>
+            </h3>
+            <p>ใช้เข้าสู่ระบบหน้านี้ชั่วคราว ต่ออายุให้เองระหว่างใช้งาน ยกเลิกเองไม่ได้ ถ้าจะเชื่อมโค้ดของคุณให้สร้าง API key แทน</p>
+            <p className="blocked-reason">เก็บเป็นความลับเหมือนรหัสผ่าน ใครมี token นี้ก็ทำทุกอย่างแทนคุณได้</p>
             <CopyButton text={ACCESS_TOKEN.value} subject="Access token" />
-          </div>
-        </div>
+          </li>
+        </ul>
       </section>
-    </>
+    </div>
   )
 }
