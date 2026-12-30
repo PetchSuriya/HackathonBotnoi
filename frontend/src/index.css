@@ -94,6 +94,13 @@ select { max-width: 100%; padding: 8px 12px; border: 1px solid var(--mid); borde
 .menu { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 24px; }
 .menu nav { display: flex; gap: 28px; }
 .menu-toggle { display: none; margin-left: auto; padding-block: 6px; }
+@media (min-width: 961px) {
+  /* โลโก้กับปุ่มขวากว้างไม่เท่ากัน คอลัมน์ข้างที่เท่ากันทำให้เมนูอยู่กลางหน้าจริง */
+  .site-header .container { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; }
+  .site-header .logo { justify-self: start; }
+  .menu { display: contents; }
+  .menu .row { justify-self: end; flex-wrap: nowrap; white-space: nowrap; }
+}
 /* ปุ่มเปลี่ยนภาษา: เห็นแค่ลูกโลก ตัว select จริงซ้อนอยู่ด้านบน */
 .language { position: relative; display: grid; flex: none; place-items: center; width: 46px; height: 46px; }
 .language svg { position: absolute; z-index: 1; pointer-events: none; }
