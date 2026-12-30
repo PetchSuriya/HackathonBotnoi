@@ -19,7 +19,7 @@ const DEMO_CAMPAIGN_CALL_TIME = 1500
 
 /** Mockup: ไม่ได้โทรออกจริง สายใหม่จะขึ้นว่าสำเร็จเองหลังผ่านไปครู่หนึ่ง */
 export function Outbound() {
-  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('single')
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>(window.location.hash === '#campaigns' ? 'campaign' : 'single')
   const [numbers, setNumbers] = useState(loadNumbers)
   const [calls, setCalls] = useState(RECENT_CALLS)
   const [live, setLive] = useState<LiveCall | null>(null)

@@ -1,0 +1,63 @@
+import type { CSSProperties } from 'react'
+import { SEATS } from '../data/members'
+import type { Member } from '../data/members'
+import { getTone } from './teamTone'
+import { Avatar } from './Avatar'
+import { NavIcon } from './Icons'
+
+interface TeamTableProps {
+  members: Member[]
+  selected?: Member
+  workspaceName: string
+  onSelect: (email: string) => void
+  onInvite: () => void
+}
+
+/** โต๊ะประชุม เก้าอี้หนึ่งตัวคือหนึ่งที่นั่งของแพ็กเกจ เก้าอี้ว่างตัวแรกใช้เชิญคน */
+export function TeamTable({ members, selected, workspaceName, onSelect, onInvite }: TeamTableProps) {
+  return (
+    <div className="team-room">
+      <div className="team-table">
+        <p>
+          <strong>{workspaceName}</strong>
+          <span>
+            ใช้ไป {members.length} / {SEATS} ที่นั่ง
+          </span>
+        </p>
+      </div>
+      <ul>
+        {Array.from({ length: SEATS }, (_, index) => {
+          const member = members[index]
+          const style = { '--angle': `${(index / SEATS) * 360 - 90}deg`, '--index': index } as CSSProperties
+          if (member)
+            return (
+              <li key={member.email} style={style}>
+                <button type="button" className={`seat ${member.status === 'ใช้งาน' ? '' : 'pending'}`} aria-pressed={member === selected} onClick={() => onSelect(member.email)}>
+                  {member.name ? (
+                    <Avatar name={member.name} tone={getTone(member)} />
+                  ) : (
+                    <span className="avatar" aria-hidden="true">
+                      <NavIcon name="clock" />
+                    </span>
+                  )}
+                  <strong>{member.name || member.email.split('@')[0]}</strong>
+                  <span>{member.name ? member.role : 'รอตอบรับ'}</span>
+                </button>
+              </li>
+            )
+          if (index > members.length) return <li key={index} className="seat vacant" style={style} aria-hidden="true"><span className="avatar" /><span>ว่าง</span></li>
+          return (
+            <li key={index} style={style}>
+              <button type="button" className="seat invite" onClick={onInvite}>
+                <span className="avatar" aria-hidden="true">
+                  +
+                </span>
+                <strong>เชิญสมาชิก</strong>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
