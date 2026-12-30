@@ -150,6 +150,22 @@ const TONES = ['cyan', 'violet', 'blue']
 /** สีประจำตัว คิดจาก id จึงไม่เปลี่ยนเมื่อเพิ่มหรือลบ Agent ตัวอื่น */
 export const getAgentTone = (id: string) => TONES[id.charCodeAt(id.length - 1) % TONES.length]
 
+/** ชุดของหุ่นยนต์ตามหน้าที่ */
+export type AgentLook = 'appointment' | 'sales' | 'service' | 'survey'
+
+/** คำที่บอกหน้าที่ เรียงจากเฉพาะไปกว้าง เช่น “หลังการขาย” เป็นงานบริการ ไม่ใช่งานขาย */
+const LOOK_WORDS: [AgentLook, RegExp][] = [
+  ['appointment', /นัด|จองคิว|จองโต๊ะ/],
+  ['service', /บริการ|หลังการขาย|พัสดุ|คืนสินค้า|แจ้งปัญหา|ร้องเรียน|ตอบคำถาม/],
+  ['sales', /ขาย|แพ็กเกจ|เสนอราคา|สินค้า|โปรโมชัน/],
+  ['survey', /เก็บข้อมูล|สำรวจ|แบบสอบถาม|ผู้สมัคร/],
+]
+const findLook = (text: string) => LOOK_WORDS.find(([, words]) => words.test(text))?.[0]
+
+/** ดูจากชื่อและคำอธิบายก่อน ไม่พบค่อยดูบรรทัดหน้าที่ในคำสั่ง ว่างคือหุ่นยนต์ชุดปกติ */
+export const getAgentLook = ({ name, description, prompt }: Pick<Agent, 'name' | 'description' | 'prompt'>) =>
+  findLook(`${name} ${description}`) ?? findLook(prompt.split('\n')[0])
+
 export const getAgentNumbers = (name: string) =>
   loadNumbers()
     .filter((item) => item.agent === name)

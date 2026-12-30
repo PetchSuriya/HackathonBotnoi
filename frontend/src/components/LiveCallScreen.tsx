@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import type { AgentLook } from '../data/agents'
 import { formatDuration } from '../data/dashboard'
 import { CUSTOMER_REPLY, CUSTOMER_REPLY_AT } from '../data/outbound'
 import type { LiveCall } from '../data/outbound'
@@ -10,12 +11,14 @@ const BARS = [0.4, 0.7, 0.5, 0.9, 0.6, 1, 0.75, 0.5, 0.85, 0.6, 0.35]
 interface LiveCallScreenProps {
   call: LiveCall
   greeting: string
+  /** ชุดของหุ่นยนต์ตามหน้าที่ */
+  look?: AgentLook
   onHangUp: () => void
   onClose: () => void
 }
 
 /** หน้าจอมือถือระหว่างสาย: รอรับ → กำลังคุย → สรุป */
-export function LiveCallScreen({ call, greeting, onHangUp, onClose }: LiveCallScreenProps) {
+export function LiveCallScreen({ call, greeting, look, onHangUp, onClose }: LiveCallScreenProps) {
   const heading = useRef<HTMLHeadingElement>(null)
   const { phone, agent, seconds, result } = call
   const talking = !result && seconds >= 0
@@ -31,7 +34,7 @@ export function LiveCallScreen({ call, greeting, onHangUp, onClose }: LiveCallSc
         {phone}
       </h2>
       <div className={`live-robot ${result === 'สำเร็จ' ? 'cheer' : talking && !customerTurn ? 'agent' : ''}`}>
-        <RobotFigure />
+        <RobotFigure look={look} />
       </div>
       <p className="live-agent">{agent}</p>
       {result ? (

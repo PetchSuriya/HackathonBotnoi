@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { REQUIRED_FIELDS, getAgentNumbers, getAgentTone, getAgentUrl, getValues } from '../data/agents'
+import { REQUIRED_FIELDS, getAgentLook, getAgentNumbers, getAgentTone, getAgentUrl, getValues } from '../data/agents'
 import type { Agent } from '../data/agents'
 import { AGENTS, ALL, summarize } from '../data/dashboard'
 import { NavIcon } from './Icons'
@@ -74,7 +74,7 @@ export function AgentProfile({ agent, menu }: AgentProfileProps) {
       <div className="agent-stage">
         <AgentStatus status={agent.status} />
         <div ref={robot} className="agent-robot">
-          <RobotFigure />
+          <RobotFigure look={getAgentLook(agent)} />
         </div>
       </div>
       <div className="agent-info">

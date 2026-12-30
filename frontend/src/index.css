@@ -1499,7 +1499,7 @@ mark { border-radius: 4px; background: #ffe9a8; color: inherit; }
 .dial-agent:has(:checked) > svg { opacity: 1; }
 .dial-agent:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 3px; }
 .dial-agents:disabled .dial-agent { cursor: not-allowed; }
-.dial-face { flex: none; width: 62px; height: 62px; padding: 7px 8px 0; border-radius: 18px; background: linear-gradient(150deg, #ffffff, color-mix(in srgb, var(--series) 55%, #ffffff)); overflow: hidden; }
+.dial-face { flex: none; width: 88px; height: 88px; padding: 5px 12px 0; border-radius: 20px; background: linear-gradient(150deg, #ffffff, color-mix(in srgb, var(--series) 55%, #ffffff)); overflow: hidden; }
 .dial-greeting { position: relative; margin: 16px 0 0; padding: 12px 18px 14px; border-radius: 6px 20px 20px; background: var(--raised); overflow-wrap: anywhere; }
 .dial-greeting .muted { display: block; font-size: 0.875rem; }
 .dial-setup .metadata { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }

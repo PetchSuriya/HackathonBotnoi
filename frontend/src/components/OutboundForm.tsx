@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { getAgentTone, getPublishedAgents } from '../data/agents'
+import { getAgentLook, getAgentTone, getPublishedAgents } from '../data/agents'
 import { CALLER_KEY, METADATA_HINTS, getMetadataError, parsePhone } from '../data/outbound'
 import type { LiveCall, MetadataRow } from '../data/outbound'
 import { NavIcon } from './Icons'
@@ -34,6 +34,7 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
   const newRow = useRef<HTMLInputElement>(null)
   const number = parsePhone(phone)
   const agent = agents.find((item) => item.name === agentName)
+  const caller = agents.find((item) => item.name === live?.agent)
 
   // เพิ่มแถวแล้วพิมพ์ต่อได้เลย
   useEffect(() => newRow.current?.focus(), [rows.length])
@@ -71,7 +72,7 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
             <label key={item.id} className={`dial-agent ${getAgentTone(item.id)}`}>
               <input type="radio" name="agent" className="visually-hidden" checked={item.name === agentName} onChange={() => setAgentName(item.name)} />
               <span className="dial-face">
-                <RobotFigure />
+                <RobotFigure look={getAgentLook(item)} />
               </span>
               <span>
                 <strong>{item.name}</strong>
@@ -152,7 +153,8 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
           {live ? (
             <LiveCallScreen
               call={live}
-              greeting={agents.find((item) => item.name === live.agent)?.greeting ?? ''}
+              greeting={caller?.greeting ?? ''}
+              look={caller && getAgentLook(caller)}
               onHangUp={onHangUp}
               onClose={() => {
                 // คนถัดไปเป็นคนละคน ข้อมูลของลูกค้าเดิมต้องไม่ติดไปด้วย

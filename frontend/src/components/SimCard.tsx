@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { getAgentTone, getPublishedAgents } from '../data/agents'
+import { getAgentLook, getAgentTone, getPublishedAgents } from '../data/agents'
 import { RobotFigure } from './MiniRobot'
 
 interface SimCardProps {
@@ -15,9 +15,9 @@ interface SimCardProps {
 
 /** เบอร์หนึ่งเบอร์เป็นซิมหนึ่งใบ สีตาม Agent ที่รับสาย */
 export function SimCard({ number, agent, outbound, cheer, children }: SimCardProps) {
-  const id = getPublishedAgents().find((item) => item.name === agent)?.id
+  const owner = getPublishedAgents().find((item) => item.name === agent)
   return (
-    <div className={`sim ${id ? getAgentTone(id) : ''}`}>
+    <div className={`sim ${owner ? getAgentTone(owner.id) : ''}`}>
       <div className="sim-face">
         <i className="sim-chip" aria-hidden="true" />
         <p className="sim-number">{number}</p>
@@ -26,7 +26,7 @@ export function SimCard({ number, agent, outbound, cheer, children }: SimCardPro
           {outbound && <li>โทรออก</li>}
         </ul>
         <div className={`sim-robot ${cheer ? 'cheer' : ''}`}>
-          <RobotFigure />
+          <RobotFigure look={owner && getAgentLook(owner)} />
         </div>
       </div>
       {children}
