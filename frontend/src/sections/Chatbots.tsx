@@ -3,11 +3,9 @@ import { AppShell } from '../components/AppShell'
 import { BotBuilder } from '../components/BotBuilder'
 import { BotPhone, PhoneFrame } from '../components/BotPhone'
 import { DeleteDialog } from '../components/DeleteDialog'
-import { FALLBACK_REPLIES, GREETINGS, isLive, loadChatAgents, saveChatAgents } from '../data/chatbots'
+import { FALLBACK_REPLIES, GREETINGS, getBotColor, isLive, loadChatAgents, saveChatAgents } from '../data/chatbots'
 import type { ChatAgent, Fallback, Tone } from '../data/chatbots'
 import { useReloadOnReturn } from '../data/storage'
-
-const COLORS = ['violet', 'blue', 'green', 'amber', 'red']
 
 /** ปุ่มที่กดหายไปหลังบันทึก จึงเลื่อนและย้ายโฟกัสไปที่บอทตัวนั้น */
 const showBot = (name: string) =>
@@ -22,7 +20,8 @@ export function Chatbots() {
   useReloadOnReturn()
   const [bots, setBots] = useState(loadChatAgents)
   const [answers, setAnswers] = useState<string[]>([])
-  const [editing, setEditing] = useState('')
+  // ลิงก์ ?edit= มาจากหน้า Chat test
+  const [editing, setEditing] = useState(() => new URLSearchParams(window.location.search).get('edit') ?? '')
   const [deleting, setDeleting] = useState('')
   const live = bots.filter(isLive).length
   const [idea, tone, fallback, name] = answers as [string?, Tone?, Fallback?, string?]
@@ -85,7 +84,7 @@ export function Chatbots() {
                   <BotPhone
                     key={bot.name}
                     bot={bot}
-                    color={COLORS[(bots.length - 1 - index) % COLORS.length]}
+                    color={getBotColor(bots, index)}
                     isEditing={editing === bot.name}
                     onEdit={() => setEditing(bot.name)}
                     onCancel={() => {

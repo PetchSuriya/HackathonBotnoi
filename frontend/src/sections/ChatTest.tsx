@@ -1,161 +1,229 @@
 import { useEffect, useRef, useState } from 'react'
 import { AppShell } from '../components/AppShell'
-import { Select } from '../components/Select'
-import { loadChatAgents } from '../data/chatbots'
+import { AnswerDetails } from '../components/AnswerDetails'
+import { PhoneFrame } from '../components/BotPhone'
+import { NavIcon, ThumbIcon } from '../components/Icons'
+import { ReadyMeter } from '../components/ReadyMeter'
+import { GREETINGS, getBotColor, isLive, loadChatAgents } from '../data/chatbots'
 import type { ChatAgent } from '../data/chatbots'
-import { INITIAL_CHATS, getReply, getSuggestions } from '../data/chatTest'
-import type { ChatLine, TestChat } from '../data/chatTest'
+import { EMPTY_TEST, getReply, getTestQuestions, loadTests, saveTests } from '../data/chatTest'
+import type { BotTest, Verdict } from '../data/chatTest'
 import { useReloadOnReturn } from '../data/storage'
 
 const REPLY_DELAY = 700
 
-/** เลือก agent จากลิงก์ ?agent= ที่มาจากหน้า Chatbots */
-function getInitialAgent(agents: ChatAgent[]) {
+/** เลือกบอทจากลิงก์ ?agent= ที่มาจากหน้า Chatbots */
+function getInitialBot(bots: ChatAgent[]) {
   const name = new URLSearchParams(window.location.search).get('agent')
-  return agents.find((agent) => agent.name === name) ?? agents[0]
+  return (bots.find((bot) => bot.name === name) ?? bots[0]).name
 }
 
-/** Mockup: คำตอบกำหนดไว้ล่วงหน้า ไม่ได้เรียก agent หรือเครื่องมือจริง */
+/** Mockup: ห้องซ้อมของบอท คำตอบกำหนดไว้ล่วงหน้า ไม่ได้เรียกบอทหรือเครื่องมือจริง */
 export function ChatTest() {
   useReloadOnReturn()
-  const [agents] = useState(loadChatAgents)
-  // บอทที่เพิ่งสร้างยังไม่เคยคุย เริ่มจากแชทว่าง
-  const [chats, setChats] = useState(() => [
-    ...INITIAL_CHATS,
-    ...agents.filter(({ name }) => !INITIAL_CHATS.some((chat) => chat.agent === name)).map(({ name }): TestChat => ({ id: name, agent: name, title: '', lines: [] })),
-  ])
-  const [current, setCurrent] = useState(() => getInitialAgent(agents))
-  const agent = current.name
-  const [activeId, setActiveId] = useState(() => INITIAL_CHATS.find((chat) => chat.agent === agent)?.id)
+  const [bots] = useState(loadChatAgents)
+  const [tests, setTests] = useState(loadTests)
+  const [botName, setBotName] = useState(() => getInitialBot(bots))
+  /** ลำดับของคำตอบที่กำลังดูเบื้องหลัง null คือดูคำตอบล่าสุด */
+  const [picked, setPicked] = useState<number | null>(null)
   const [message, setMessage] = useState('')
+  const [waiting, setWaiting] = useState('')
   const log = useRef<HTMLUListElement>(null)
+  const phone = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const timer = useRef(0)
 
-  const agentChats = chats.filter((chat) => chat.agent === agent)
-  const active = agentChats.find((chat) => chat.id === activeId) ?? agentChats[0]
-  const waiting = active.lines.at(-1)?.from === 'user'
+  useEffect(() => saveTests(tests), [tests])
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const index = Math.max(0, bots.findIndex((item) => item.name === botName))
+  const bot = bots[index]
+  const { turns, verdicts } = tests[bot.name] ?? EMPTY_TEST
+  const suggested = getTestQuestions(bot)
+  // คำถามที่พิมพ์เองนับเป็นข้อทดสอบเมื่อให้คะแนนแล้ว
+  const questions = [...suggested, ...Object.keys(verdicts).filter((question) => !suggested.includes(question))]
+  const shownTurn = turns[picked ?? turns.length - 1]
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight })
-  }, [active.id, active.lines.length])
+  }, [bot.name, turns.length, waiting])
 
-  const addLine = (id: string, line: ChatLine) =>
-    setChats((all) =>
-      all.map((chat) => (chat.id === id ? { ...chat, title: chat.title || line.text, lines: [...chat.lines, line] } : chat)),
-    )
+  const updateTest = (change: (test: BotTest) => BotTest) => setTests((all) => ({ ...all, [bot.name]: change(all[bot.name] ?? EMPTY_TEST) }))
 
-  const send = (text: string) => {
-    input.current?.focus()
-    if (!text.trim() || waiting) return
-    addLine(active.id, { from: 'user', text: text.trim() })
-    setMessage('')
-    setTimeout(() => addLine(active.id, getReply(current, text)), REPLY_DELAY)
+  /** เลิกรอคำตอบที่ค้างอยู่ ใช้เมื่อเปลี่ยนบอทหรือเริ่มใหม่ */
+  const stopWaiting = () => {
+    clearTimeout(timer.current)
+    setWaiting('')
+    setPicked(null)
   }
 
-  const startNewChat = () => {
-    // มีแชทว่างอยู่แล้วก็ใช้อันนั้น ไม่สร้างซ้ำ
-    const empty = agentChats.find((chat) => !chat.lines.length)
-    const chat: TestChat = empty ?? { id: crypto.randomUUID(), agent, title: '', lines: [] }
-    if (!empty) setChats([chat, ...chats])
-    setActiveId(chat.id)
-    setMessage('')
-    input.current?.focus()
+  const ask = (text: string) => {
+    const question = text.trim()
+    if (!question || waiting) return
+    setWaiting(question)
+    setPicked(null)
+    // จอเล็กโทรศัพท์อยู่เหนือรายการคำถาม จึงเลื่อนกลับไปให้เห็นคำตอบ
+    phone.current?.scrollIntoView({ block: 'nearest' })
+    timer.current = window.setTimeout(() => {
+      updateTest((test) => ({ ...test, turns: [...test.turns, { question, ...getReply(bot, question) }] }))
+      setWaiting('')
+    }, REPLY_DELAY)
   }
+
+  const rate = (question: string, verdict: Verdict) =>
+    updateTest((test) => {
+      const next = { ...test.verdicts }
+      // กดซ้ำคือยกเลิก
+      if (next[question] === verdict) delete next[question]
+      else next[question] = verdict
+      return { ...test, verdicts: next }
+    })
 
   return (
-    <AppShell mode="chat" page="Chat test">
+    <AppShell mode="chat" page="Chat test" width="fluid">
       <p className="row muted">
         Chat test <span className="tag">ข้อมูลจำลอง</span>
       </p>
-      <div className="row between page-head">
-        <h1>ทดสอบแชท</h1>
-        <Select
-          label="Agent"
-          options={agents.map(({ name }) => name)}
-          value={agent}
-          onChange={(name) => {
-            setCurrent(agents.find((item) => item.name === name) ?? current)
-            setMessage('')
-          }}
-        />
+      <div className="page-head">
+        <h1>ห้องซ้อมของบอท</h1>
+        <p className="muted">ลองถามแบบลูกค้า แล้วให้คะแนนคำตอบก่อนเปิดใช้จริง</p>
       </div>
 
       <div className="calls-container">
-        <div className="chat-test">
-          <section className="test-history" aria-labelledby="history-heading">
-            <button type="button" className="button primary" onClick={startNewChat}>
-              + แชทใหม่
-            </button>
-            <h2 id="history-heading">ประวัติ (เฉพาะครั้งนี้)</h2>
+        <div className="rehearsal">
+          <section className="rehearsal-card bot-picker" aria-labelledby="pick-heading">
+            <h2 id="pick-heading">บอทที่จะซ้อม</h2>
             <ul>
-              {agentChats.map((chat) => (
-                <li key={chat.id}>
+              {bots.map((item, position) => (
+                <li key={item.name} className={`tone-${getBotColor(bots, position)}`}>
                   <button
                     type="button"
-                    aria-current={chat === active ? 'true' : undefined}
+                    aria-pressed={item === bot}
                     onClick={() => {
-                      setActiveId(chat.id)
+                      stopWaiting()
                       setMessage('')
+                      setBotName(item.name)
                     }}
                   >
-                    {chat.title || 'แชทใหม่'}
+                    <span className="bot-face">
+                      <NavIcon name="agents" />
+                    </span>
+                    <span>
+                      <strong>{item.name}</strong>
+                      <span className={isLive(item) ? 'bot-status live' : 'bot-status'}>{isLive(item) ? 'ตอบลูกค้าอยู่' : 'แบบร่าง'}</span>
+                    </span>
                   </button>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="test-chat" aria-label={`แชทกับ ${agent}`}>
-            <p className="setup-warning">
-              <span>
-                <span aria-hidden="true">⚠ </span>
-                เครื่องมือทำงานจริง อาจเปลี่ยนข้อมูลจริงได้ · แชททดสอบไม่เสียเครดิตและไม่ขึ้นใน Analysis
-              </span>
-            </p>
-            {!active.lines.length && (
-              <div className="test-empty">
-                <p>ลองถามแบบที่ลูกค้าจะถาม {agent}</p>
-                <div className="row center">
-                  {getSuggestions(current).map((question) => (
-                    <button key={question} type="button" className="button" onClick={() => send(question)}>
-                      {question}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            <ul key={active.id} ref={log} className="call-lines" role="log" aria-label="บทสนทนา" tabIndex={0} hidden={!active.lines.length}>
-              {active.lines.map((line, index) => (
-                <li key={index} className={line.from === 'user' ? 'mine' : undefined}>
-                  <span className="muted">{line.from === 'user' ? 'คุณ' : agent}</span>
-                  <p>{line.text}</p>
-                  {line.tool && <span className="muted">ใช้เครื่องมือ: {line.tool}</span>}
-                </li>
-              ))}
-              {waiting && <li className="muted">{agent} กำลังพิมพ์…</li>}
-            </ul>
-            <form
-              className="build-form"
-              onSubmit={(event) => {
-                event.preventDefault()
-                send(message)
-              }}
+          <div ref={phone} className={`rehearsal-phone tone-${getBotColor(bots, index)}`}>
+            <PhoneFrame
+              name={bot.name}
+              status={<p className="bot-status live">{waiting ? 'กำลังพิมพ์…' : 'พร้อมคุย'}</p>}
+              action={
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={!turns.length && !waiting}
+                  onClick={() => {
+                    stopWaiting()
+                    updateTest(() => EMPTY_TEST)
+                    input.current?.focus({ preventScroll: true })
+                  }}
+                >
+                  เริ่มใหม่
+                </button>
+              }
             >
-              <input
-                ref={input}
-                type="text"
-                aria-label="ข้อความ"
-                placeholder="พิมพ์ข้อความ..."
-                autoComplete="off"
-                maxLength={500}
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-              />
-              <button type="submit" className="button primary" aria-disabled={waiting}>
-                ส่ง
-              </button>
-            </form>
+              <ul key={bot.name} ref={log} className="bot-chat" role="log" aria-label={`แชทกับ ${bot.name}`} tabIndex={0}>
+                <li>{GREETINGS[bot.tone]}</li>
+                {turns.map((turn, position) => [
+                  <li key={`q${position}`} className="mine">
+                    {turn.question}
+                  </li>,
+                  <li key={`a${position}`} className={turn === shownTurn ? 'answer shown' : 'answer'}>
+                    <button type="button" className="answer-text" aria-pressed={turn === shownTurn} title="ดูเบื้องหลังคำตอบนี้" onClick={() => setPicked(position)}>
+                      {turn.text}
+                    </button>
+                    <span className="answer-rate" role="group" aria-label={`ให้คะแนนคำตอบของ “${turn.question}”`}>
+                      <button type="button" aria-label="ตอบดี" aria-pressed={verdicts[turn.question] === 'good'} onClick={() => rate(turn.question, 'good')}>
+                        <ThumbIcon />
+                      </button>
+                      <button type="button" aria-label="ต้องแก้" aria-pressed={verdicts[turn.question] === 'bad'} onClick={() => rate(turn.question, 'bad')}>
+                        <ThumbIcon down />
+                      </button>
+                    </span>
+                  </li>,
+                ])}
+                {waiting && <li className="mine">{waiting}</li>}
+                {waiting && (
+                  <li>
+                    <span className="bot-typing" role="img" aria-label="บอทกำลังพิมพ์">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  </li>
+                )}
+              </ul>
+              <form
+                className="phone-input"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  input.current?.focus({ preventScroll: true })
+                  if (waiting || !message.trim()) return
+                  ask(message)
+                  setMessage('')
+                }}
+              >
+                <input
+                  ref={input}
+                  type="text"
+                  aria-label="ข้อความ"
+                  aria-describedby="test-note"
+                  placeholder="พิมพ์แบบที่ลูกค้าจะถาม"
+                  autoComplete="off"
+                  maxLength={300}
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                />
+                <button type="submit" className="button primary" aria-disabled={Boolean(waiting)}>
+                  ส่ง
+                </button>
+              </form>
+            </PhoneFrame>
+            <p id="test-note" className="muted">
+              เครื่องมือทำงานจริง อาจเปลี่ยนข้อมูลจริงได้ · การซ้อมไม่เสียเครดิต
+            </p>
+          </div>
+
+          <section className="rehearsal-card test-questions" aria-labelledby="questions-heading">
+            <h2 id="questions-heading">คำถามที่ควรลอง</h2>
+            <ul>
+              {questions.map((question) => {
+                const verdict = verdicts[question]
+                const asked = turns.some((turn) => turn.question === question)
+                return (
+                  <li key={question} className={verdict ?? (asked ? 'asked' : '')}>
+                    <button type="button" aria-disabled={Boolean(waiting)} onClick={() => ask(question)}>
+                      <i aria-hidden="true">{verdict === 'good' ? '✓' : verdict === 'bad' ? '!' : ''}</i>
+                      <span>
+                        {question}
+                        {(verdict || asked) && <small>{verdict === 'good' ? 'ตอบดี' : verdict === 'bad' ? 'ต้องแก้' : 'รอให้คะแนน'}</small>}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
           </section>
+
+          <div className="rehearsal-side">
+            <ReadyMeter bot={bot} verdicts={questions.map((question) => verdicts[question])} />
+            <AnswerDetails bot={bot} turn={shownTurn} />
+          </div>
         </div>
       </div>
     </AppShell>

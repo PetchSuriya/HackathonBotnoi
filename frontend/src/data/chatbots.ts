@@ -27,6 +27,10 @@ export const INITIAL_CHAT_AGENTS: ChatAgent[] = Object.entries(INITIAL_CONNECTIO
 
 export const { load: loadChatAgents, save: saveChatAgents } = createStore('botnoi-demo-chatbots', INITIAL_CHAT_AGENTS)
 
+const BOT_COLORS = ['violet', 'blue', 'green', 'amber', 'red']
+/** สีประจำบอท นับจากท้าย บอทใหม่ที่แทรกด้านบนจึงไม่ทำให้สีของตัวเดิมเปลี่ยน */
+export const getBotColor = (bots: ChatAgent[], index: number) => BOT_COLORS[(bots.length - 1 - index) % BOT_COLORS.length]
+
 /** บอทที่เชื่อมช่องทางแล้วคือบอทที่ตอบลูกค้าจริง ที่เหลือเป็นแบบร่าง */
 export const isLive = ({ connections }: ChatAgent) => Boolean(connections.line || connections.website)
 

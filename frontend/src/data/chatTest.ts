@@ -1,23 +1,35 @@
 // ข้อมูลจำลองของหน้าทดสอบแชท คำตอบเลือกจากคำสำคัญในข้อความ
 // TODO: เปลี่ยน getReply ให้เรียก agent จริงผ่าน API
-import { FALLBACK_REPLIES, GREETINGS, INITIAL_CHAT_AGENTS } from './chatbots'
+import { FALLBACK_REPLIES, GREETINGS } from './chatbots'
 import type { ChatAgent } from './chatbots'
+import { createStore } from './storage'
 import { TOOL_EXAMPLES } from './tools'
 
-export interface ChatLine {
-  from: 'user' | 'agent'
+interface Answer {
   text: string
-  /** เครื่องมือที่ agent ใช้เพื่อตอบข้อความนี้ */
+  /** เครื่องมือที่บอทใช้เพื่อตอบข้อความนี้ */
   tool?: string
+  /** ไม่จริงเมื่อบอทไม่มีข้อมูล และตอบตามที่ตั้งไว้สำหรับกรณีนั้น */
+  known: boolean
 }
 
-export interface TestChat {
-  id: string
-  agent: string
-  /** ว่างจนกว่าจะส่งข้อความแรก */
-  title: string
-  lines: ChatLine[]
+/** ถามหนึ่งครั้งพร้อมคำตอบ */
+export interface TestTurn extends Answer {
+  question: string
 }
+
+export type Verdict = 'good' | 'bad'
+
+export interface BotTest {
+  turns: TestTurn[]
+  /** คะแนนต่อคำถาม ถามซ้ำแล้วใช้คะแนนเดิมจนกว่าจะเปลี่ยน */
+  verdicts: Record<string, Verdict>
+}
+
+export const EMPTY_TEST: BotTest = { turns: [], verdicts: {} }
+
+/** ผลการซ้อมของแต่ละบอท ไปแก้หน้าอื่นแล้วกลับมายังอยู่ */
+export const { load: loadTests, save: saveTests } = createStore<Record<string, BotTest>>('botnoi-demo-chattest', {})
 
 interface Reply {
   question: string
@@ -50,28 +62,14 @@ const getReplies = (agent: ChatAgent): Reply[] =>
     { question: 'สวัสดี', keywords: ['สวัสดี', 'หวัดดี', 'hello'], text: GREETINGS[agent.tone] },
   ]
 
-export const getSuggestions = (agent: ChatAgent) => getReplies(agent).map((reply) => reply.question)
+/** คำถามที่บอทน่าจะไม่มีข้อมูล ไว้ดูว่าบอทรับมือยังไง */
+const UNKNOWN_QUESTIONS: Record<string, string> = { แชทร้านค้า: 'มีหน้าร้านที่เชียงใหม่ไหม', แชทหลังการขาย: 'รับซ่อมสินค้าไหม' }
 
-export function getReply(agent: ChatAgent, message: string): ChatLine {
+export const getSuggestions = (agent: ChatAgent) => getReplies(agent).map((reply) => reply.question)
+export const getTestQuestions = (agent: ChatAgent) => [...getSuggestions(agent), UNKNOWN_QUESTIONS[agent.name] ?? 'มีโปรโมชันอะไรบ้าง']
+
+export function getReply(agent: ChatAgent, message: string): Answer {
   const text = `${message.toLowerCase()} `
   const match = getReplies(agent).find(({ keywords }) => keywords.some((keyword) => text.includes(keyword)))
-  return { from: 'agent', text: match?.text ?? FALLBACK_REPLIES[agent.fallback], tool: match?.tool }
+  return { text: match?.text ?? FALLBACK_REPLIES[agent.fallback], tool: match?.tool, known: Boolean(match) }
 }
-
-const [SHOP, CARE] = INITIAL_CHAT_AGENTS
-
-const startChat = (id: string, agent: ChatAgent, questions: string[]): TestChat => ({
-  id,
-  agent: agent.name,
-  title: questions[0],
-  lines: questions.flatMap((question) => [{ from: 'user' as const, text: question }, getReply(agent, question)]),
-})
-
-export const INITIAL_CHATS: TestChat[] = [
-  startChat('shop-1', SHOP, ['ออร์เดอร์ A1024 ถึงไหนแล้ว', 'ขอนัดลองสินค้าที่ร้านพรุ่งนี้บ่ายสอง']),
-  startChat('shop-2', SHOP, ['ค่าส่งเท่าไหร่']),
-  startChat('shop-3', SHOP, ['ร้านเปิดกี่โมง']),
-  startChat('shop-4', SHOP, ['มีหน้าร้านที่เชียงใหม่ไหม']),
-  startChat('care-1', CARE, ['พัสดุ A1024 ถึงไหนแล้ว', 'ขอคุยกับเจ้าหน้าที่']),
-  startChat('care-2', CARE, ['อยากเปลี่ยนสินค้า']),
-]

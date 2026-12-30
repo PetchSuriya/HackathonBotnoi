@@ -7,7 +7,7 @@ import { ChoiceGroup } from './ChoiceGroup'
 import { LineIcon, NavIcon } from './Icons'
 
 /** กรอบโทรศัพท์ หัวเป็นชื่อบอทแบบเดียวกับแอปแชท */
-export function PhoneFrame({ name, status, children }: { name: string; status: ReactNode; children: ReactNode }) {
+export function PhoneFrame({ name, status, action, children }: { name: string; status: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
     <div className="bot-phone">
       <div className="bot-top">
@@ -18,6 +18,7 @@ export function PhoneFrame({ name, status, children }: { name: string; status: R
           <h3>{name}</h3>
           {status}
         </div>
+        {action}
       </div>
       {children}
     </div>

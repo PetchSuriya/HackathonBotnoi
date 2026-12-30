@@ -1930,6 +1930,89 @@ button.seat:hover { background: rgb(255 255 255 / 0.6); }
 }
 @keyframes bot-typing { to { opacity: 0.3; translate: 0 -4px; } }
 
+/* Chat test: ห้องซ้อม เลือกคำถามซ้าย โทรศัพท์กลาง เบื้องหลังขวา */
+.rehearsal { display: grid; grid-template-areas: 'picker' 'phone' 'questions' 'side'; gap: 22px; }
+.rehearsal > * { min-width: 0; }
+.rehearsal-card { padding: 22px 24px 24px; border: 1px solid #ffffff; border-radius: 30px; background: rgb(255 255 255 / 0.86); box-shadow: 0 12px 30px rgb(21 47 75 / 0.07); overflow-wrap: anywhere; }
+.dashboard .rehearsal-card h2 { margin: 0 0 12px; font-size: 1.15rem; }
+.bot-picker { grid-area: picker; }
+.bot-picker ul { display: grid; gap: 8px; max-height: 290px; margin: -4px; padding: 4px; overflow-y: auto; }
+.bot-picker button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 2px solid transparent; border-radius: 20px; background: color-mix(in srgb, var(--series) 9%, #ffffff); color: var(--text); font: inherit; line-height: 1.45; text-align: left; cursor: pointer; }
+.bot-picker button:hover { border-color: color-mix(in srgb, var(--series) 40%, #ffffff); }
+.bot-picker [aria-pressed='true'], .bot-picker [aria-pressed='true']:hover { border-color: var(--series); background: color-mix(in srgb, var(--series) 20%, #ffffff); }
+.bot-picker button > span:last-child { min-width: 0; }
+.bot-picker strong { display: block; }
+.rehearsal-phone { grid-area: phone; width: 100%; max-width: 560px; margin: 0 auto; scroll-margin: 16px; }
+.rehearsal-phone .bot-phone { height: clamp(500px, 100svh - 250px, 840px); min-height: 0; }
+.rehearsal-phone .bot-top .text-button { flex: none; min-height: 44px; margin-left: auto; padding-inline: 6px; color: var(--text); }
+.rehearsal-phone .text-button:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
+.rehearsal-phone .bot-chat { min-height: 0; font-size: 1rem; overflow-y: auto; }
+.rehearsal-phone > p { margin-top: 12px; font-size: 0.9rem; text-align: center; }
+.bot-chat .answer { display: grid; justify-items: start; gap: 4px; padding: 0; background: none; box-shadow: none; }
+.answer-text { padding: 9px 16px; border: 2px solid #ffffff; border-radius: 18px 18px 18px 5px; background: #ffffff; box-shadow: 0 2px 8px rgb(21 47 75 / 0.07); color: var(--text); font: inherit; line-height: 1.55; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.answer-text:hover { border-color: var(--line); }
+.answer-text[aria-pressed='true'] { border-color: color-mix(in srgb, var(--series) 60%, #ffffff); }
+.answer-rate { display: flex; gap: 2px; }
+.answer-rate button { display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 0; border-radius: 14px; background: none; color: var(--muted); cursor: pointer; }
+.answer-rate button:hover { background: var(--raised); color: var(--text); }
+.answer-rate [aria-label='ตอบดี'][aria-pressed='true'] { background: #d6f3e8; color: #086148; }
+.answer-rate [aria-label='ต้องแก้'][aria-pressed='true'] { background: #fbe3d8; color: #93401c; }
+.phone-input { display: flex; gap: 8px; padding: 12px 14px 16px; border-top: 1px solid var(--line); background: #ffffff; }
+.phone-input input { flex: 1; min-width: 0; min-height: 46px; padding: 8px 18px; border: 1px solid var(--mid); border-radius: 999px; background: #ffffff; color: var(--text); font: inherit; }
+.phone-input input::placeholder { color: var(--muted); opacity: 1; }
+.phone-input .button { flex: none; padding-inline: 20px; }
+.test-questions { grid-area: questions; }
+.test-questions ul { display: grid; gap: 8px; }
+.test-questions button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 18px; background: #ffffff; color: var(--text); font: inherit; line-height: 1.45; text-align: left; cursor: pointer; }
+.test-questions button:hover { border-color: var(--accent); }
+.test-questions i { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 2px solid var(--mid); border-radius: 50%; font-style: normal; font-weight: 700; line-height: 1; }
+.test-questions button > span { min-width: 0; }
+.test-questions small { display: block; color: var(--muted); font-size: 0.85rem; }
+.test-questions .asked i { border-style: dashed; border-color: var(--accent); }
+.test-questions .good i { border-color: #0b7a5d; background: #0b7a5d; color: #ffffff; }
+.test-questions .bad i { border-color: #b3532c; background: #b3532c; color: #ffffff; }
+.rehearsal-side { grid-area: side; display: grid; align-content: start; gap: 22px; }
+.rehearsal-side > * { min-width: 0; }
+.ready-meter { display: flex; align-items: center; gap: 20px; background: linear-gradient(130deg, #d9f3ea, #e6f3ff 70%, #ffffff); }
+.ready-robot { flex: none; width: 96px; }
+.ready-meter > div:last-child { flex: 1; min-width: 0; }
+.ready-score { font-size: 1.2rem; }
+.ready-score strong { font-size: 2.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ready-bars { display: flex; gap: 5px; margin: 6px 0 10px; }
+.ready-bars i { flex: 1; max-width: 54px; height: 10px; border-radius: 5px; background: #ffffff; box-shadow: inset 0 0 0 1px #b9d3e4; }
+.ready-bars .good { background: var(--good); box-shadow: none; }
+.ready-bars .bad { background: var(--danger); box-shadow: none; }
+.ready-meter .button { margin-top: 12px; }
+.answer-details ol { margin: 0 0 20px; padding: 0; list-style: none; }
+.answer-details li { position: relative; display: flex; gap: 16px; padding-bottom: 20px; }
+.answer-details li:not(:last-child)::before { content: ''; position: absolute; top: 46px; bottom: 2px; left: 22px; width: 2px; background: var(--line); }
+.answer-details li > div { min-width: 0; }
+.answer-details li .muted { font-size: 0.9rem; }
+.detail-icon { display: grid; flex: none; place-items: center; width: 46px; height: 46px; border-radius: 16px; background: var(--raised); color: var(--accent); }
+.answer-details .missing .detail-icon { background: #fbe3d8; color: #93401c; }
+@container (min-width: 760px) {
+  .rehearsal { grid-template-areas: 'picker phone' 'questions phone' 'side side'; grid-template-columns: minmax(270px, 38%) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+}
+@container (min-width: 1000px) {
+  .rehearsal { grid-template-areas: 'picker phone side' 'questions phone side'; grid-template-columns: minmax(0, 27fr) minmax(360px, 38fr) minmax(0, 33fr); }
+}
+@container (max-width: 1250px) {
+  .rehearsal-side .ready-meter { gap: 14px; padding-inline: 18px; }
+  .ready-robot { width: 78px; }
+}
+@container (min-width: 1700px) {
+  .rehearsal { grid-template-columns: minmax(0, 1fr) 560px minmax(0, 1.1fr); gap: 28px 48px; }
+  .ready-robot { width: 140px; }
+  .rehearsal-card { padding: 28px 32px 32px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rehearsal-phone .bot-chat li { animation-delay: 0s; }
+  .answer-details li { animation: rise 0.3s ease-out both; }
+  .answer-details li:nth-child(2) { animation-delay: 0.1s; }
+  .answer-details li:nth-child(3) { animation-delay: 0.2s; }
+  .ready-bars i { transition: background 0.3s; }
+}
+
 /* การแจ้งเตือน: ตู้จดหมาย แต่ละเรื่องเป็นซอง */
 .side-count { min-width: 24px; margin-left: auto; padding: 0 7px; border-radius: 999px; background: #ffd27a; color: #152f4b; font-size: 0.85rem; line-height: 24px; text-align: center; }
 .collapsed .side-count { position: absolute; top: 2px; right: 2px; min-width: 20px; padding: 0 5px; font-size: 0.75rem; line-height: 20px; }
@@ -2161,33 +2244,7 @@ button.seat:hover { background: rgb(255 255 255 / 0.6); }
 .bot-actions .button { text-align: center; }
 .bot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: auto; }
 
-/* Chat test */
-.chat-test { display: grid; gap: 16px; }
-.chat-test > * { min-width: 0; border-radius: 24px; }
-.test-history { padding: 16px; background: var(--surface); }
-.test-history > .button { width: 100%; }
-.dashboard .test-history h2 { margin: 14px 0 8px; color: var(--muted); font-size: 0.95rem; font-weight: 400; }
-/* จอแคบ: เลื่อนประวัติไปด้านข้าง ไม่ให้ดันแชทลงไปไกล */
-.test-history ul { display: flex; gap: 8px; margin: -4px; padding: 4px; overflow-x: auto; }
-.test-history li { flex: 0 0 min(200px, 70%); }
-.test-history li button { width: 100%; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text); font: inherit; text-align: left; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; cursor: pointer; }
-.test-history li button:hover { border-color: var(--mid); }
-.test-history [aria-current] { border-color: var(--text); background: var(--text); color: var(--bg); }
-.test-chat { display: flex; flex-direction: column; gap: 16px; height: max(480px, calc(100dvh - 200px)); padding: 16px; border: 1px solid var(--line); }
-.test-chat .setup-warning { margin: 0; padding: 8px 16px; font-size: 0.95rem; }
-.test-chat .call-lines { flex: 1; align-content: start; min-height: 0; max-height: none; margin: 0; padding: 4px; background: transparent; }
-.test-chat .call-lines[hidden] { display: none; }
-.test-chat .call-lines li { max-width: min(88%, 520px); }
-.test-chat .call-lines li:not(.mine) p { background: var(--surface); }
-.test-empty { display: grid; flex: 1; align-content: center; gap: 16px; min-height: 0; text-align: center; overflow-y: auto; }
-.test-chat .build-form { flex-wrap: nowrap; }
-.test-chat .build-form input { flex-basis: 0; }
 .button[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
-@container (min-width: 700px) {
-  .chat-test { grid-template-columns: 220px minmax(0, 1fr); }
-  .test-history { overflow-y: auto; }
-  .test-history ul { display: grid; grid-template-columns: minmax(0, 1fr); overflow: visible; }
-}
 
 /* Campaigns */
 .campaigns { margin-top: 24px; }
@@ -2574,9 +2631,9 @@ html:has(.save-bar) { scroll-padding-bottom: 130px; }
   .sidebar .side-item { min-height: 40px; }
 }
 /* กล่องที่วางบนพื้นไล่สีโดยตรง: เกือบขาวทึบ ให้ข้อมูลอ่านง่าย */
-.dashboard-body :is(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .recent-calls, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .test-chat, .campaign-list li, .review-issues, .data-table) { background: rgb(255 255 255 / 0.82); }
+.dashboard-body :is(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .recent-calls, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .campaign-list li, .review-issues, .data-table) { background: rgb(255 255 255 / 0.82); }
 /* :where ให้กรอบของการ์ดที่เลือกอยู่ยังทับเงานี้ได้ */
-.dashboard-body :where(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .recent-calls, .test-history, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .test-chat, .campaign-list li, .review-issues, .data-table) { box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); }
+.dashboard-body :where(.filters, .panel, .coming-soon, .tool-empty, .channel-cards .soon, .recent-calls, .agent-summary, .agent-sections > section, .agent-cards li, .channel-cards li, .campaign-list li, .review-issues, .data-table) { box-shadow: 0 10px 28px rgb(21 47 75 / 0.06); }
 .dashboard-body .setup-warning { background: rgb(255 255 255 / 0.82); }
 .dashboard-body .data-table { padding: 6px; border-radius: 18px; border-collapse: separate; border-spacing: 0; }
 .dashboard-body .data-table tbody th { border-radius: 0; }

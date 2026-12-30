@@ -75,6 +75,15 @@ export function EyeOffIcon() {
   )
 }
 
+/** นิ้วโป้ง down คือคว่ำลง */
+export function ThumbIcon({ down = false }: { down?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 11v9H3v-9zM7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H7" transform={down ? 'rotate(180 12 12)' : undefined} />
+    </svg>
+  )
+}
+
 export function LineIcon() {
   return (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
