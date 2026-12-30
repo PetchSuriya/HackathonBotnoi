@@ -36,6 +36,25 @@ const MENUS: Record<Mode, { label: string; icon: NavIconName; href: string; shar
 /** หน้าแรกที่ไปเมื่อสลับโหมด */
 const MODE_HOME: Record<Mode, string> = { voice: '/channels.html', chat: '/chatbots.html' }
 
+// จำไว้ในเครื่อง เมนูที่พับไว้จึงไม่กางออกเองเมื่อเปลี่ยนหน้า
+const COLLAPSED_KEY = 'botnoi-sidebar-collapsed'
+
+function loadCollapsed() {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function saveCollapsed(collapsed: boolean) {
+  try {
+    localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0')
+  } catch {
+    // เบราว์เซอร์ปิดการเก็บข้อมูล เมนูยังพับได้ แค่ไม่จำข้ามหน้า
+  }
+}
+
 type Props = {
   mode: Mode
   page: PageName
@@ -47,7 +66,7 @@ type Props = {
 
 /** จอใหญ่พับเหลือแต่ไอคอนได้ จอเล็กเป็นเมนูที่เลื่อนออกมาจากด้านซ้าย */
 export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(loadCollapsed)
   const unread = useUnreadCount()
   const closeButton = useRef<HTMLButtonElement>(null)
 
@@ -85,7 +104,10 @@ export function Sidebar({ mode, page, open, onClose, onNotice }: Props) {
             aria-label={collapsed ? 'กางเมนู' : 'พับเมนู'}
             aria-expanded={!collapsed}
             aria-controls="sidebar"
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={() => {
+              setCollapsed(!collapsed)
+              saveCollapsed(!collapsed)
+            }}
           >
             <NavIcon name={collapsed ? 'expand' : 'collapse'} />
           </button>
