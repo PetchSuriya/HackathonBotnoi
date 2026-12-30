@@ -64,7 +64,7 @@ export function LiveCallScreen({ call, greeting, look, onHangUp, onClose }: Live
           {t('โทรเบอร์อื่น')}
         </button>
       ) : (
-        <button type="button" className="button dial-call hang-up" onClick={onHangUp}>
+        <button type="button" className="button dial-call hang-up" data-tour="call-end" onClick={onHangUp}>
           {t('วางสาย')}
         </button>
       )}

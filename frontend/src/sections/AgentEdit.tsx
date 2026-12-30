@@ -188,7 +188,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
 
             <section aria-labelledby="agent-script">
               <h2 id="agent-script">{t('บทสนทนา')}</h2>
-              <label className="field">
+              <label className="field" data-tour="agent-greeting">
                 {t('คำทักทาย')}
                 <input
                   type="text"
@@ -200,7 +200,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
               </label>
               <p className="muted field-hint">{t('ประโยคแรกที่ Agent พูดเมื่อเริ่มสาย')}</p>
               {fieldError('greeting')}
-              <label className="field">
+              <label className="field" data-tour="agent-prompt">
                 {t('คำสั่ง (prompt)')}
                 <textarea
                   rows={10}
@@ -240,7 +240,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
 
             <section aria-labelledby="agent-voice">
               <h2 id="agent-voice">{t('เสียงและภาษา')}</h2>
-              <div className="field-pair">
+              <div className="field-pair" data-tour="agent-voice">
                 <label className="field">
                   {t('เสียงพูด')}
                   <select value={values.voice} onChange={(event) => change({ voice: event.target.value })}>
@@ -374,7 +374,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
               {t('บันทึกแบบร่าง')}
             </button>
           )}
-          <button type="submit" className="button primary">
+          <button type="submit" className="button primary" data-tour="agent-publish">
             {published ? t('บันทึก') : t('เผยแพร่')}
           </button>
         </div>

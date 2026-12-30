@@ -67,7 +67,7 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
   return (
     <form className="dial-form" onSubmit={handleSubmit} noValidate>
       <div className="dial-setup">
-        <fieldset className="dial-agents" disabled={Boolean(live && !live.result)}>
+        <fieldset className="dial-agents" data-tour="call-agent" disabled={Boolean(live && !live.result)}>
           <legend>{t('ให้ใครโทร')}</legend>
           {agents.map((item) => (
             <label key={item.id} className={`dial-agent ${getAgentTone(item.id)}`}>
@@ -168,7 +168,7 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
           ) : (
             <>
               <p className="dial-from">{callerNumber ? t`โทรจาก ${callerNumber}` : t('ยังไม่มีเบอร์โทรออก')}</p>
-              <label className="dial-number">
+              <label className="dial-number" data-tour="call-phone">
                 <span className="visually-hidden">{t('เบอร์ปลายทาง')}</span>
                 <input
                   ref={phoneInput}
@@ -197,7 +197,7 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
                   ⌫
                 </button>
               </div>
-              <button type="submit" className="button primary dial-call" disabled={Boolean(blockedReason)} aria-describedby="call-blocked">
+              <button type="submit" className="button primary dial-call" data-tour="call-start" disabled={Boolean(blockedReason)} aria-describedby="call-blocked">
                 <NavIcon name="phone" />
                 {t('เริ่มโทร')}
               </button>

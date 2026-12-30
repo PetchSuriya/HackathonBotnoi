@@ -87,7 +87,7 @@ export function Knowledge() {
               <h1>{t('สมองของ Agent')}</h1>
               <p className="muted">{t('Agent จะตอบคำถามลูกค้าจากเอกสารในชุดที่ผูกไว้')}</p>
             </div>
-            <button type="button" className="button primary" onClick={() => setDialog('create')}>
+            <button type="button" className="button primary" data-tour="new-set" onClick={() => setDialog('create')}>
               {t('+ สร้างชุดความรู้')}
             </button>
           </div>
@@ -149,7 +149,7 @@ export function Knowledge() {
                 ) : (
                   <p className="route-warning">{t('ยังไม่มี Agent ใช้ เอกสารชุดนี้จึงยังไม่ถูกใช้ตอบคำถาม')}</p>
                 )}
-                <button type="button" className="button" onClick={() => setDialog('bind')}>
+                <button type="button" className="button" data-tour="bind-agent" onClick={() => setDialog('bind')}>
                   {selected.agents.length ? t('เลือก Agent') : t('+ ผูก Agent')}
                 </button>
                 <h3>{t('พื้นที่รวมทุกชุด')}</h3>

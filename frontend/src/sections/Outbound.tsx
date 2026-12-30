@@ -7,6 +7,7 @@ import { ResultLabel } from '../components/ResultLabel'
 import { callNext, campaignName, loadCampaigns, saveCampaigns } from '../data/campaigns'
 import type { Campaign } from '../data/campaigns'
 import { formatDuration } from '../data/dashboard'
+import { markStep } from '../data/guide'
 import { RECENT_CALLS, RING_SECONDS, TALK_SECONDS, maskPhone } from '../data/outbound'
 import type { LiveCall } from '../data/outbound'
 import { loadNumbers } from '../data/telephony'
@@ -56,6 +57,7 @@ export function Outbound() {
   const endCall = (call: LiveCall, result: NonNullable<LiveCall['result']>) => {
     const seconds = Math.max(0, call.seconds)
     setLive({ ...call, seconds, result })
+    markStep('call')
     setCalls((latest) => [{ id: call.id, phone: call.phone, agent: call.agent, time: t('เมื่อสักครู่'), status: result, seconds }, ...latest])
   }
 

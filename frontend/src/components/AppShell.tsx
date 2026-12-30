@@ -4,6 +4,7 @@ import { NavIcon } from './Icons'
 import { Sidebar } from './Sidebar'
 import type { Mode, PageName } from './Sidebar'
 import { Logo } from './Logo'
+import { Tour } from './Tour'
 import { t } from '../i18n'
 
 interface AppShellProps {
@@ -58,6 +59,7 @@ export function AppShell({ mode = 'voice', page, width, children }: AppShellProp
         <main className={width ? `container ${width}` : 'container'}>{typeof children === 'function' ? children(setNotice) : children}</main>
       </div>
 
+      <Tour />
       <p className={notice ? 'toast' : undefined} role="status">
         {notice}
         {notice && (

@@ -9,6 +9,7 @@ import { KpiCard } from '../components/KpiCard'
 import { RecentCalls } from '../components/RecentCalls'
 import { Select } from '../components/Select'
 import { ShareCard } from '../components/ShareCard'
+import { StartGuide } from '../components/StartGuide'
 import { getCalls } from '../data/analysis'
 import type { Call } from '../data/analysis'
 import {
@@ -146,6 +147,8 @@ export function Dashboard() {
   return (
     <AppShell page="Dashboard" width="full">
       <DashboardHero rate={rate} change={rateChange} total={current.total} busiest={findBusiestDay(hourCounts)} tips={tips} />
+
+      <StartGuide />
 
       <div className="filters">
         <div className="row">

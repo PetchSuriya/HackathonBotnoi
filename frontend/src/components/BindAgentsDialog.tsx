@@ -24,7 +24,7 @@ export function BindAgentsDialog({ target, hint, names, initial, onCancel, onSav
           onSave(names.filter((agent) => selected.includes(agent)))
         }}
       >
-        <fieldset>
+        <fieldset data-tour="bind-list">
           <legend className="bind-legend muted">{hint}</legend>
           {names.map((agent) => (
             <label key={agent} className="start-option">

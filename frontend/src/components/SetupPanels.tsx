@@ -37,7 +37,7 @@ export function BotnoiNumberSetup({ freeNumbers, onAdd }: BotnoiNumberProps) {
       <ol className="setup-steps">
         <li>
           <h3>{t('เลือกเบอร์ที่ว่าง')}</h3>
-          <div className="free-sims" role="radiogroup" aria-label={t('เบอร์ที่ว่าง')}>
+          <div className="free-sims" data-tour="number-free" role="radiogroup" aria-label={t('เบอร์ที่ว่าง')}>
             {freeNumbers.map((item) => (
               <label key={item}>
                 <input type="radio" name="free-number" className="visually-hidden" checked={item === number} onChange={() => setPicked(item)} />
@@ -47,11 +47,11 @@ export function BotnoiNumberSetup({ freeNumbers, onAdd }: BotnoiNumberProps) {
             ))}
           </div>
         </li>
-        <li>
+        <li data-tour="number-agent">
           <h3>{t('ให้ใครรับสายเบอร์นี้')}</h3>
           <Select label="Agent" options={agents} value={agent} onChange={setAgent} />
         </li>
-        <li>
+        <li data-tour="number-outbound">
           <h3>
             {t('ใช้โทรหาลูกค้าด้วยไหม')} <span className="muted">{t('(ไม่บังคับ)')}</span>
           </h3>
@@ -60,7 +60,7 @@ export function BotnoiNumberSetup({ freeNumbers, onAdd }: BotnoiNumberProps) {
       </ol>
       <div className="new-sim-result">
         <SimCard key={number} number={number} agent={agent} outbound={outbound} />
-        <button type="submit" className="button primary">
+        <button type="submit" className="button primary" data-tour="number-start">
           {t`เริ่มใช้ ${number}`}
         </button>
       </div>

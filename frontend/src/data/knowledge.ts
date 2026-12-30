@@ -30,7 +30,7 @@ export interface KnowledgeSet {
 /** ไฟล์ตัวอย่างที่ค้างสถานะกำลังประมวลผลไว้ให้เห็น */
 export const DEMO_PROCESSING_FILE = 'prices'
 
-const INITIAL_SETS: KnowledgeSet[] = [
+export const INITIAL_SETS: KnowledgeSet[] = [
   {
     id: 'products',
     name: t('คู่มือสินค้า'),

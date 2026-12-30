@@ -26,7 +26,7 @@ export function CreateSetDialog({ existingNames, onCancel, onCreate }: CreateSet
   return (
     <Dialog title={t('สร้างชุดความรู้')} onClose={onCancel}>
       <form onSubmit={handleSubmit} noValidate>
-        <label className="field">
+        <label className="field" data-tour="set-name">
           {t('ชื่อชุดความรู้')}
           <input
             ref={input}

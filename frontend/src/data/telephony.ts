@@ -36,7 +36,7 @@ export interface PhoneNumber {
   outbound: boolean
 }
 
-const INITIAL_NUMBERS: PhoneNumber[] = PHONE_LINES.map((line, index) => ({
+export const INITIAL_NUMBERS: PhoneNumber[] = PHONE_LINES.map((line, index) => ({
   number: line.label,
   agent: line.agent,
   outbound: index === 0,

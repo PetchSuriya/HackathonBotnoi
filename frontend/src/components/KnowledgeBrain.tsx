@@ -113,7 +113,7 @@ export function KnowledgeBrain({ sets, selected, fed, busy, rejected, onSelect, 
             ))}
           </div>
         </div>
-        <label className="button primary brain-feed">
+        <label className="button primary brain-feed" data-tour="feed-file">
           <input
             type="file"
             className="visually-hidden"

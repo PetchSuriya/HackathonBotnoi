@@ -721,6 +721,77 @@ section.cta { max-width: none; padding-block: clamp(48px, 6vw, 80px) 0; backgrou
 .dash-says p { font-weight: 500; }
 .dash-says .text-button { min-height: 36px; font-size: 0.9rem; }
 .dash-says::after { content: ''; position: absolute; top: calc(50% - 7px); right: -7px; width: 14px; height: 14px; background: var(--paper); rotate: 45deg; }
+/* คู่มือเริ่มต้น: ซ้ายเป็นรายการขั้น ขวาเป็นวิธีทำ จอแคบกางใต้ขั้นที่เลือก */
+.start-guide { container-type: inline-size; margin-bottom: 20px; padding: 14px 24px; border: 1px solid var(--line); border-radius: 28px; background: var(--bg); }
+.start-guide.open { padding-block: 22px 16px; }
+.guide-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+.guide-head > :first-child { flex: 1 1 260px; }
+.dashboard .guide-head h2 { font-size: 1.15rem; }
+.open .guide-head h2 { font-size: 1.3rem; }
+.guide-count { display: flex; align-items: center; gap: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.guide-bars { display: flex; gap: 4px; }
+.guide-bars i { width: 22px; height: 8px; border-radius: 999px; background: var(--raised); }
+.guide-bars .done { background: var(--good); }
+#guide-steps:not([hidden]) { position: relative; display: grid; gap: 4px; margin-top: 16px; }
+.guide-step { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 14px 8px 8px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--text); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.guide-step:hover { background: var(--surface); }
+.guide-step[aria-expanded='true'] { border-color: var(--line); background: var(--raised); }
+.guide-dot { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 2px solid var(--mid); border-radius: 50%; background: var(--bg); font-variant-numeric: tabular-nums; }
+[aria-expanded='true'] > .guide-dot { border-color: var(--accent); color: var(--accent); }
+.done > .guide-dot { border-color: transparent; background: color-mix(in srgb, var(--good) 20%, var(--bg)); color: color-mix(in srgb, var(--good) 75%, var(--text)); }
+.guide-dot svg { width: 20px; height: 20px; }
+.guide-detail:not([hidden]) { display: flex; gap: 24px; padding: 14px 8px 20px; }
+.guide-detail > div { flex: 1; min-width: 0; }
+.guide-icon { display: none; }
+.guide-detail h3 { display: none; }
+.guide-detail ol { display: grid; gap: 10px; margin: 14px 0 20px; counter-reset: action; }
+.guide-detail li { position: relative; padding-left: 34px; line-height: 1.9; counter-increment: action; }
+.guide-detail li::before { content: counter(action); position: absolute; top: 0.2em; left: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--raised); color: var(--accent); font-size: 0.875rem; font-weight: 700; line-height: 1; }
+/* หน้าตาคล้ายปุ่มจริงที่ต้องมองหา แต่กดไม่ได้ จึงเป็นเหลี่ยมมนไม่ใช่เม็ดยา */
+.guide-key { display: inline-block; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-weight: 500; line-height: 1.7; }
+.guide-chat { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.95rem; }
+.guide-chat a { color: var(--accent); font-weight: 500; }
+.guide-chat a:hover { text-decoration: underline; }
+/* ทัวร์: วงสว่างรอบปุ่มจริง ส่วนอื่นมืดลงแต่ยังกดได้ */
+.tour { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: var(--text); pointer-events: none; }
+.tour-ring { position: absolute; top: 0; left: 0; border-radius: 20px; outline: 3px solid var(--voice); box-shadow: 0 0 0 200vmax rgb(12 28 46 / 0.5); }
+.dialog .tour-ring { box-shadow: 0 0 0 7px color-mix(in srgb, var(--voice) 30%, transparent); }
+.tour-bubble { position: absolute; top: 0; left: 0; width: min(330px, calc(100vw - 24px)); padding: 16px 20px 14px; border: 1px solid var(--edge); border-radius: 20px; background: var(--paper); box-shadow: 0 16px 40px rgb(var(--shade) / calc(0.3 * var(--shade-strength))); pointer-events: auto; }
+.tour-bubble::after { content: ''; position: absolute; width: 16px; height: 16px; background: inherit; rotate: 45deg; }
+.tour-bubble[data-side='bottom']::after { top: -8px; left: calc(var(--arrow-x) - 8px); }
+.tour-bubble[data-side='top']::after { bottom: -8px; left: calc(var(--arrow-x) - 8px); }
+.tour-bubble[data-side='right']::after { left: -8px; top: calc(var(--arrow-y) - 8px); }
+.tour-bubble[data-side='left']::after { right: -8px; top: calc(var(--arrow-y) - 8px); }
+.tour-bubble:is([data-side='none'], .floating)::after { display: none; }
+/* อยู่หน้าอื่นหรือจบแล้ว: ลอยมุมล่าง เว้นที่ให้ข้อความแจ้งเตือน */
+.tour-bubble.floating { inset: auto 24px 96px auto; translate: none !important; }
+.tour-step { color: var(--accent); font-size: 0.9rem; font-weight: 500; }
+.tour-text { margin: 4px 0 12px; font-weight: 500; line-height: 1.8; }
+.tour-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 16px; }
+.tour-actions > :first-child { margin-right: auto; }
+.tour-actions .button { padding: 7px 20px; }
+@media (max-width: 720px) {
+  .tour-bubble.floating { right: 12px; }
+  /* กล่องอยู่ล่างจอ เว้นที่ให้เลื่อนปุ่มบันทึกขึ้นมากดได้ */
+  .dialog:has(> .tour) { padding-bottom: 220px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-ring { animation: tour-pulse 0.9s ease-in-out 3; }
+}
+@keyframes tour-pulse { 50% { outline-offset: 6px; } }
+@container (min-width: 720px) {
+  #guide-steps:not([hidden]) { grid-template: repeat(5, auto) / minmax(220px, 280px) minmax(0, 1fr); column-gap: 24px; }
+  #guide-steps > li { display: contents; }
+  .guide-step { grid-column: 1; }
+  .guide-detail:not([hidden]) { grid-area: 1 / 2 / -1; align-items: center; gap: 32px; padding: 22px 28px; border-radius: 22px; background: linear-gradient(120deg, var(--surface), var(--raised)); }
+  .dashboard .guide-detail h3 { display: block; margin: 0; font-size: 1.2rem; }
+  .guide-detail li::before, .guide-key { background: var(--paper); }
+  .guide-detail ol { margin-block: 12px 18px; }
+}
+@container (min-width: 940px) {
+  .guide-icon { order: 1; flex: none; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; background: color-mix(in srgb, var(--voice) 20%, var(--paper)); color: var(--accent); }
+  .guide-icon svg { width: 60px; height: 60px; }
+}
 .dash-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
 .kpis, .shares { grid-column: 1 / -1; }
 .dash-card, .kpi-card { min-width: 0; border: 1px solid var(--line); border-radius: 24px; background: var(--bg); }

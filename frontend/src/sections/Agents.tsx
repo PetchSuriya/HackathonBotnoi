@@ -66,7 +66,7 @@ export function Agents() {
                     : t('ยังไม่มีตัวไหนพร้อมทำงาน')}
                 </p>
               </div>
-              <button ref={createButton} type="button" className="button primary" onClick={openCreate}>
+              <button ref={createButton} type="button" className="button primary" data-tour="create-agent" onClick={openCreate}>
                 {t('+ สร้าง Agent')}
               </button>
             </div>

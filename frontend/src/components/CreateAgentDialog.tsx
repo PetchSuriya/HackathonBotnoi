@@ -40,7 +40,7 @@ export function CreateAgentDialog({ initialStart = START_OPTIONS[0].id, existing
   return (
     <Dialog title={t('สร้าง Agent ใหม่ · เริ่มยังไงดี?')} onClose={onCancel}>
       <form onSubmit={handleSubmit} noValidate>
-        <fieldset>
+        <fieldset data-tour="agent-ways">
           <legend className="visually-hidden">{t('วิธีเริ่มสร้าง')}</legend>
           {START_OPTIONS.map((option) => (
             <Fragment key={option.id}>
@@ -63,7 +63,7 @@ export function CreateAgentDialog({ initialStart = START_OPTIONS[0].id, existing
           ))}
         </fieldset>
 
-        <label className="field">
+        <label className="field" data-tour="agent-name">
           {t('ชื่อ Agent')}
           <input
             ref={nameInput}

@@ -96,7 +96,7 @@ export const draftFromDescription = (description: string): StartText => ({
 const DEFAULTS = { voice: VOICES[0], speed: t('ปกติ'), language: t('ไทย') }
 const callsToday = (agent: string) => summarize({ agent, source: ALL }, 1).total
 
-const INITIAL_AGENTS: Agent[] = [
+export const INITIAL_AGENTS: Agent[] = [
   {
     ...DEFAULTS,
     ...TEMPLATE_TEXTS[t('นัดหมาย')],
