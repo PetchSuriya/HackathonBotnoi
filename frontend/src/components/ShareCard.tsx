@@ -1,4 +1,5 @@
 import { useSeen } from './motion'
+import { t } from '../i18n'
 
 interface SharePart {
   label: string
@@ -27,7 +28,7 @@ export function ShareCard({ title, parts }: { title: string; parts: SharePart[] 
             <i className={part.color} />
             <span>{part.label}</span>
             <strong>{percents[i]}%</strong>
-            <span className="muted">{part.value.toLocaleString()} สาย</span>
+            <span className="muted">{t`${part.value.toLocaleString()} สาย`}</span>
           </li>
         ))}
       </ul>

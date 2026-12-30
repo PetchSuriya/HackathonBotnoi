@@ -1,5 +1,6 @@
 // ข้อมูลจำลองของหน้าบัญชี · Developers
 import { parsePhone } from './outbound'
+import { t } from '../i18n'
 
 // TODO: เปลี่ยน base URL, path และตัวอย่างโค้ดให้ตรงกับ API Documentation จริง
 export const BASE_URL = 'https://api.example.com/v1'
@@ -12,9 +13,9 @@ export const LANGUAGES = [
 export type LanguageId = (typeof LANGUAGES)[number]['id']
 
 export const ENDPOINTS = [
-  { id: 'call', label: 'สั่งให้ Agent โทรออก', method: 'POST', path: '/calls' },
-  { id: 'agents', label: 'ดูรายชื่อ Agent', method: 'GET', path: '/agents' },
-  { id: 'result', label: 'ดูผลของสาย', method: 'GET', path: '/calls/{id}' },
+  { id: 'call', label: t('สั่งให้ Agent โทรออก'), method: 'POST', path: '/calls' },
+  { id: 'agents', label: t('ดูรายชื่อ Agent'), method: 'GET', path: '/agents' },
+  { id: 'result', label: t('ดูผลของสาย'), method: 'GET', path: '/calls/{id}' },
 ] as const
 export type EndpointId = (typeof ENDPOINTS)[number]['id']
 
@@ -116,15 +117,15 @@ export function sendDemoRequest(endpoint: EndpointId, values: RequestValues, has
 }
 
 const STATUS_TEXTS: Record<number, { title: string; help: string }> = {
-  200: { title: 'สำเร็จ', help: 'API ส่งข้อมูลกลับมาครบ ไม่ต้องทำอะไรเพิ่ม' },
-  201: { title: 'สร้างสายแล้ว', help: 'รับคำสั่งแล้วและกำลังโทรหาลูกค้า ใช้ id ที่ได้ไปดูผลของสายต่อ' },
-  400: { title: 'ข้อมูลไม่ถูกต้อง', help: 'ตรวจค่าที่ส่ง: เบอร์ต้องเป็นเบอร์ไทยที่ครบทุกหลัก และ agentId ต้องเป็น Agent ที่เผยแพร่แล้ว' },
-  401: { title: 'ไม่มี key หรือ key ใช้ไม่ได้', help: 'ใส่ API key ใน header ชื่อ Authorization และดูว่า key ยังไม่ถูกลบ' },
-  404: { title: 'ไม่พบข้อมูลนี้', help: 'ตรวจรหัสที่อยู่ท้าย URL เช่น รหัสสาย ว่าพิมพ์ถูกและเป็นของบัญชีนี้' },
+  200: { title: t('สำเร็จ'), help: t('API ส่งข้อมูลกลับมาครบ ไม่ต้องทำอะไรเพิ่ม') },
+  201: { title: t('สร้างสายแล้ว'), help: t('รับคำสั่งแล้วและกำลังโทรหาลูกค้า ใช้ id ที่ได้ไปดูผลของสายต่อ') },
+  400: { title: t('ข้อมูลไม่ถูกต้อง'), help: t('ตรวจค่าที่ส่ง: เบอร์ต้องเป็นเบอร์ไทยที่ครบทุกหลัก และ agentId ต้องเป็น Agent ที่เผยแพร่แล้ว') },
+  401: { title: t('ไม่มี key หรือ key ใช้ไม่ได้'), help: t('ใส่ API key ใน header ชื่อ Authorization และดูว่า key ยังไม่ถูกลบ') },
+  404: { title: t('ไม่พบข้อมูลนี้'), help: t('ตรวจรหัสที่อยู่ท้าย URL เช่น รหัสสาย ว่าพิมพ์ถูกและเป็นของบัญชีนี้') },
 }
 /** แปล status code เป็นภาษาคน พร้อมวิธีแก้ */
 export const describeStatus = (status: number) =>
-  STATUS_TEXTS[status] ?? { title: status < 400 ? 'สำเร็จ' : 'ผิดพลาด', help: 'ดูรายละเอียดใน API reference' }
+  STATUS_TEXTS[status] ?? { title: status < 400 ? t('สำเร็จ') : t('ผิดพลาด'), help: t('ดูรายละเอียดใน API reference') }
 
 export const DOCS = ['API reference', 'Getting started', 'Call from the browser']
 
@@ -138,11 +139,11 @@ export interface ApiKey {
 }
 
 export const INITIAL_KEYS: ApiKey[] = [
-  { id: 'server', name: 'เซิร์ฟเวอร์หลัก', prefix: 'demo_7f3a', created: '12 พ.ย. 2569', lastUsed: '30 พ.ย. 19:46' },
+  { id: 'server', name: t('เซิร์ฟเวอร์หลัก'), prefix: 'demo_7f3a', created: t('12 พ.ย. 2569'), lastUsed: t('30 พ.ย. 19:46') },
 ]
 
 /** token ของหน้าเว็บนี้ ใช้กับระบบจริงไม่ได้ */
-export const ACCESS_TOKEN = { value: 'demo_session_token', expires: '30 พ.ย. 2569 20:46' }
+export const ACCESS_TOKEN = { value: 'demo_session_token', expires: t('30 พ.ย. 2569 20:46') }
 
 /** key จำลอง ใช้กับระบบจริงไม่ได้ */
 export const createDemoKey = () => `demo_${crypto.randomUUID().replaceAll('-', '')}`
@@ -157,11 +158,11 @@ export interface RequestEntry {
 }
 
 export const REQUESTS: RequestEntry[] = [
-  { id: 1, time: '30 พ.ย. 19:46:12', method: 'POST', path: '/calls', status: 201, milliseconds: 184 },
-  { id: 2, time: '30 พ.ย. 19:45:58', method: 'GET', path: '/agents', status: 200, milliseconds: 62 },
-  { id: 3, time: '30 พ.ย. 19:41:30', method: 'POST', path: '/calls', status: 400, milliseconds: 41 },
-  { id: 4, time: '30 พ.ย. 19:38:07', method: 'GET', path: '/calls/a1024', status: 200, milliseconds: 75 },
-  { id: 5, time: '30 พ.ย. 19:22:44', method: 'GET', path: '/calls/a0999', status: 404, milliseconds: 38 },
-  { id: 6, time: '30 พ.ย. 18:57:19', method: 'POST', path: '/calls', status: 201, milliseconds: 201 },
-  { id: 7, time: '30 พ.ย. 18:56:50', method: 'POST', path: '/calls', status: 401, milliseconds: 22 },
+  { id: 1, time: t('30 พ.ย. 19:46:12'), method: 'POST', path: '/calls', status: 201, milliseconds: 184 },
+  { id: 2, time: t('30 พ.ย. 19:45:58'), method: 'GET', path: '/agents', status: 200, milliseconds: 62 },
+  { id: 3, time: t('30 พ.ย. 19:41:30'), method: 'POST', path: '/calls', status: 400, milliseconds: 41 },
+  { id: 4, time: t('30 พ.ย. 19:38:07'), method: 'GET', path: '/calls/a1024', status: 200, milliseconds: 75 },
+  { id: 5, time: t('30 พ.ย. 19:22:44'), method: 'GET', path: '/calls/a0999', status: 404, milliseconds: 38 },
+  { id: 6, time: t('30 พ.ย. 18:57:19'), method: 'POST', path: '/calls', status: 201, milliseconds: 201 },
+  { id: 7, time: t('30 พ.ย. 18:56:50'), method: 'POST', path: '/calls', status: 401, milliseconds: 22 },
 ]

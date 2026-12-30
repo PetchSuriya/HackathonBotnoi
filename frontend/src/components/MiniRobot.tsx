@@ -1,6 +1,7 @@
 import type { AgentLook } from '../data/agents'
 import { useLookAtPointer } from './motion'
 import { DEFAULT_SHELL, ROBOT_LOOKS } from './robotLooks'
+import { t } from '../i18n'
 
 /** ตัวหุ่นยนต์จากโลโก้แบบจิบิ หัวโต ตัวเล็ก ตากลมโต ใช้ทุกหน้าที่มีหุ่นยนต์ตัวนี้ ใส่ look เมื่อเป็น Agent ที่มีหน้าที่ */
 export function RobotFigure({ look }: { look?: AgentLook }) {
@@ -99,7 +100,7 @@ export function MiniRobot({ speaker, onClick }: MiniRobotProps) {
       ref={robot}
       type="button"
       className={speaker ? `mini-robot ${speaker}` : 'mini-robot'}
-      aria-label={speaker ? 'หยุดบทสนทนาตัวอย่าง' : 'ให้หุ่นยนต์เริ่มบทสนทนาตัวอย่าง'}
+      aria-label={speaker ? t('หยุดบทสนทนาตัวอย่าง') : t('ให้หุ่นยนต์เริ่มบทสนทนาตัวอย่าง')}
       onClick={onClick}
     >
       <RobotFigure />

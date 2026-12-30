@@ -1,5 +1,6 @@
 import { formatSize } from '../data/knowledge'
 import type { KnowledgeFile } from '../data/knowledge'
+import { t } from '../i18n'
 
 const getType = (name: string) => name.slice(name.lastIndexOf('.') + 1).toLowerCase()
 
@@ -13,7 +14,7 @@ export function FilePages({ files, onDelete }: FilePagesProps) {
   return (
     <ul className="pages">
       {files.map((file) => {
-        const ready = file.status === 'พร้อมใช้'
+        const ready = file.status === t('พร้อมใช้')
         return (
           <li key={file.id} className={ready ? 'page' : 'page reading'}>
             <span className={`page-type ${getType(file.name)}`}>{getType(file.name)}</span>
@@ -22,10 +23,10 @@ export function FilePages({ files, onDelete }: FilePagesProps) {
             <div className="page-foot">
               <span className={`result ${ready ? 'success' : 'draft'}`}>
                 <i />
-                {ready ? file.status : 'กำลังอ่าน'}
+                {ready ? file.status : t('กำลังอ่าน')}
               </span>
-              <button type="button" className="text-button" aria-label={`ลบ ${file.name}`} onClick={() => onDelete(file)}>
-                ลบ
+              <button type="button" className="text-button" aria-label={t`ลบ ${file.name}`} onClick={() => onDelete(file)}>
+                {t('ลบ')}
               </button>
             </div>
           </li>

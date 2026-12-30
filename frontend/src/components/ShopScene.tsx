@@ -2,6 +2,7 @@ import type { ChatChannelId } from '../data/chatChannels'
 import { GREETINGS } from '../data/chatbots'
 import type { ChatAgent } from '../data/chatbots'
 import { NavIcon } from './Icons'
+import { t } from '../i18n'
 
 interface ShopSceneProps {
   channelId: ChatChannelId
@@ -20,16 +21,16 @@ export function ShopScene({ channelId, bot, account, state }: ShopSceneProps) {
       <NavIcon name="agents" />
     </span>
   )
-  const label = channelId === 'line' ? `ตัวอย่างห้องแชท LINE ของ ${account}` : `ตัวอย่างหน้าเว็บ ${account} ที่มีปุ่มแชทมุมขวาล่าง`
+  const label = channelId === 'line' ? t`ตัวอย่างห้องแชท LINE ของ ${account}` : t`ตัวอย่างหน้าเว็บ ${account} ที่มีปุ่มแชทมุมขวาล่าง`
   return (
-    <div className={`shop-scene ${channelId} ${state}`} role="img" aria-label={`${label} บอททักว่า ${greeting}`}>
+    <div className={`shop-scene ${channelId} ${state}`} role="img" aria-label={t`${label} บอททักว่า ${greeting}`}>
       {channelId === 'line' ? (
         <div className="shop-line">
           <p className="shop-line-top">
             <b>‹</b>
             <strong>{account}</strong>
           </p>
-          <p className="shop-line-day">วันนี้</p>
+          <p className="shop-line-day">{t('วันนี้')}</p>
           <div className="shop-line-row">
             {face}
             <div>

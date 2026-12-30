@@ -1,6 +1,7 @@
 import { RESULTS, RESULT_COLORS } from '../data/analysis'
 import type { Call } from '../data/analysis'
 import { ALL } from '../data/dashboard'
+import { t } from '../i18n'
 
 interface ResultTabsProps {
   calls: Call[]
@@ -19,7 +20,7 @@ export function ResultTabs({ calls, value, onChange }: ResultTabsProps) {
     })),
   ]
   return (
-    <div className="result-tabs" role="group" aria-label="กรองตามผลการโทร">
+    <div className="result-tabs" role="group" aria-label={t('กรองตามผลการโทร')}>
       {tabs.map((tab) => (
         <button key={tab.label} type="button" className={tab.color} aria-pressed={tab.label === value} onClick={() => onChange(tab.label)}>
           {tab.label}

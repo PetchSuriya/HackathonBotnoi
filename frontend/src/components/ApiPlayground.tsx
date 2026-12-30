@@ -6,6 +6,7 @@ import { CopyButton } from './CopyButton'
 import { PlayIcon } from './Icons'
 import { Waveform } from './Waveform'
 import { useSeen } from './motion'
+import { t } from '../i18n'
 
 type Stage = 'idle' | 'sending' | 'ringing' | 'talking' | 'ended'
 
@@ -17,18 +18,18 @@ const NEXT: Partial<Record<Stage, { stage: Stage; after: number }>> = {
 }
 
 const PHONE_STATUS: Record<Stage, string> = {
-  idle: 'รอสาย',
-  sending: 'รอสาย',
-  ringing: 'สายเข้า',
-  talking: 'กำลังคุย',
-  ended: 'จบสายแล้ว',
+  idle: t('รอสาย'),
+  sending: t('รอสาย'),
+  ringing: t('สายเข้า'),
+  talking: t('กำลังคุย'),
+  ended: t('จบสายแล้ว'),
 }
 
 const STEPS: { stage: Stage; label: string }[] = [
-  { stage: 'sending', label: 'ส่ง request' },
-  { stage: 'ringing', label: 'โทรศัพท์ดัง' },
-  { stage: 'talking', label: 'กำลังคุย' },
-  { stage: 'ended', label: 'จบสาย' },
+  { stage: 'sending', label: t('ส่ง request') },
+  { stage: 'ringing', label: t('โทรศัพท์ดัง') },
+  { stage: 'talking', label: t('กำลังคุย') },
+  { stage: 'ended', label: t('จบสาย') },
 ]
 
 /** ค่าที่เน้นทั้งในโค้ดและในคำพูดของบอท ให้เห็นว่าเป็นข้อมูลเดียวกัน */
@@ -69,10 +70,10 @@ export function ApiPlayground() {
     <div ref={ref} className={`playground ${stage}`}>
       <div className="code-window">
         <div className="code-tabs">
-          <ChoiceGroup label="ภาษา" options={CODE_SAMPLES} value={language} onChange={setLanguage} />
-          <CopyButton key={language} text={sample.code} subject={`โค้ด ${sample.label}`} />
+          <ChoiceGroup label={t('ภาษา')} options={CODE_SAMPLES} value={language} onChange={setLanguage} />
+          <CopyButton key={language} text={sample.code} subject={t`โค้ด ${sample.label}`} />
         </div>
-        <pre tabIndex={0} role="region" aria-label={`โค้ด ${sample.label}`}>
+        <pre tabIndex={0} role="region" aria-label={t`โค้ด ${sample.label}`}>
           <code key={language}>
             <CodeText code={sample.code} mark={ORDER_ID} />
           </code>
@@ -80,7 +81,7 @@ export function ApiPlayground() {
         <div className="code-run">
           <button type="button" className="button primary" disabled={stage === 'sending'} onClick={send}>
             <PlayIcon />
-            {stage === 'idle' ? 'ลองส่ง request' : stage === 'sending' ? 'กำลังส่ง…' : 'ส่งอีกครั้ง'}
+            {stage === 'idle' ? t('ลองส่ง request') : stage === 'sending' ? t('กำลังส่ง…') : t('ส่งอีกครั้ง')}
           </button>
           <p role="status">
             {hasResponse ? (
@@ -110,18 +111,18 @@ export function ApiPlayground() {
         <div className="phone-caller">
           <img src="/favicon.svg" alt="" width="64" height="64" />
         </div>
-        <b>น้องบอทน้อย</b>
+        <b>{t('น้องบอทน้อย')}</b>
         <div key={answered ? 'call' : stage} className="phone-body">
           {answered ? (
             <>
               <Waveform bars={22} active={stage === 'talking'} />
               <p className="bubble">
-                สวัสดีค่ะ คำสั่งซื้อ <mark>{ORDER_ID}</mark> จัด{'\u2060'}ส่งแล้วนะคะ
+                {t('สวัสดีค่ะ คำสั่งซื้อ')} <mark>{ORDER_ID}</mark> {t`จัด${'\u2060'}ส่งแล้วนะคะ`}
               </p>
-              <p className="bubble mine">ขอบคุณครับ</p>
+              <p className="bubble mine">{t('ขอบคุณครับ')}</p>
             </>
           ) : (
-            <p>{stage === 'ringing' ? `เรื่องคำสั่งซื้อ ${ORDER_ID}` : 'โทรศัพท์ลูกค้า'}</p>
+            <p>{stage === 'ringing' ? t`เรื่องคำสั่งซื้อ ${ORDER_ID}` : t('โทรศัพท์ลูกค้า')}</p>
           )}
         </div>
       </div>

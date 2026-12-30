@@ -6,6 +6,7 @@ import { CampaignForm } from './CampaignForm'
 import { DeleteDialog } from './DeleteDialog'
 import { NavIcon } from './Icons'
 import { RobotFigure } from './MiniRobot'
+import { t } from '../i18n'
 
 const COLORS: Record<CampaignStatus, string> = { draft: 'draft', scheduled: 'second', running: 'total', paused: 'failed', done: 'success' }
 
@@ -40,9 +41,9 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
     onChange(isNew ? [saved, ...campaigns] : campaigns.map((item) => (item.id === saved.id ? saved : item)))
     setEditing(null)
     const name = campaignName(saved)
-    if (status === 'draft') notify(`บันทึกร่าง “${name}” แล้ว`)
-    else if (status === 'scheduled') notify(`ตั้งเวลา “${name}” แล้ว (จำลอง ไม่ได้โทรจริง)`)
-    else notify(`“${name}” เริ่มโทรแล้ว (จำลองแบบเร่งเวลา ไม่ได้โทรจริง)`)
+    if (status === 'draft') notify(t`บันทึกร่าง “${name}” แล้ว`)
+    else if (status === 'scheduled') notify(t`ตั้งเวลา “${name}” แล้ว (จำลอง ไม่ได้โทรจริง)`)
+    else notify(t`“${name}” เริ่มโทรแล้ว (จำลองแบบเร่งเวลา ไม่ได้โทรจริง)`)
   }
 
   const setStatus = (campaign: Campaign, status: CampaignStatus) =>
@@ -52,13 +53,13 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
     <div className="campaigns">
       <div className="row between">
         <p className="muted">
-          โทรหาลูกค้าหลายคนในครั้งเดียว <span className="tag">ฟีเจอร์ของ Growth</span> บัญชีตัวอย่างลองใช้ได้{' '}
+          {t('โทรหาลูกค้าหลายคนในครั้งเดียว')} <span className="tag">{t('ฟีเจอร์ของ Growth')}</span> {t('บัญชีตัวอย่างลองใช้ได้ ')}
           <a className="crumb" href="/billing.html">
-            ดูแพ็กเกจ →
+            {t('ดูแพ็กเกจ →')}
           </a>
         </p>
         <button type="button" className="button primary" onClick={openNew}>
-          + สร้างแคมเปญ
+          {t('+ สร้างแคมเปญ')}
         </button>
       </div>
 
@@ -69,18 +70,18 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
             const { id, status, called, answered } = campaign
             const name = campaignName(campaign)
             const limit = getCallLimit(campaign)
-            const blocked = busyReason || (outboundNumbers.includes(campaign.callerNumber) ? '' : `เบอร์ ${campaign.callerNumber} ปิดโทรออกอยู่`)
+            const blocked = busyReason || (outboundNumbers.includes(campaign.callerNumber) ? '' : t`เบอร์ ${campaign.callerNumber} ปิดโทรออกอยู่`)
             return (
               <li key={id} className={COLORS[status]}>
                 <div className="campaign-top">
                   <div
                     className="campaign-ring"
                     role="meter"
-                    aria-label={`ความคืบหน้าของ ${name}`}
+                    aria-label={t`ความคืบหน้าของ ${name}`}
                     aria-valuemin={0}
                     aria-valuemax={limit}
                     aria-valuenow={called}
-                    aria-valuetext={`โทรแล้ว ${called} จาก ${limit} คน`}
+                    aria-valuetext={t`โทรแล้ว ${called} จาก ${limit} คน`}
                     style={{ '--done': `${limit ? (called / limit) * 100 : 0}%` } as CSSProperties}
                   >
                     {limit ? `${Math.round((called / limit) * 100)}%` : '–'}
@@ -95,47 +96,47 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
                 </div>
                 <dl className="campaign-numbers">
                   <div>
-                    <dt>รายชื่อ</dt>
+                    <dt>{t('รายชื่อ')}</dt>
                     <dd>{campaign.contacts.length.toLocaleString()}</dd>
                   </div>
                   <div>
-                    <dt>โทรแล้ว</dt>
+                    <dt>{t('โทรแล้ว')}</dt>
                     <dd>{called.toLocaleString()}</dd>
                   </div>
                   <div>
-                    <dt>รับสาย</dt>
+                    <dt>{t('รับสาย')}</dt>
                     <dd>{answered.toLocaleString()}</dd>
                   </div>
                 </dl>
                 <p className="campaign-fact">
                   <NavIcon name="agents" />
-                  {campaign.agent || 'ยังไม่ได้เลือก Agent'}
+                  {campaign.agent || t('ยังไม่ได้เลือก Agent')}
                 </p>
                 <p className="campaign-fact">
                   <NavIcon name="clock" />
                   {describeSchedule(campaign)}
                 </p>
-                {status === 'done' && limit < campaign.contacts.length && <p className="blocked-reason">หยุดเพราะครบงบ เหลือ {campaign.contacts.length - limit} คน</p>}
+                {status === 'done' && limit < campaign.contacts.length && <p className="blocked-reason">{t`หยุดเพราะครบงบ เหลือ ${campaign.contacts.length - limit} คน`}</p>}
                 {status === 'paused' && blocked && <p className="blocked-reason">{blocked}</p>}
                 <div className="row campaign-foot">
                   {(status === 'draft' || status === 'scheduled') && (
-                    <button type="button" className="button" aria-label={`แก้ไข ${name}`} onClick={() => setEditing(campaign)}>
-                      {status === 'draft' ? 'ทำต่อ' : 'แก้ไข'}
+                    <button type="button" className="button" aria-label={t`แก้ไข ${name}`} onClick={() => setEditing(campaign)}>
+                      {status === 'draft' ? t('ทำต่อ') : t('แก้ไข')}
                     </button>
                   )}
                   {status === 'running' && (
-                    <button type="button" className="button" aria-label={`หยุดชั่วคราว ${name}`} onClick={() => setStatus(campaign, 'paused')}>
-                      หยุดชั่วคราว
+                    <button type="button" className="button" aria-label={t`หยุดชั่วคราว ${name}`} onClick={() => setStatus(campaign, 'paused')}>
+                      {t('หยุดชั่วคราว')}
                     </button>
                   )}
                   {status === 'paused' && (
-                    <button type="button" className="button" aria-label={`โทรต่อ ${name}`} disabled={Boolean(blocked)} onClick={() => setStatus(campaign, 'running')}>
-                      โทรต่อ
+                    <button type="button" className="button" aria-label={t`โทรต่อ ${name}`} disabled={Boolean(blocked)} onClick={() => setStatus(campaign, 'running')}>
+                      {t('โทรต่อ')}
                     </button>
                   )}
                   {status !== 'running' && (
-                    <button type="button" className="text-button" aria-label={`ลบ ${name}`} onClick={() => setDeleting(campaign)}>
-                      ลบ
+                    <button type="button" className="text-button" aria-label={t`ลบ ${name}`} onClick={() => setDeleting(campaign)}>
+                      {t('ลบ')}
                     </button>
                   )}
                 </div>
@@ -147,7 +148,7 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
       ) : (
         <div className="campaign-empty">
           <RobotFigure />
-          <p>ยังไม่มีแคมเปญ กด “สร้างแคมเปญ” เพื่อเริ่ม</p>
+          <p>{t('ยังไม่มีแคมเปญ กด “สร้างแคมเปญ” เพื่อเริ่ม')}</p>
         </div>
       )}
 
@@ -165,15 +166,15 @@ export function Campaigns({ campaigns, outboundNumbers, busyReason, onChange, no
       {deleting && (
         <DeleteDialog
           name={campaignName(deleting)}
-          confirmLabel="ลบแคมเปญ"
+          confirmLabel={t('ลบแคมเปญ')}
           onCancel={() => setDeleting(null)}
           onConfirm={() => {
             onChange(campaigns.filter((item) => item.id !== deleting.id))
-            notify(`ลบ “${campaignName(deleting)}” แล้ว`)
+            notify(t`ลบ “${campaignName(deleting)}” แล้ว`)
             setDeleting(null)
           }}
         >
-          รายชื่อและผลการโทรของแคมเปญนี้จะหายไปด้วย
+          {t('รายชื่อและผลการโทรของแคมเปญนี้จะหายไปด้วย')}
         </DeleteDialog>
       )}
     </div>

@@ -15,6 +15,7 @@ import type { Role, Team } from '../data/members'
 import { TODAY } from '../data/campaigns'
 import { loadProfile } from '../data/profile'
 import { useReloadOnReturn } from '../data/storage'
+import { t } from '../i18n'
 
 /** ชื่อของผู้ใช้ที่ล็อกอินอยู่ มาจากหน้าโปรไฟล์ของฉัน */
 function loadCurrentTeam(): Team {
@@ -41,7 +42,7 @@ export function Members() {
 
   /** ทุกการเปลี่ยนแปลงลงบันทึกกิจกรรมด้วย */
   const update = (change: Partial<Team>, action: string) =>
-    setTeam({ ...team, ...change, activity: [{ id: activity.length + 1, time: 'เมื่อสักครู่', who: members[0].name, action }, ...activity] })
+    setTeam({ ...team, ...change, activity: [{ id: activity.length + 1, time: t('เมื่อสักครู่'), who: members[0].name, action }, ...activity] })
 
   const removeSelected = (action: string) => {
     update({ members: members.filter((member) => member !== selected) }, action)
@@ -50,24 +51,24 @@ export function Members() {
   }
 
   return (
-    <AppShell page="ทีมและองค์กร" mode={getLinkedMode()} width="fluid">
+    <AppShell page={t('ทีมและองค์กร')} mode={getLinkedMode()} width="fluid">
       {(notify) => (
         <>
           <p className="row muted">
-            ทีมและองค์กร <span className="tag">ข้อมูลจำลอง</span>
+            {t('ทีมและองค์กร')} <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="page-head">
-            <h1>ทีมและองค์กร</h1>
-            <p className="muted">ดูว่าใครอยู่ในทีมและทำอะไรได้บ้าง ส่วนเรื่องของคุณเองอยู่ใน “โปรไฟล์ของฉัน”</p>
+            <h1>{t('ทีมและองค์กร')}</h1>
+            <p className="muted">{t('ดูว่าใครอยู่ในทีมและทำอะไรได้บ้าง ส่วนเรื่องของคุณเองอยู่ใน “โปรไฟล์ของฉัน”')}</p>
           </div>
 
           <div className="calls-container">
             <div className="team">
-              <section aria-label="สมาชิก">
+              <section aria-label={t('สมาชิก')}>
                 <TeamTable members={members} selected={selected} workspaceName={workspace.name} onSelect={setSelectedEmail} onInvite={() => setInviting(true)} />
                 {members.length >= SEATS && (
                   <p className="setup-warning team-full">
-                    ที่นั่งเต็มแล้ว ยกเลิกคำเชิญที่ยังไม่ตอบรับ หรือเลือกแพ็กเกจที่ใหญ่ขึ้น <a href="/billing.html">ดูแพ็กเกจ</a>
+                    {t('ที่นั่งเต็มแล้ว ยกเลิกคำเชิญที่ยังไม่ตอบรับ หรือเลือกแพ็กเกจที่ใหญ่ขึ้น')} <a href="/billing.html">{t('ดูแพ็กเกจ')}</a>
                   </p>
                 )}
               </section>
@@ -81,11 +82,11 @@ export function Members() {
                   </span>
                 )}
                 <h2 ref={panel} id="member-heading" tabIndex={-1}>
-                  {selected.name || 'รอตอบรับคำเชิญ'}
+                  {selected.name || t('รอตอบรับคำเชิญ')}
                 </h2>
                 <p className="muted">{selected.email}</p>
                 <div className="member-role">
-                  <h3>บทบาท</h3>
+                  <h3>{t('บทบาท')}</h3>
                   {selected.role === 'Owner' ? (
                     <p>
                       <strong>Owner</strong> · {ROLE_DETAILS.Owner}
@@ -93,16 +94,16 @@ export function Members() {
                   ) : (
                     <>
                       <ChoiceGroup
-                        label={`บทบาทของ ${selected.name || selected.email}`}
+                        label={t`บทบาทของ ${selected.name || selected.email}`}
                         options={INVITE_ROLES.map((role) => ({ id: role, label: role }))}
                         value={selected.role}
                         onChange={(id) => {
                           if (id === selected.role) return
                           update(
                             { members: members.map((member) => (member === selected ? { ...member, role: id as Role } : member)) },
-                            `เปลี่ยนบทบาท ${selected.name || selected.email} เป็น ${id}`,
+                            t`เปลี่ยนบทบาท ${selected.name || selected.email} เป็น ${id}`,
                           )
-                          notify(`${selected.name || selected.email} เป็น ${id} แล้ว`)
+                          notify(t`${selected.name || selected.email} เป็น ${id} แล้ว`)
                         }}
                       />
                       <p>{ROLE_DETAILS[selected.role]}</p>
@@ -111,45 +112,45 @@ export function Members() {
                 </div>
                 {selected.email === DEMO_ACCOUNT.email ? (
                   <a className="button" href="/profile.html">
-                    แก้โปรไฟล์ของฉัน
+                    {t('แก้โปรไฟล์ของฉัน')}
                   </a>
-                ) : selected.status === 'รอตอบรับ' ? (
+                ) : selected.status === t('รอตอบรับ') ? (
                   <button
                     type="button"
                     className="button"
                     onClick={() => {
-                      removeSelected(`ยกเลิกคำเชิญ ${selected.email}`)
-                      notify(`ยกเลิกคำเชิญ ${selected.email} แล้ว`)
+                      removeSelected(t`ยกเลิกคำเชิญ ${selected.email}`)
+                      notify(t`ยกเลิกคำเชิญ ${selected.email} แล้ว`)
                     }}
                   >
-                    ยกเลิกคำเชิญ
+                    {t('ยกเลิกคำเชิญ')}
                   </button>
                 ) : (
                   <button type="button" className="button" onClick={() => setRemoving(true)}>
-                    นำออกจากทีม
+                    {t('นำออกจากทีม')}
                   </button>
                 )}
               </section>
 
               <section className="team-card" aria-labelledby="workspace-heading">
-                <h2 id="workspace-heading">ข้อมูลองค์กร (Workspace)</h2>
+                <h2 id="workspace-heading">{t('ข้อมูลองค์กร (Workspace)')}</h2>
                 <form
                   noValidate
                   onSubmit={(event: FormEvent) => {
                     event.preventDefault()
                     const name = draft.name.trim()
                     if (!name) {
-                      setError('กรุณาใส่ชื่อองค์กร')
+                      setError(t('กรุณาใส่ชื่อองค์กร'))
                       nameInput.current?.focus()
                       return
                     }
                     setDraft({ ...draft, name })
-                    update({ workspace: { ...draft, name } }, 'แก้ข้อมูลองค์กร')
-                    notify('บันทึกข้อมูลองค์กรแล้ว')
+                    update({ workspace: { ...draft, name } }, t('แก้ข้อมูลองค์กร'))
+                    notify(t('บันทึกข้อมูลองค์กรแล้ว'))
                   }}
                 >
                   <label className="field">
-                    ชื่อองค์กร
+                    {t('ชื่อองค์กร')}
                     <input
                       ref={nameInput}
                       type="text"
@@ -168,7 +169,7 @@ export function Members() {
                     {error}
                   </p>
                   <label className="field">
-                    ประเภทธุรกิจ
+                    {t('ประเภทธุรกิจ')}
                     <select value={draft.business} onChange={(event) => setDraft({ ...draft, business: event.target.value })}>
                       {BUSINESS_TYPES.map((type) => (
                         <option key={type}>{type}</option>
@@ -176,15 +177,15 @@ export function Members() {
                     </select>
                   </label>
                   <button type="submit" className="button primary" disabled={draft.name === workspace.name && draft.business === workspace.business}>
-                    บันทึก
+                    {t('บันทึก')}
                   </button>
                 </form>
               </section>
 
               <section className="team-card" aria-labelledby="activity-heading">
-                <h2 id="activity-heading">บันทึกกิจกรรม (Audit log)</h2>
-                <p className="muted">ใครทำอะไร เมื่อไร ลบหรือแก้ไม่ได้</p>
-                <ol className="activity" tabIndex={0} aria-label="บันทึกกิจกรรม">
+                <h2 id="activity-heading">{t('บันทึกกิจกรรม (Audit log)')}</h2>
+                <p className="muted">{t('ใครทำอะไร เมื่อไร ลบหรือแก้ไม่ได้')}</p>
+                <ol className="activity" tabIndex={0} aria-label={t('บันทึกกิจกรรม')}>
                   {activity.map((entry) => (
                     <li key={entry.id}>
                       <p>
@@ -203,10 +204,10 @@ export function Members() {
               existingEmails={members.map((member) => member.email)}
               onCancel={() => setInviting(false)}
               onInvite={(email, role) => {
-                update({ members: [...members, { email, name: '', role, status: 'รอตอบรับ', invited: TODAY }] }, `เชิญ ${email} เป็น ${role}`)
+                update({ members: [...members, { email, name: '', role, status: t('รอตอบรับ'), invited: TODAY }] }, t`เชิญ ${email} เป็น ${role}`)
                 setSelectedEmail(email)
                 setInviting(false)
-                notify(`เพิ่มคำเชิญ ${email} แล้ว (จำลอง ไม่ได้ส่งอีเมลจริง)`)
+                notify(t`เพิ่มคำเชิญ ${email} แล้ว (จำลอง ไม่ได้ส่งอีเมลจริง)`)
                 requestAnimationFrame(() => panel.current?.focus())
               }}
             />
@@ -214,15 +215,15 @@ export function Members() {
           {removing && (
             <DeleteDialog
               name={selected.name}
-              confirmLabel="นำออกจากทีม"
+              confirmLabel={t('นำออกจากทีม')}
               onCancel={() => setRemoving(false)}
               onConfirm={() => {
                 setRemoving(false)
-                removeSelected(`นำ ${selected.name} ออกจากทีม`)
-                notify(`นำ ${selected.name} ออกจากทีมแล้ว`)
+                removeSelected(t`นำ ${selected.name} ออกจากทีม`)
+                notify(t`นำ ${selected.name} ออกจากทีมแล้ว`)
               }}
             >
-              คนนี้จะเข้าใช้งานองค์กรนี้ไม่ได้ทันที
+              {t('คนนี้จะเข้าใช้งานองค์กรนี้ไม่ได้ทันที')}
             </DeleteDialog>
           )}
         </>

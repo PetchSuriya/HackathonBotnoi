@@ -9,6 +9,7 @@ import { Select } from '../components/Select'
 import { formatTime, getCalls, searchCalls } from '../data/analysis'
 import type { Call } from '../data/analysis'
 import { AGENTS, ALL, RANGES, formatDuration } from '../data/dashboard'
+import { t } from '../i18n'
 
 const PAGE_SIZE = 10
 const NO_FILTER = { range: RANGES[0].label, agent: ALL, result: ALL, query: '' }
@@ -28,7 +29,7 @@ function readLink() {
 
 function exportCalls(calls: Call[]) {
   const rows = [
-    ['เวลา', 'ลูกค้า', 'Agent', 'ผล', 'ระยะเวลา', 'หัวข้อ'],
+    [t('เวลา'), t('ลูกค้า'), 'Agent', t('ผล'), t('ระยะเวลา'), t('หัวข้อ')],
     ...calls.map((call) => [formatTime(call.time), call.phone, call.agent, call.result, formatDuration(call.seconds), call.topic]),
   ]
   const csv = rows.map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(',')).join('\r\n')
@@ -93,32 +94,32 @@ export function Analysis() {
   return (
     <AppShell page="Analysis" width="full">
       <p className="row muted">
-        Analysis <span className="tag">ข้อมูลจำลอง</span>
+        Analysis <span className="tag">{t('ข้อมูลจำลอง')}</span>
       </p>
-      <h1>ฟังและค้นทุกสายที่ Agent คุย</h1>
+      <h1>{t('ฟังและค้นทุกสายที่ Agent คุย')}</h1>
 
       <div className="call-tools">
         <div className="search-field">
           <NavIcon name="search" />
           <input
             type="search"
-            aria-label="ค้นหาเบอร์หรือคำในบทสนทนา"
-            placeholder="ค้นหาเบอร์ หรือคำที่พูดในสาย"
+            aria-label={t('ค้นหาเบอร์หรือคำในบทสนทนา')}
+            placeholder={t('ค้นหาเบอร์ หรือคำที่พูดในสาย')}
             value={filter.query}
             onChange={(event) => updateFilter({ query: event.target.value })}
           />
         </div>
-        <Select label="ช่วงวันที่" options={RANGES.map((item) => item.label)} value={filter.range} onChange={(label) => updateFilter({ range: label })} />
+        <Select label={t('ช่วงวันที่')} options={RANGES.map((item) => item.label)} value={filter.range} onChange={(label) => updateFilter({ range: label })} />
         <Select label="Agent" options={[ALL, ...AGENTS]} value={filter.agent} onChange={(agent) => updateFilter({ agent })} />
         <button
           type="button"
           className="button export"
-          title="ส่งออกสายที่กรองไว้เป็นไฟล์ CSV"
+          title={t('ส่งออกสายที่กรองไว้เป็นไฟล์ CSV')}
           disabled={!calls.length}
           onClick={() => exportCalls(calls)}
         >
           <NavIcon name="download" />
-          ส่งออก
+          {t('ส่งออก')}
         </button>
       </div>
 
@@ -133,14 +134,13 @@ export function Analysis() {
               </div>
               <div className="pager">
                 <button type="button" className="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
-                  ก่อนหน้า
+                  {t('ก่อนหน้า')}
                 </button>
                 <p className="muted" role="status">
-                  {(page * PAGE_SIZE + 1).toLocaleString()}–{(page * PAGE_SIZE + rows.length).toLocaleString()} จาก{' '}
-                  {calls.length.toLocaleString()}
+                  {t`${(page * PAGE_SIZE + 1).toLocaleString()}–${(page * PAGE_SIZE + rows.length).toLocaleString()} จาก ${calls.length.toLocaleString()}`}
                 </p>
                 <button type="button" className="button" disabled={page >= pageCount - 1} onClick={() => setPage(page + 1)}>
-                  ถัดไป
+                  {t('ถัดไป')}
                 </button>
               </div>
             </div>
@@ -155,9 +155,9 @@ export function Analysis() {
         ) : (
           <div className="coming-soon no-calls" role="status">
             <RobotFigure />
-            <p>ไม่พบสายที่ตรงกับตัวกรองนี้</p>
+            <p>{t('ไม่พบสายที่ตรงกับตัวกรองนี้')}</p>
             <button type="button" className="text-button" onClick={() => updateFilter(NO_FILTER)}>
-              ล้างตัวกรอง
+              {t('ล้างตัวกรอง')}
             </button>
           </div>
         )}

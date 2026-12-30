@@ -1,21 +1,22 @@
 // ข้อมูลจำลองของหน้าโปรไฟล์ของฉัน
 // TODO: เปลี่ยนให้ดึงและบันทึกผ่าน API จริง
 import { createStore } from './storage'
+import { t } from '../i18n'
 
 export const AVATAR_TONES = [
-  { id: 'blue', label: 'ฟ้า' },
-  { id: 'green', label: 'เขียว' },
-  { id: 'violet', label: 'ม่วง' },
-  { id: 'amber', label: 'ทอง' },
-  { id: 'red', label: 'ส้มแดง' },
+  { id: 'blue', label: t('ฟ้า') },
+  { id: 'green', label: t('เขียว') },
+  { id: 'violet', label: t('ม่วง') },
+  { id: 'amber', label: t('ทอง') },
+  { id: 'red', label: t('ส้มแดง') },
 ] as const
 export type AvatarTone = (typeof AVATAR_TONES)[number]['id']
 
 export const ALERTS = [
-  { id: 'credit', label: 'เครดิตเหลือน้อย', detail: 'เตือนก่อนโทรต่อไม่ได้' },
-  { id: 'handoff', label: 'ลูกค้าขอคุยกับคน', detail: 'เมื่อ Agent โอนสายหรือนัดโทรกลับ' },
-  { id: 'campaign', label: 'แคมเปญโทรครบแล้ว', detail: 'พร้อมสรุปว่ามีคนรับกี่สาย' },
-  { id: 'weekly', label: 'สรุปรายสัปดาห์', detail: 'จำนวนสายและผลการโทร ทุกวันจันทร์' },
+  { id: 'credit', label: t('เครดิตเหลือน้อย'), detail: t('เตือนก่อนโทรต่อไม่ได้') },
+  { id: 'handoff', label: t('ลูกค้าขอคุยกับคน'), detail: t('เมื่อ Agent โอนสายหรือนัดโทรกลับ') },
+  { id: 'campaign', label: t('แคมเปญโทรครบแล้ว'), detail: t('พร้อมสรุปว่ามีคนรับกี่สาย') },
+  { id: 'weekly', label: t('สรุปรายสัปดาห์'), detail: t('จำนวนสายและผลการโทร ทุกวันจันทร์') },
 ] as const
 export type AlertId = (typeof ALERTS)[number]['id']
 
@@ -30,7 +31,7 @@ export interface Profile {
 }
 
 export const { load: loadProfile, save: saveProfile } = createStore<Profile>('botnoi-demo-profile', {
-  name: 'ใจดี ตัวอย่าง',
+  name: t('ใจดี ตัวอย่าง'),
   phone: '',
   tone: 'blue',
   photo: '',

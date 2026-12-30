@@ -5,6 +5,7 @@ import type { GuidePose } from '../components/GuideRobot'
 import { AgentMock, ConnectMock, KnowledgeMock, TestMock } from '../components/Mockups'
 import { useLookAtPointer, useScrollSteps, useSeen } from '../components/motion'
 import { STEPS } from '../data/content'
+import { t } from '../i18n'
 
 // เรียงตาม STEPS: ภาพหน้าจอ และท่าของหุ่นยนต์ (ชื่อ class ใน index.css)
 const SCENES: { Mock: () => ReactNode; pose: GuidePose }[] = [
@@ -38,7 +39,7 @@ export function HowItWorks() {
     <section id="how" className="how">
       <div ref={track} className={pinned ? 'container track pinned' : 'container track'}>
         <div className="pin">
-          <h2>4 ขั้น จากเอกสาร สู่เสียงที่พร้อมรับสาย</h2>
+          <h2>{t('4 ขั้น จากเอกสาร สู่เสียงที่พร้อมรับสาย')}</h2>
           <div ref={ref} className="walkthrough">
             <ol className="steps">
               {STEPS.map((step, index) => (

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavIcon } from './Icons'
 import { RobotFigure } from './MiniRobot'
 import { useInView, useLookAtPointer } from './motion'
+import { t } from '../i18n'
 
 /** 0 รอลูกค้า, 1 ลูกค้าติดต่อเข้ามา, 2 Agent คุย (มิลลิวินาทีของแต่ละช่วง) */
 const STEP_TIMES = [1600, 2200, 4200]
@@ -23,8 +24,8 @@ function PhoneScene({ step }: { step: number }) {
   const talking = step === 2
   return (
     <div className={`gate-phone ${step === 1 ? 'ringing' : ''}`}>
-      <b>{talking ? 'กำลังคุย' : 'สายเข้า'}</b>
-      <span>ลูกค้าของคุณ</span>
+      <b>{talking ? t('กำลังคุย') : t('สายเข้า')}</b>
+      <span>{t('ลูกค้าของคุณ')}</span>
       <RobotFigure />
       {talking ? (
         <Waves />
@@ -55,7 +56,7 @@ function WebScene({ step }: { step: number }) {
         <i />
         <i />
       </div>
-      {step === 2 && <span className="gate-say">สวัสดีค่ะ ให้ช่วยอะไรดีคะ</span>}
+      {step === 2 && <span className="gate-say">{t('สวัสดีค่ะ ให้ช่วยอะไรดีคะ')}</span>}
       <span className={step === 1 ? 'gate-widget pressed' : 'gate-widget'}>
         <RobotFigure />
       </span>
@@ -81,19 +82,19 @@ function DeskScene({ step }: { step: number }) {
       {[1, 2].map((staff) => (
         <li key={staff}>
           <NavIcon name="user" />
-          พนักงาน {staff}
-          <span>ติดสาย</span>
+          {t`พนักงาน ${staff}`}
+          <span>{t('ติดสาย')}</span>
         </li>
       ))}
       <li className={step === 2 ? 'gate-ai taken' : 'gate-ai'}>
         <RobotFigure />
         Agent
-        {step === 2 ? <Waves /> : <span>พร้อมรับสาย</span>}
+        {step === 2 ? <Waves /> : <span>{t('พร้อมรับสาย')}</span>}
       </li>
       {step === 1 && (
         <li className="gate-call">
           <NavIcon name="phone" />
-          สายใหม่
+          {t('สายใหม่')}
         </li>
       )}
     </ul>

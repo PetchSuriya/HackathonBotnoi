@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import { Dialog } from './Dialog'
+import { t } from '../i18n'
 
 interface FormDrawerProps {
   title: string
@@ -28,7 +29,7 @@ export function FormDrawer({ title, isDirty, header, bodyLabel, bodyRef, childre
 
   return (
     <Dialog drawer title={title} onClose={close}>
-      <button type="button" className="side-toggle drawer-close" aria-label="ปิด" onClick={close}>
+      <button type="button" className="side-toggle drawer-close" aria-label={t('ปิด')} onClick={close}>
         <span aria-hidden="true">✕</span>
       </button>
       {header}
@@ -36,13 +37,13 @@ export function FormDrawer({ title, isDirty, header, bodyLabel, bodyRef, childre
         {children}
       </div>
       {confirming ? (
-        <div className="drawer-foot" role="alertdialog" aria-label="ยังไม่ได้บันทึก">
-          <strong>ยังไม่ได้บันทึก จะปิดเลยไหม?</strong>
+        <div className="drawer-foot" role="alertdialog" aria-label={t('ยังไม่ได้บันทึก')}>
+          <strong>{t('ยังไม่ได้บันทึก จะปิดเลยไหม?')}</strong>
           <button ref={stayButton} type="button" className="button" onClick={() => setConfirming(false)}>
-            กลับไปแก้ต่อ
+            {t('กลับไปแก้ต่อ')}
           </button>
           <button type="button" className="button danger" onClick={onClose}>
-            ปิดโดยไม่บันทึก
+            {t('ปิดโดยไม่บันทึก')}
           </button>
         </div>
       ) : (

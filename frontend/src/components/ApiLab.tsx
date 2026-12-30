@@ -7,6 +7,7 @@ import { CodeText } from './CodeText'
 import { CopyButton } from './CopyButton'
 import { PlayIcon } from './Icons'
 import { RobotFigure } from './MiniRobot'
+import { t } from '../i18n'
 
 const SEND_TIME = 1300
 
@@ -66,11 +67,11 @@ export function ApiLab({ keys, onSent, onOpenTab, onOpenDoc }: ApiLabProps) {
   const failed = response && response.status >= 400
   return (
     <>
-      <section className="lab" aria-label="ทดลองส่ง request">
+      <section className="lab" aria-label={t('ทดลองส่ง request')}>
         <fieldset className="lab-controls" disabled={sending}>
-          <legend className="visually-hidden">คำสั่งและค่าที่จะส่ง</legend>
-          <h2>อยากให้ API ทำอะไร</h2>
-          <div className="lab-endpoints" role="group" aria-label="คำสั่ง">
+          <legend className="visually-hidden">{t('คำสั่งและค่าที่จะส่ง')}</legend>
+          <h2>{t('อยากให้ API ทำอะไร')}</h2>
+          <div className="lab-endpoints" role="group" aria-label={t('คำสั่ง|api')}>
             {ENDPOINTS.map((item) => (
               <button
                 key={item.id}
@@ -90,7 +91,7 @@ export function ApiLab({ keys, onSent, onOpenTab, onOpenDoc }: ApiLabProps) {
           </div>
 
           <label className="field">
-            ใช้ key ไหน
+            {t('ใช้ key ไหน')}
             <select
               value={keyId}
               onChange={(event) => {
@@ -103,18 +104,18 @@ export function ApiLab({ keys, onSent, onOpenTab, onOpenDoc }: ApiLabProps) {
                   {key.name}
                 </option>
               ))}
-              <option value="">ไม่ใส่ key (ดูว่าเกิดอะไรขึ้น)</option>
+              <option value="">{t('ไม่ใส่ key (ดูว่าเกิดอะไรขึ้น)')}</option>
             </select>
           </label>
           {!keys.length && (
             <button type="button" className="text-button" onClick={() => onOpenTab('keys')}>
-              ยังไม่มี key สร้างก่อน →
+              {t('ยังไม่มี key สร้างก่อน →')}
             </button>
           )}
           {endpoint === 'call' && (
             <>
               <label className="field">
-                Agent ที่โทร
+                {t('Agent ที่โทร')}
                 <select value={values.agentId} onChange={(event) => change({ agentId: event.target.value })}>
                   {agents.map((agent) => (
                     <option key={agent.id} value={agent.id}>
@@ -124,18 +125,18 @@ export function ApiLab({ keys, onSent, onOpenTab, onOpenDoc }: ApiLabProps) {
                 </select>
               </label>
               <label className="field">
-                เบอร์ลูกค้า
+                {t('เบอร์ลูกค้า')}
                 <input type="tel" autoComplete="off" value={values.to} onChange={(event) => change({ to: event.target.value })} />
               </label>
               <label className="field">
-                เลขคำสั่งซื้อ <span className="muted">(metadata)</span>
+                {t('เลขคำสั่งซื้อ')} <span className="muted">(metadata)</span>
                 <input type="text" autoComplete="off" value={values.orderId} onChange={(event) => change({ orderId: event.target.value })} />
               </label>
             </>
           )}
           {endpoint === 'result' && (
             <label className="field">
-              รหัสสาย
+              {t('รหัสสาย')}
               <input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} value={values.callId} onChange={(event) => change({ callId: event.target.value })} />
             </label>
           )}
@@ -143,10 +144,10 @@ export function ApiLab({ keys, onSent, onOpenTab, onOpenDoc }: ApiLabProps) {
 
         <div className="lab-code">
           <div className="code-tabs">
-            <ChoiceGroup label="ภาษา" options={LANGUAGES} value={language} onChange={(id) => setLanguage(id as LanguageId)} />
-            <CopyButton key={`${language}${endpoint}`} text={code} subject="โค้ดตัวอย่าง" />
+            <ChoiceGroup label={t('ภาษา')} options={LANGUAGES} value={language} onChange={(id) => setLanguage(id as LanguageId)} />
+            <CopyButton key={`${language}${endpoint}`} text={code} subject={t('โค้ดตัวอย่าง')} />
           </div>
-          <pre tabIndex={0} role="region" aria-label="โค้ดตัวอย่าง">
+          <pre tabIndex={0} role="region" aria-label={t('โค้ดตัวอย่าง')}>
             <code key={`${language}${endpoint}`}>
               <CodeText code={code} />
             </code>
@@ -154,9 +155,9 @@ export function ApiLab({ keys, onSent, onOpenTab, onOpenDoc }: ApiLabProps) {
           <div className="lab-run">
             <button type="button" className="button primary" disabled={sending} onClick={send}>
               <PlayIcon />
-              {sending ? 'กำลังส่ง…' : 'ลองส่ง'}
+              {sending ? t('กำลังส่ง…') : t('ลองส่ง')}
             </button>
-            <p>จำลองในหน้านี้ ไม่ได้โทรหรือเรียก API จริง</p>
+            <p>{t('จำลองในหน้านี้ ไม่ได้โทรหรือเรียก API จริง')}</p>
           </div>
         </div>
 
@@ -177,18 +178,18 @@ export function ApiLab({ keys, onSent, onOpenTab, onOpenDoc }: ApiLabProps) {
                 <p>{describeStatus(response.status).help}</p>
               </>
             ) : (
-              <p>{sending ? 'ได้รับ request แล้ว กำลังตอบ…' : 'กด “ลองส่ง” แล้วคำตอบจาก API จะขึ้นตรงนี้'}</p>
+              <p>{sending ? t('ได้รับ request แล้ว กำลังตอบ…') : t('กด “ลองส่ง” แล้วคำตอบจาก API จะขึ้นตรงนี้')}</p>
             )}
           </div>
           {response && (
             <>
-              <pre tabIndex={0} role="region" aria-label="คำตอบจาก API">
+              <pre tabIndex={0} role="region" aria-label={t('คำตอบจาก API')}>
                 <code>
                   <CodeText code={JSON.stringify(response.body, null, 2)} />
                 </code>
               </pre>
               <button type="button" className="text-button" onClick={() => onOpenTab('log')}>
-                ดูใน Request Log →
+                {t('ดูใน Request Log →')}
               </button>
             </>
           )}
@@ -196,7 +197,7 @@ export function ApiLab({ keys, onSent, onOpenTab, onOpenDoc }: ApiLabProps) {
       </section>
 
       <p className="row lab-docs">
-        <span className="muted">อ่านต่อ:</span>
+        <span className="muted">{t('อ่านต่อ:')}</span>
         {DOCS.map((name) => (
           <button key={name} type="button" className="text-button" onClick={() => onOpenDoc(name)}>
             {name}

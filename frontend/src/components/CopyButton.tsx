@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../i18n'
 
 interface CopyButtonProps {
   text: string
@@ -12,9 +13,9 @@ export function CopyButton({ text, subject }: CopyButtonProps) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text)
-      setResult('คัดลอกแล้ว')
+      setResult(t('คัดลอกแล้ว'))
     } catch {
-      setResult('คัดลอกไม่ได้')
+      setResult(t('คัดลอกไม่ได้'))
     }
     setTimeout(() => setResult(''), 2000)
   }

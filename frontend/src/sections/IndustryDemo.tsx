@@ -3,6 +3,7 @@ import { CallReplay } from '../components/CallReplay'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { IndustryIcon } from '../components/Icons'
 import { INDUSTRIES, LINKS } from '../data/content'
+import { t } from '../i18n'
 
 const OPTIONS = INDUSTRIES.map(({ id, name }) => ({ id, label: name, icon: <IndustryIcon name={id} /> }))
 
@@ -14,9 +15,9 @@ export function IndustryDemo() {
 
   return (
     <section id="industry" className="container">
-      <h2>ฟังตัวอย่างเสียงตามธุรกิจ</h2>
+      <h2>{t('ฟังตัวอย่างเสียงตามธุรกิจ')}</h2>
       <div className="industry-picker">
-        <ChoiceGroup label="เลือกธุรกิจ" options={OPTIONS} value={industryId} onChange={setIndustryId} />
+        <ChoiceGroup label={t('เลือกธุรกิจ')} options={OPTIONS} value={industryId} onChange={setIndustryId} />
       </div>
 
       <div className={`industry ${industry.id}`}>
@@ -29,7 +30,7 @@ export function IndustryDemo() {
             ))}
           </ul>
           <a className="button" href={LINKS.contactSales}>
-            ออกแบบโซลูชันด้วยกัน
+            {t('ออกแบบโซลูชันด้วยกัน')}
           </a>
         </div>
         <CallReplay key={industry.id} industry={industry} autoPlay={isPlaying} onPlayingChange={setIsPlaying} />

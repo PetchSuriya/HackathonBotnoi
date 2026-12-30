@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PauseIcon, PlayIcon } from '../components/Icons'
 import { CLIENTS } from '../data/content'
+import { t } from '../i18n'
 
 const HALF = Math.ceil(CLIENTS.length / 2)
 const ROWS = [CLIENTS.slice(0, HALF), CLIENTS.slice(HALF)]
@@ -11,11 +12,11 @@ export function Clients() {
   return (
     <section id="clients" className="container">
       <div className="row between">
-        <h2 className="small-heading">องค์กรชั้นนำที่ไว้ใจ BOTNOI · {CLIENTS.length} องค์กร</h2>
+        <h2 className="small-heading">{t`องค์กรชั้นนำที่ไว้ใจ BOTNOI · ${CLIENTS.length} องค์กร`}</h2>
         <button
           type="button"
           className="marquee-toggle"
-          aria-label={isPaused ? 'เลื่อนโลโก้ต่อ' : 'หยุดเลื่อนโลโก้'}
+          aria-label={isPaused ? t('เลื่อนโลโก้ต่อ') : t('หยุดเลื่อนโลโก้')}
           onClick={() => setIsPaused((paused) => !paused)}
         >
           {isPaused ? <PlayIcon /> : <PauseIcon />}

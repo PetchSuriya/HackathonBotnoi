@@ -211,7 +211,7 @@ export function useLookAtPointer<T extends HTMLElement>() {
   return ref
 }
 
-// ภาษาไทยไม่เว้นวรรคระหว่างคำ จึงให้เบราว์เซอร์ช่วยตัดคำ
+// ภาษาไทยไม่เว้นวรรคระหว่างคำ จึงให้เบราว์เซอร์ช่วยตัดคำ ข้อความอังกฤษก็ตัดได้ถูกด้วย
 const segmenter = new Intl.Segmenter('th', { granularity: 'word' })
 /** เว้นวรรคและเครื่องหมายติดไปกับคำก่อนหน้า ไม่นับเป็นคำแยก */
 function splitWords(text: string) {

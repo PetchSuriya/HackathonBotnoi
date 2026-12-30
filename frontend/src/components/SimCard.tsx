@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { getAgentLook, getAgentTone, getPublishedAgents } from '../data/agents'
 import { RobotFigure } from './MiniRobot'
+import { t } from '../i18n'
 
 interface SimCardProps {
   number: string
@@ -22,8 +23,8 @@ export function SimCard({ number, agent, outbound, cheer, children }: SimCardPro
         <i className="sim-chip" aria-hidden="true" />
         <p className="sim-number">{number}</p>
         <ul className="sim-uses">
-          <li>รับสายเข้า</li>
-          {outbound && <li>โทรออก</li>}
+          <li>{t('รับสายเข้า')}</li>
+          {outbound && <li>{t('โทรออก')}</li>}
         </ul>
         <div className={`sim-robot ${cheer ? 'cheer' : ''}`}>
           <RobotFigure look={owner && getAgentLook(owner)} />

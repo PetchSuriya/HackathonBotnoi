@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Dialog } from './Dialog'
+import { t } from '../i18n'
 
 interface BindAgentsDialogProps {
   /** ชื่อของสิ่งที่จะผูก เช่น ชุดความรู้หรือ Tool */
@@ -16,7 +17,7 @@ export function BindAgentsDialog({ target, hint, names, initial, onCancel, onSav
   const [selected, setSelected] = useState(initial)
 
   return (
-    <Dialog title={`ผูก “${target}” กับ Agent`} onClose={onCancel}>
+    <Dialog title={t`ผูก “${target}” กับ Agent`} onClose={onCancel}>
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -40,10 +41,10 @@ export function BindAgentsDialog({ target, hint, names, initial, onCancel, onSav
         </fieldset>
         <div className="dialog-actions">
           <button type="button" className="button" onClick={onCancel}>
-            ยกเลิก
+            {t('ยกเลิก')}
           </button>
           <button type="submit" className="button primary">
-            บันทึก
+            {t('บันทึก')}
           </button>
         </div>
       </form>

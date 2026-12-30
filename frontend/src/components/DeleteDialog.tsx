@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Dialog } from './Dialog'
+import { t } from '../i18n'
 
 interface DeleteDialogProps {
   name: string
@@ -12,11 +13,13 @@ interface DeleteDialogProps {
 
 export function DeleteDialog({ name, confirmLabel, children, onCancel, onConfirm }: DeleteDialogProps) {
   return (
-    <Dialog title={`ลบ “${name}” ไหม?`} onClose={onCancel}>
-      <p>{children} การลบย้อนกลับไม่ได้</p>
+    <Dialog title={t`ลบ “${name}” ไหม?`} onClose={onCancel}>
+      <p>
+        {children} {t('การลบย้อนกลับไม่ได้')}
+      </p>
       <div className="dialog-actions">
         <button type="button" className="button" onClick={onCancel}>
-          ยกเลิก
+          {t('ยกเลิก')}
         </button>
         <button type="button" className="button danger" onClick={onConfirm}>
           {confirmLabel}

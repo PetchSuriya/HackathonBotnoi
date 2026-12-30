@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { DEMO_CODE, DEMO_SETUP_KEY } from '../data/profile'
 import { Dialog } from './Dialog'
+import { t } from '../i18n'
 
 /** เปิด 2FA แบบจำลอง: เพิ่มบัญชีในแอปยืนยันตัวตน แล้วใส่รหัส 6 หลัก */
 export function TwoFactorDialog({ onCancel, onDone }: { onCancel: () => void; onDone: () => void }) {
@@ -12,22 +13,22 @@ export function TwoFactorDialog({ onCancel, onDone }: { onCancel: () => void; on
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (code === DEMO_CODE) return onDone()
-    setError(code.length === 6 ? 'รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง' : 'กรุณาใส่รหัสให้ครบ 6 หลัก')
+    setError(code.length === 6 ? t('รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง') : t('กรุณาใส่รหัสให้ครบ 6 หลัก'))
     input.current?.focus()
   }
 
   return (
-    <Dialog title="เปิดการยืนยัน 2 ขั้น" onClose={onCancel}>
+    <Dialog title={t('เปิดการยืนยัน 2 ขั้น')} onClose={onCancel}>
       <ol className="two-factor-steps">
         <li>
-          เปิดแอปยืนยันตัวตนในมือถือ เช่น Google Authenticator แล้วใส่รหัสตั้งค่านี้
+          {t('เปิดแอปยืนยันตัวตนในมือถือ เช่น Google Authenticator แล้วใส่รหัสตั้งค่านี้')}
           <code>{DEMO_SETUP_KEY}</code>
         </li>
-        <li>ใส่รหัส 6 หลักที่แอปแสดง</li>
+        <li>{t('ใส่รหัส 6 หลักที่แอปแสดง')}</li>
       </ol>
       <form onSubmit={handleSubmit} noValidate>
         <label className="field">
-          รหัส 6 หลัก
+          {t('รหัส 6 หลัก')}
           <input
             ref={input}
             className="code-input"
@@ -48,14 +49,14 @@ export function TwoFactorDialog({ onCancel, onDone }: { onCancel: () => void; on
           {error}
         </p>
         <p id="code-hint" className="muted">
-          ในตัวอย่างนี้ใช้ {DEMO_CODE}
+          {t`ในตัวอย่างนี้ใช้ ${DEMO_CODE}`}
         </p>
         <div className="dialog-actions">
           <button type="button" className="button" onClick={onCancel}>
-            ยกเลิก
+            {t('ยกเลิก')}
           </button>
           <button type="submit" className="button primary">
-            ยืนยัน
+            {t('ยืนยัน')}
           </button>
         </div>
       </form>

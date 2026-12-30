@@ -6,6 +6,7 @@ import { ChoiceGroup } from './ChoiceGroup'
 import { PauseIcon, PlayIcon } from './Icons'
 import { Waveform } from './Waveform'
 import { useInView, useSeen } from './motion'
+import { t } from '../i18n'
 
 const START_HOUR = 8
 const HOUR_TIME = 700
@@ -58,7 +59,7 @@ export function DayDemo() {
         <button
           type="button"
           className="play"
-          aria-label={isPlaying ? 'หยุดเวลา' : 'เล่นเวลาต่อ'}
+          aria-label={isPlaying ? t('หยุดเวลา') : t('เล่นเวลาต่อ')}
           onClick={() => setIsPlaying(!isPlaying)}
         >
           {isPlaying ? <PauseIcon /> : <PlayIcon />}
@@ -70,7 +71,7 @@ export function DayDemo() {
             min={0}
             max={23}
             value={hour}
-            aria-label="เลือกเวลาของวัน"
+            aria-label={t('เลือกเวลาของวัน')}
             aria-valuetext={`${time} ${moment.name}`}
             onChange={(event) => {
               setElapsed(elapsed - hour + Number(event.target.value))
@@ -97,10 +98,10 @@ export function AnswerDemo() {
 
   return (
     <div className="answer-demo">
-      <ChoiceGroup label="ลองถามบอท" options={DOCUMENT_QUESTIONS} value={questionId} onChange={setQuestionId} />
+      <ChoiceGroup label={t('ลองถามบอท')} options={DOCUMENT_QUESTIONS} value={questionId} onChange={setQuestionId} />
       <div className="source">
         <p>
-          <b className="file-type">PDF</b> กรมธรรม์ตัวอย่าง
+          <b className="file-type">PDF</b> {t('กรมธรรม์ตัวอย่าง')}
         </p>
         <ul>
           {DOCUMENT_QUESTIONS.map(({ id, source }) => (
@@ -127,17 +128,17 @@ export function WeekDemo() {
     <div ref={ref} className={seen ? 'week-demo seen' : 'week-demo'}>
       <div className="row between">
         <p className="week-total">
-          <b>{calls}</b> สาย · วัน{day}
+          <b>{calls}</b> {t`สาย · วัน${day}`}
         </p>
-        <span className="tag">ตัวอย่าง</span>
+        <span className="tag">{t('ตัวอย่าง')}</span>
       </div>
-      <div className="week-bars" role="group" aria-label="จำนวนสายในแต่ละวัน">
+      <div className="week-bars" role="group" aria-label={t('จำนวนสายในแต่ละวัน')}>
         {WEEK_CALLS.map((item, index) => (
           <button
             key={item.day}
             type="button"
             aria-pressed={index === picked}
-            aria-label={`วัน${item.day} ${item.calls} สาย`}
+            aria-label={t`วัน${item.day} ${item.calls} สาย`}
             style={{ '--size': item.calls / MAX_CALLS, '--index': index } as CSSProperties}
             onPointerEnter={() => setPicked(index)}
             onClick={() => setPicked(index)}

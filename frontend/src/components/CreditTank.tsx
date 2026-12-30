@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { BALANCE, creditValue, estimate } from '../data/billing'
 import { useCountUp } from './motion'
 import { RobotFigure } from './MiniRobot'
+import { t } from '../i18n'
 
 // ระดับน้ำใช้บอกมากน้อยเท่านั้น ใช้รากที่สองเพื่อให้ยอดน้อยยังเห็นความต่าง
 const FULL = 305_000
@@ -16,23 +17,23 @@ export function CreditTank({ added }: { added: number }) {
   return (
     <section className={added ? 'credit-tank cheer' : 'credit-tank'} aria-labelledby="balance-heading" style={{ '--level': getLevel(total) } as CSSProperties}>
       <div className="tank-text">
-        <h2 id="balance-heading">เครดิตคงเหลือ</h2>
+        <h2 id="balance-heading">{t('เครดิตคงเหลือ')}</h2>
         <p className="tank-total">
-          {BALANCE.total.toLocaleString()} <span>เครดิต</span>
+          {BALANCE.total.toLocaleString()} <span>{t('เครดิต')}</span>
         </p>
         <p>
-          มูลค่า ฿{creditValue(BALANCE.total)} · {BALANCE.plan ? `จากแพ็กเกจ ${BALANCE.plan.toLocaleString()}` : 'จากการเติมเงินทั้งหมด'}
+          {t`มูลค่า ฿${creditValue(BALANCE.total)} · ${BALANCE.plan ? t`จากแพ็กเกจ ${BALANCE.plan.toLocaleString()}` : t('จากการเติมเงินทั้งหมด')}`}
         </p>
         <p className="tank-minutes">
           {added > 0 && (
             <span>
-              ถ้าเติม จะมี <b aria-hidden="true">{shown.toLocaleString()}</b>
-              <b className="visually-hidden">{total.toLocaleString()}</b> เครดิต
+              {t('ถ้าเติม จะมี')} <b aria-hidden="true">{shown.toLocaleString()}</b>
+              <b className="visually-hidden">{total.toLocaleString()}</b> {t('เครดิต')}
             </span>
           )}
-          <strong>โทรได้ราว {minutes} นาที</strong>
+          <strong>{t`โทรได้ราว ${minutes} นาที`}</strong>
           <span>
-            หรือสายละ {callMinutes} นาที ได้ {calls} สาย
+            {t`หรือสายละ ${callMinutes} นาที ได้ ${calls} สาย`}
           </span>
         </p>
       </div>

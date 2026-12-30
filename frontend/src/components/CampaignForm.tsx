@@ -6,6 +6,7 @@ import { ContactsStep } from './ContactsStep'
 import { FormDrawer } from './FormDrawer'
 import { FormSteps } from './FormSteps'
 import { ScheduleStep } from './ScheduleStep'
+import { t } from '../i18n'
 
 const REVIEW = STEPS.length - 1
 
@@ -44,41 +45,41 @@ export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onCl
   const saveDraft = () => onSaveDraft(settings)
 
   const review: { label: string; value: string; step: number }[] = [
-    { label: 'ชื่อแคมเปญ', value: settings.name.trim() || 'ยังไม่ได้ตั้ง', step: 0 },
-    { label: 'Agent', value: settings.agent || 'ยังไม่ได้เลือก', step: 0 },
-    { label: 'เบอร์ที่ใช้โทร', value: settings.callerNumber || 'ยังไม่ได้เลือก', step: 0 },
-    { label: 'รายชื่อ', value: settings.contacts.length ? `${settings.contacts.length.toLocaleString()} คน` : 'ยังไม่มี', step: 1 },
-    { label: 'เวลาโทร', value: describeSchedule(settings), step: 2 },
+    { label: t('ชื่อแคมเปญ'), value: settings.name.trim() || t('ยังไม่ได้ตั้ง'), step: 0 },
+    { label: 'Agent', value: settings.agent || t('ยังไม่ได้เลือก'), step: 0 },
+    { label: t('เบอร์ที่ใช้โทร'), value: settings.callerNumber || t('ยังไม่ได้เลือก'), step: 0 },
+    { label: t('รายชื่อ'), value: settings.contacts.length ? t`${settings.contacts.length.toLocaleString()} คน` : t('ยังไม่มี'), step: 1 },
+    { label: t('เวลาโทร'), value: describeSchedule(settings), step: 2 },
     {
-      label: 'ค่าใช้จ่าย',
-      value: `${estimate ? `≈ ฿${Math.round(estimate.cost).toLocaleString()}` : 'ยังคำนวณไม่ได้'} · ${settings.budget ? `ไม่เกิน ฿${Number(settings.budget).toLocaleString()}` : 'ไม่จำกัดงบ'}`,
+      label: t('ค่าใช้จ่าย'),
+      value: `${estimate ? `≈ ฿${Math.round(estimate.cost).toLocaleString()}` : t('ยังคำนวณไม่ได้')} · ${settings.budget ? t`ไม่เกิน ฿${Number(settings.budget).toLocaleString()}` : t('ไม่จำกัดงบ')}`,
       step: 2,
     },
   ]
 
   return (
     <FormDrawer
-      title={isNew ? 'สร้างแคมเปญ' : `แก้ไข “${campaignName(initial)}”`}
+      title={isNew ? t('สร้างแคมเปญ') : t`แก้ไข “${campaignName(initial)}”`}
       isDirty={settings !== initial}
-      bodyLabel={`ขั้นที่ ${step + 1} จาก ${STEPS.length}: ${STEPS[step]}`}
+      bodyLabel={t`ขั้นที่ ${step + 1} จาก ${STEPS.length}: ${STEPS[step]}`}
       bodyRef={body}
       onClose={onClose}
       header={<FormSteps labels={STEPS} current={step} isComplete={isComplete} onSelect={goTo} />}
       footer={(close) => (
         <>
           <button type="button" className="button foot-back" onClick={() => (step === 0 ? close() : goTo(step - 1))}>
-            {step === 0 ? 'ยกเลิก' : 'ย้อนกลับ'}
+            {step === 0 ? t('ยกเลิก') : t('ย้อนกลับ')}
           </button>
           <button type="button" className="button" onClick={saveDraft}>
-            บันทึกร่าง
+            {t('บันทึกร่าง')}
           </button>
           {step === REVIEW ? (
             <button type="button" className="button primary" disabled={issues.length > 0 || Boolean(waitReason)} onClick={() => onStart(settings)}>
-              {settings.start === 'now' ? 'เริ่มโทร' : 'ตั้งเวลาโทร'}
+              {settings.start === 'now' ? t('เริ่มโทร') : t('ตั้งเวลาโทร')}
             </button>
           ) : (
             <button type="button" className="button primary" onClick={() => goTo(step + 1)}>
-              {step === 1 && !settings.contacts.length ? 'ข้ามไปก่อน' : 'ถัดไป'}
+              {step === 1 && !settings.contacts.length ? t('ข้ามไปก่อน') : t('ถัดไป')}
             </button>
           )}
         </>
@@ -86,16 +87,16 @@ export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onCl
     >
       {step === 0 && (
         <>
-          <h3>ข้อมูลหลัก</h3>
+          <h3>{t('ข้อมูลหลัก')}</h3>
           <label className="field">
-            ชื่อแคมเปญ
-            <input type="text" maxLength={60} placeholder="เช่น แจ้งต่ออายุสมาชิก" value={settings.name} onChange={(event) => change({ name: event.target.value })} />
+            {t('ชื่อแคมเปญ')}
+            <input type="text" maxLength={60} placeholder={t('เช่น แจ้งต่ออายุสมาชิก')} value={settings.name} onChange={(event) => change({ name: event.target.value })} />
           </label>
           <label className="field">
-            Agent ที่โทร
+            {t('Agent ที่โทร')}
             <select value={settings.agent} onChange={(event) => change({ agent: event.target.value })}>
               <option value="" disabled>
-                เลือก agent
+                {t('เลือก agent')}
               </option>
               {agents.map((agent) => (
                 <option key={agent}>{agent}</option>
@@ -104,10 +105,10 @@ export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onCl
           </label>
           {outboundNumbers.length ? (
             <label className="field">
-              เบอร์ที่ใช้โทร
+              {t('เบอร์ที่ใช้โทร')}
               <select value={outboundNumbers.includes(settings.callerNumber) ? settings.callerNumber : ''} onChange={(event) => change({ callerNumber: event.target.value })}>
                 <option value="" disabled>
-                  เลือกเบอร์
+                  {t('เลือกเบอร์')}
                 </option>
                 {outboundNumbers.map((number) => (
                   <option key={number}>{number}</option>
@@ -116,9 +117,9 @@ export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onCl
             </label>
           ) : (
             <p className="setup-warning">
-              ยังไม่มีเบอร์ที่เปิดโทรออก
+              {t('ยังไม่มีเบอร์ที่เปิดโทรออก')}
               <a href="/telephony.html" onClick={saveDraft}>
-                บันทึกร่างแล้วไปตั้งค่าเบอร์ →
+                {t('บันทึกร่างแล้วไปตั้งค่าเบอร์ →')}
               </a>
             </p>
           )}
@@ -128,15 +129,15 @@ export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onCl
       {step === 2 && <ScheduleStep settings={settings} issues={issues} onChange={change} onLeave={saveDraft} />}
       {step === REVIEW && (
         <>
-          <h3>ตรวจสอบก่อนเริ่ม</h3>
+          <h3>{t('ตรวจสอบก่อนเริ่ม')}</h3>
           <dl className="review">
             {review.map((item) => (
               <div key={item.label}>
                 <dt>{item.label}</dt>
                 <dd>{item.value}</dd>
                 <dd>
-                  <button type="button" className="text-button" aria-label={`แก้${item.label}`} onClick={() => goTo(item.step)}>
-                    แก้
+                  <button type="button" className="text-button" aria-label={t`แก้${item.label}`} onClick={() => goTo(item.step)}>
+                    {t('แก้')}
                   </button>
                 </dd>
               </div>
@@ -144,7 +145,7 @@ export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onCl
           </dl>
           {(issues.length > 0 || waitReason) && (
             <div className="review-issues">
-              <strong>ยังเริ่มโทรไม่ได้ แต่บันทึกเป็นร่างได้</strong>
+              <strong>{t('ยังเริ่มโทรไม่ได้ แต่บันทึกเป็นร่างได้')}</strong>
               <ul>
                 {issues.map((issue) => (
                   <li key={issue.text}>
@@ -154,8 +155,8 @@ export function CampaignForm({ initial, isNew, outboundNumbers, busyReason, onCl
                         {issue.link.label}
                       </a>
                     ) : (
-                      <button type="button" className="text-button" aria-label={`ไปแก้: ${issue.text}`} onClick={() => goTo(issue.step)}>
-                        ไปแก้
+                      <button type="button" className="text-button" aria-label={t`ไปแก้: ${issue.text}`} onClick={() => goTo(issue.step)}>
+                        {t('ไปแก้')}
                       </button>
                     )}
                   </li>

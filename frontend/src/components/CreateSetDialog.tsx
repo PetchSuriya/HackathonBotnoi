@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Dialog } from './Dialog'
+import { t } from '../i18n'
 
 interface CreateSetDialogProps {
   existingNames: string[]
@@ -16,21 +17,21 @@ export function CreateSetDialog({ existingNames, onCancel, onCreate }: CreateSet
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     const trimmed = name.trim()
-    const problem = !trimmed ? 'กรุณาตั้งชื่อชุดความรู้' : existingNames.includes(trimmed) ? 'มีชุดความรู้ชื่อนี้แล้ว ลองใช้ชื่ออื่น' : ''
+    const problem = !trimmed ? t('กรุณาตั้งชื่อชุดความรู้') : existingNames.includes(trimmed) ? t('มีชุดความรู้ชื่อนี้แล้ว ลองใช้ชื่ออื่น') : ''
     if (!problem) return onCreate(trimmed)
     setError(problem)
     input.current?.focus()
   }
 
   return (
-    <Dialog title="สร้างชุดความรู้" onClose={onCancel}>
+    <Dialog title={t('สร้างชุดความรู้')} onClose={onCancel}>
       <form onSubmit={handleSubmit} noValidate>
         <label className="field">
-          ชื่อชุดความรู้
+          {t('ชื่อชุดความรู้')}
           <input
             ref={input}
             type="text"
-            placeholder="เช่น คู่มือสินค้า"
+            placeholder={t('เช่น คู่มือสินค้า')}
             maxLength={60}
             value={name}
             aria-invalid={Boolean(error)}
@@ -46,10 +47,10 @@ export function CreateSetDialog({ existingNames, onCancel, onCreate }: CreateSet
         </p>
         <div className="dialog-actions">
           <button type="button" className="button" onClick={onCancel}>
-            ยกเลิก
+            {t('ยกเลิก')}
           </button>
           <button type="submit" className="button primary">
-            สร้าง
+            {t('สร้าง')}
           </button>
         </div>
       </form>

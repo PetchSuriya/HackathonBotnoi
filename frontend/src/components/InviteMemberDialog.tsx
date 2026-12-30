@@ -4,6 +4,7 @@ import { INVITE_ROLES } from '../data/members'
 import type { Role } from '../data/members'
 import { ChoiceGroup } from './ChoiceGroup'
 import { Dialog } from './Dialog'
+import { t } from '../i18n'
 
 interface InviteMemberDialogProps {
   /** อีเมลของสมาชิกและคำเชิญที่มีอยู่แล้ว */
@@ -22,9 +23,9 @@ export function InviteMemberDialog({ existingEmails, onCancel, onInvite }: Invit
     event.preventDefault()
     const address = email.trim().toLowerCase()
     const problem = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)
-      ? 'กรุณาใส่อีเมลให้ถูกต้อง เช่น name@company.com'
+      ? t('กรุณาใส่อีเมลให้ถูกต้อง เช่น name@company.com')
       : existingEmails.includes(address)
-        ? 'อีเมลนี้เป็นสมาชิกหรือได้รับคำเชิญแล้ว'
+        ? t('อีเมลนี้เป็นสมาชิกหรือได้รับคำเชิญแล้ว')
         : ''
     if (!problem) return onInvite(address, role)
     setError(problem)
@@ -32,10 +33,10 @@ export function InviteMemberDialog({ existingEmails, onCancel, onInvite }: Invit
   }
 
   return (
-    <Dialog title="เชิญสมาชิกทางอีเมล" onClose={onCancel}>
+    <Dialog title={t('เชิญสมาชิกทางอีเมล')} onClose={onCancel}>
       <form onSubmit={handleSubmit} noValidate>
         <label className="field">
-          อีเมล
+          {t('อีเมล')}
           <input
             ref={input}
             type="email"
@@ -53,19 +54,19 @@ export function InviteMemberDialog({ existingEmails, onCancel, onInvite }: Invit
         <p id="invite-error" className="field-error" role="alert">
           {error}
         </p>
-        <p className="field invite-role">บทบาท</p>
+        <p className="field invite-role">{t('บทบาท')}</p>
         <ChoiceGroup
-          label="บทบาท"
+          label={t('บทบาท')}
           options={INVITE_ROLES.map((item) => ({ id: item, label: item }))}
           value={role}
           onChange={(id) => setRole(id as Role)}
         />
         <div className="dialog-actions">
           <button type="button" className="button" onClick={onCancel}>
-            ยกเลิก
+            {t('ยกเลิก')}
           </button>
           <button type="submit" className="button primary">
-            ส่งคำเชิญ
+            {t('ส่งคำเชิญ')}
           </button>
         </div>
       </form>

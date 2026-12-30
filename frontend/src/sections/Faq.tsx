@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FaqIcon } from '../components/Icons'
 import { Waveform } from '../components/Waveform'
 import { FAQS, LINKS } from '../data/content'
+import { t } from '../i18n'
 
 /** เปิดไว้หนึ่งข้อเสมอ สองฝั่งจึงสูงเท่ากันตลอด */
 export function Faq() {
@@ -10,7 +11,7 @@ export function Faq() {
   return (
     <section id="faq" className="container faq">
       <div className="faq-side">
-        <h2>คำถามที่พบบ่อย</h2>
+        <h2>{t('คำถามที่พบบ่อย')}</h2>
         <div className="faq-ask">
           <div className="faq-bubbles" aria-hidden="true">
             <span className="bubble">?</span>
@@ -18,10 +19,10 @@ export function Faq() {
               <Waveform bars={9} />
             </span>
           </div>
-          <h3>ยังไม่เจอคำตอบ?</h3>
-          <p>เล่างานของคุณให้ทีมฟัง แล้วเราช่วยดูว่าเริ่มจากตรงไหนดี</p>
+          <h3>{t('ยังไม่เจอคำตอบ?')}</h3>
+          <p>{t('เล่างานของคุณให้ทีมฟัง แล้วเราช่วยดูว่าเริ่มจากตรงไหนดี')}</p>
           <a className="button primary" href={LINKS.contactSales}>
-            คุยกับทีมงาน
+            {t('คุยกับทีมงาน')}
           </a>
         </div>
       </div>

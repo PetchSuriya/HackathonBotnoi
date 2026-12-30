@@ -17,6 +17,9 @@ import { loadTeam } from '../data/members'
 import { parsePhone } from '../data/outbound'
 import { ALERTS, AVATAR_TONES, loadProfile, saveProfile } from '../data/profile'
 import { useReloadOnReturn } from '../data/storage'
+import { SITE_LANGUAGES, language, t } from '../i18n'
+import type { Language } from '../i18n'
+import { changeLanguage } from '../i18n/stored'
 
 /** Mockup: เรื่องส่วนตัวของคนที่ล็อกอินอยู่ บัตรด้านซ้ายเปลี่ยนตามค่าที่กำลังแก้ */
 export function ProfilePage() {
@@ -39,15 +42,15 @@ export function ProfilePage() {
   }, [])
 
   return (
-    <AppShell page="โปรไฟล์ของฉัน" mode={getLinkedMode()} width="fluid">
+    <AppShell page={t('โปรไฟล์ของฉัน')} mode={getLinkedMode()} width="fluid">
       {(notify) => (
         <>
           <p className="row muted">
-            โปรไฟล์ของฉัน <span className="tag">ข้อมูลจำลอง</span>
+            {t('โปรไฟล์ของฉัน')} <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="page-head">
-            <h1>โปรไฟล์ของฉัน</h1>
-            <p className="muted">ตั้งค่าเฉพาะของคุณ คนอื่นในทีมไม่ได้รับผลด้วย</p>
+            <h1>{t('โปรไฟล์ของฉัน')}</h1>
+            <p className="muted">{t('ตั้งค่าเฉพาะของคุณ คนอื่นในทีมไม่ได้รับผลด้วย')}</p>
           </div>
 
           <div className="calls-container">
@@ -56,21 +59,21 @@ export function ProfilePage() {
                 <div className="id-badge">
                   <Logo />
                   <Avatar name={draft.name} tone={draft.tone} photo={draft.photo} />
-                  <p className="badge-name">{draft.name.trim() || 'ชื่อของคุณ'}</p>
+                  <p className="badge-name">{draft.name.trim() || t('ชื่อของคุณ')}</p>
                   <p>
                     {role} · {workspace.name}
                   </p>
                   <p className="badge-email">{DEMO_ACCOUNT.email}</p>
                   <p className={profile.twoFactor ? 'badge-seal on' : 'badge-seal'}>
                     <NavIcon name={profile.twoFactor ? 'check' : 'key'} />
-                    {profile.twoFactor ? 'ยืนยัน 2 ขั้นแล้ว' : 'ยังไม่เปิด 2FA'}
+                    {profile.twoFactor ? t('ยืนยัน 2 ขั้นแล้ว') : t('ยังไม่เปิด 2FA')}
                   </p>
                 </div>
               </div>
 
               <div className="profile-cards">
                 <section className="team-card" aria-labelledby="about-heading">
-                  <h2 id="about-heading">ข้อมูลของฉัน</h2>
+                  <h2 id="about-heading">{t('ข้อมูลของฉัน')}</h2>
                   <form
                     noValidate
                     onSubmit={(event: FormEvent) => {
@@ -78,22 +81,22 @@ export function ProfilePage() {
                       const name = draft.name.trim()
                       const phone = draft.phone.trim()
                       const problems = {
-                        name: name ? '' : 'กรุณาใส่ชื่อ',
-                        phone: phone && !parsePhone(phone) ? 'ใส่เบอร์ไทยให้ครบ เช่น 081 000 0101' : '',
+                        name: name ? '' : t('กรุณาใส่ชื่อ'),
+                        phone: phone && !parsePhone(phone) ? t('ใส่เบอร์ไทยให้ครบ เช่น 081 000 0101') : '',
                       }
                       setErrors(problems)
                       if (problems.name) return nameInput.current?.focus()
                       if (problems.phone) return phoneInput.current?.focus()
                       setDraft({ ...draft, name, phone })
                       setProfile({ ...profile, ...draft, name, phone })
-                      notify('บันทึกโปรไฟล์แล้ว')
+                      notify(t('บันทึกโปรไฟล์แล้ว'))
                     }}
                   >
                     <PhotoPicker photo={draft.photo} onChange={(photo) => setDraft((current) => ({ ...current, photo }))} />
                     <div className="profile-fields">
                       <div>
                         <label className="field">
-                          ชื่อที่ทีมเห็น
+                          {t('ชื่อที่ทีมเห็น')}
                           <input
                             ref={nameInput}
                             type="text"
@@ -114,7 +117,7 @@ export function ProfilePage() {
                       </div>
                       <div>
                         <label className="field">
-                          เบอร์โทร (ไม่บังคับ)
+                          {t('เบอร์โทร (ไม่บังคับ)')}
                           <input
                             ref={phoneInput}
                             type="tel"
@@ -136,7 +139,7 @@ export function ProfilePage() {
                     {/* สีเห็นเฉพาะตอนใช้ตัวอักษร */}
                     {!draft.photo && (
                       <fieldset className="tone-picker">
-                        <legend>สีประจำตัว</legend>
+                        <legend>{t('สีประจำตัว')}</legend>
                         {AVATAR_TONES.map((tone) => (
                           <label key={tone.id} className={`tone-${tone.id}`} title={tone.label}>
                             <input type="radio" name="tone" aria-label={tone.label} checked={draft.tone === tone.id} onChange={() => setDraft({ ...draft, tone: tone.id })} />
@@ -145,37 +148,37 @@ export function ProfilePage() {
                       </fieldset>
                     )}
                     <button type="submit" className="button primary" disabled={!changed}>
-                      บันทึก
+                      {t('บันทึก')}
                     </button>
                   </form>
                 </section>
 
                 <section className="team-card" aria-labelledby="security-heading">
-                  <h2 id="security-heading">ความปลอดภัย</h2>
+                  <h2 id="security-heading">{t('ความปลอดภัย')}</h2>
                   <Switch
-                    label="ยืนยัน 2 ขั้น (2FA)"
-                    name="ยืนยัน 2 ขั้น (2FA)"
+                    label={t('ยืนยัน 2 ขั้น (2FA)')}
+                    name={t('ยืนยัน 2 ขั้น (2FA)')}
                     checked={profile.twoFactor}
                     onChange={(on) => setDialog(on ? 'enable' : 'disable')}
                   />
                   <p className="muted">
-                    {profile.twoFactor ? 'ตอนเข้าสู่ระบบต้องใส่รหัสจากมือถือด้วย คนที่รู้รหัสผ่านอย่างเดียวจะเข้าไม่ได้' : 'แนะนำให้เปิด ถ้ารหัสผ่านหลุด คนอื่นก็ยังเข้าบัญชีไม่ได้'}
+                    {profile.twoFactor ? t('ตอนเข้าสู่ระบบต้องใส่รหัสจากมือถือด้วย คนที่รู้รหัสผ่านอย่างเดียวจะเข้าไม่ได้') : t('แนะนำให้เปิด ถ้ารหัสผ่านหลุด คนอื่นก็ยังเข้าบัญชีไม่ได้')}
                   </p>
                 </section>
 
                 <section className="team-card" aria-labelledby="look-heading">
-                  <h2 id="look-heading">ธีมและภาษา</h2>
+                  <h2 id="look-heading">{t('ธีมและภาษา')}</h2>
                   <div className="look-choices">
-                    <p>ธีม</p>
-                    <ChoiceGroup label="ธีม" options={[{ id: 'light', label: 'สว่าง' }, { id: 'dark', label: 'มืด' }]} value={theme} onChange={(id) => setTheme(id as Theme)} />
-                    <p>ภาษา</p>
-                    <ChoiceGroup label="ภาษา" options={[{ id: 'th', label: 'ไทย' }, { id: 'en', label: 'English (เร็ว ๆ นี้)', disabled: true }]} value="th" onChange={() => {}} />
+                    <p>{t('ธีม')}</p>
+                    <ChoiceGroup label={t('ธีม')} options={[{ id: 'light', label: t('สว่าง') }, { id: 'dark', label: t('มืด') }]} value={theme} onChange={(id) => setTheme(id as Theme)} />
+                    <p>{t('ภาษา')}</p>
+                    <ChoiceGroup label={t('ภาษา')} options={SITE_LANGUAGES} value={language} onChange={(id) => changeLanguage(id as Language)} />
                   </div>
                 </section>
 
                 <section id="alerts" className="team-card" aria-labelledby="alerts-heading">
-                  <h2 id="alerts-heading">อยากให้เตือนเรื่องอะไร</h2>
-                  <p className="muted">เปลี่ยนแล้วบันทึกให้ทันที</p>
+                  <h2 id="alerts-heading">{t('อยากให้เตือนเรื่องอะไร')}</h2>
+                  <p className="muted">{t('เปลี่ยนแล้วบันทึกให้ทันที')}</p>
                   <ul className="alert-list">
                     {ALERTS.map((alert) => {
                       const setting = profile.alerts[alert.id]
@@ -186,8 +189,8 @@ export function ProfilePage() {
                             <strong>{alert.label}</strong>
                             <p className="muted">{alert.detail}</p>
                           </div>
-                          <Switch label="ในระบบ" name={`${alert.label} ในระบบ`} checked={setting.app} onChange={(app) => set({ app })} />
-                          <Switch label="อีเมล" name={`${alert.label} ทางอีเมล`} checked={setting.email} onChange={(email) => set({ email })} />
+                          <Switch label={t('ในระบบ')} name={t`${alert.label} ในระบบ`} checked={setting.app} onChange={(app) => set({ app })} />
+                          <Switch label={t('อีเมล')} name={t`${alert.label} ทางอีเมล`} checked={setting.email} onChange={(email) => set({ email })} />
                         </li>
                       )
                     })}
@@ -203,16 +206,16 @@ export function ProfilePage() {
               onDone={() => {
                 setProfile({ ...profile, twoFactor: true })
                 setDialog(null)
-                notify('เปิดการยืนยัน 2 ขั้นแล้ว (จำลอง)')
+                notify(t('เปิดการยืนยัน 2 ขั้นแล้ว (จำลอง)'))
               }}
             />
           )}
           {dialog === 'disable' && (
-            <Dialog title="ปิดการยืนยัน 2 ขั้นไหม?" onClose={() => setDialog(null)}>
-              <p>หลังปิด ใครที่รู้รหัสผ่านของคุณจะเข้าบัญชีได้ทันที</p>
+            <Dialog title={t('ปิดการยืนยัน 2 ขั้นไหม?')} onClose={() => setDialog(null)}>
+              <p>{t('หลังปิด ใครที่รู้รหัสผ่านของคุณจะเข้าบัญชีได้ทันที')}</p>
               <div className="dialog-actions">
                 <button type="button" className="button" onClick={() => setDialog(null)}>
-                  เปิดไว้เหมือนเดิม
+                  {t('เปิดไว้เหมือนเดิม')}
                 </button>
                 <button
                   type="button"
@@ -220,10 +223,10 @@ export function ProfilePage() {
                   onClick={() => {
                     setProfile({ ...profile, twoFactor: false })
                     setDialog(null)
-                    notify('ปิดการยืนยัน 2 ขั้นแล้ว (จำลอง)')
+                    notify(t('ปิดการยืนยัน 2 ขั้นแล้ว (จำลอง)'))
                   }}
                 >
-                  ปิด 2FA
+                  {t('ปิด 2FA')}
                 </button>
               </div>
             </Dialog>

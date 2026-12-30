@@ -6,6 +6,7 @@ import { DeleteDialog } from '../components/DeleteDialog'
 import { FALLBACK_REPLIES, GREETINGS, getBotColor, isLive, loadChatAgents, saveChatAgents } from '../data/chatbots'
 import type { ChatAgent, Fallback, Tone } from '../data/chatbots'
 import { useReloadOnReturn } from '../data/storage'
+import { t } from '../i18n'
 
 /** ปุ่มที่กดหายไปหลังบันทึก จึงเลื่อนและย้ายโฟกัสไปที่บอทตัวนั้น */
 const showBot = (name: string) =>
@@ -36,12 +37,12 @@ export function Chatbots() {
       {(notify) => (
         <>
           <p className="row muted">
-            Chatbots <span className="tag">ข้อมูลจำลอง</span>
+            Chatbots <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="page-head">
-            <h1>แชทบอทของคุณ</h1>
+            <h1>{t('แชทบอทของคุณ')}</h1>
             <p className="muted">
-              {bots.length} ตัว · ตอบลูกค้าอยู่ {live} ตัว
+              {t`${bots.length} ตัว · ตอบลูกค้าอยู่ ${live} ตัว`}
             </p>
           </div>
 
@@ -55,22 +56,22 @@ export function Chatbots() {
                   if (!idea || !tone || !fallback || !name) return
                   update([{ name, description: idea, tone, fallback, connections: { line: '', website: '' } }, ...bots])
                   setAnswers([])
-                  notify(`สร้าง “${name}” แล้ว ลองคุยดูก่อนเชื่อมช่องทางได้เลย`)
+                  notify(t`สร้าง “${name}” แล้ว ลองคุยดูก่อนเชื่อมช่องทางได้เลย`)
                   showBot(name)
                 }}
               />
 
-              <ul className="bots" aria-label="บอททั้งหมด">
+              <ul className="bots" aria-label={t('บอททั้งหมด')}>
                 <li className={idea ? 'bot-item next building' : 'bot-item next'}>
-                  <PhoneFrame name={name ?? 'บอทตัวใหม่'} status={<p className="bot-status">{idea ? 'กำลังสร้าง' : 'รอเรื่องเล่าจากคุณ'}</p>}>
+                  <PhoneFrame name={name ?? t('บอทตัวใหม่')} status={<p className="bot-status">{idea ? t('กำลังสร้าง') : t('รอเรื่องเล่าจากคุณ')}</p>}>
                     {idea ? (
-                      <ul className="bot-chat" aria-label="ตัวอย่างบอทที่กำลังสร้าง">
+                      <ul className="bot-chat" aria-label={t('ตัวอย่างบอทที่กำลังสร้าง')}>
                         <li key={tone ?? 'typing'}>{tone ? GREETINGS[tone] : <Typing />}</li>
-                        {tone && <li className="mine">เรื่องนี้ตอบได้ไหม</li>}
+                        {tone && <li className="mine">{t('เรื่องนี้ตอบได้ไหม')}</li>}
                         {tone && <li key={fallback ?? 'wait'}>{fallback ? FALLBACK_REPLIES[fallback] : <Typing />}</li>}
                       </ul>
                     ) : (
-                      <p className="bot-waiting">ตอบน้องบอทไปทีละข้อ แล้วดูบอทของคุณเป็นรูปเป็นร่างตรงนี้</p>
+                      <p className="bot-waiting">{t('ตอบน้องบอทไปทีละข้อ แล้วดูบอทของคุณเป็นรูปเป็นร่างตรงนี้')}</p>
                     )}
                   </PhoneFrame>
                   {idea && (
@@ -94,7 +95,7 @@ export function Chatbots() {
                     onSave={(change) => {
                       update(bots.map((item) => (item.name === bot.name ? { ...item, ...change } : item)))
                       setEditing('')
-                      notify(`บันทึก “${bot.name}” แล้ว`)
+                      notify(t`บันทึก “${bot.name}” แล้ว`)
                       showBot(bot.name)
                     }}
                     onDelete={!isLive(bot) && bots.length > 1 ? () => setDeleting(bot.name) : undefined}
@@ -107,16 +108,16 @@ export function Chatbots() {
           {deleting && (
             <DeleteDialog
               name={deleting}
-              confirmLabel="ลบบอท"
+              confirmLabel={t('ลบบอท')}
               onCancel={() => setDeleting('')}
               onConfirm={() => {
                 update(bots.filter((bot) => bot.name !== deleting))
                 setDeleting('')
                 setEditing('')
-                notify(`ลบ “${deleting}” แล้ว`)
+                notify(t`ลบ “${deleting}” แล้ว`)
               }}
             >
-              บอทตัวนี้ยังไม่ได้ตอบลูกค้า
+              {t('บอทตัวนี้ยังไม่ได้ตอบลูกค้า')}
             </DeleteDialog>
           )}
         </>
@@ -127,7 +128,7 @@ export function Chatbots() {
 
 function Typing() {
   return (
-    <span className="bot-typing" role="img" aria-label="กำลังรอคำตอบของคุณ">
+    <span className="bot-typing" role="img" aria-label={t('กำลังรอคำตอบของคุณ')}>
       <i />
       <i />
       <i />

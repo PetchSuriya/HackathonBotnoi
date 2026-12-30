@@ -7,6 +7,7 @@ import { CONCURRENT_CALLS, INITIAL_CHANNELS, PHONE_ID, getStatusLabel } from '..
 import type { Channel } from '../data/channels'
 import { useReloadOnReturn } from '../data/storage'
 import { loadNumbers } from '../data/telephony'
+import { LOCALE, t } from '../i18n'
 
 // จำนวนเบอร์มาจากหน้าตั้งค่าเบอร์โทรศัพท์
 const getChannels = () =>
@@ -34,17 +35,17 @@ export function ChannelSettings() {
   }
 
   return (
-    <AppShell page="ช่องทาง" width="wide">
+    <AppShell page={t('ช่องทาง')} width="wide">
       {(notify) => (
         <>
           <p className="row muted">
-            ช่องทาง <span className="tag">ข้อมูลจำลอง</span>
+            {t('ช่องทาง')} <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="row between page-head">
             <div>
-              <h1>Agent รับสายได้จากที่ไหนบ้าง</h1>
+              <h1>{t('Agent รับสายได้จากที่ไหนบ้าง')}</h1>
               <p className="muted">
-                เปิดรับสายอยู่ {open} จาก {usable.length} ช่องทาง
+                {t`เปิดรับสายอยู่ ${open} จาก ${usable.length} ช่องทาง`}
               </p>
             </div>
             <div className="call-slots">
@@ -57,20 +58,20 @@ export function ChannelSettings() {
               </ul>
               <p>
                 <strong>
-                  กำลังคุย {active} จาก {max} สาย
+                  {t`กำลังคุย ${active} จาก ${max} สาย`}
                 </strong>
-                <span className="muted">ใช้รวมกันทุกช่องทาง</span>
+                <span className="muted">{t('ใช้รวมกันทุกช่องทาง')}</span>
               </p>
               <button
                 type="button"
                 className="text-button"
-                aria-label="รีเฟรชจำนวนสาย"
+                aria-label={t('รีเฟรชจำนวนสาย')}
                 onClick={() => {
-                  const time = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-                  notify(`อัปเดตจำนวนสายแล้วเมื่อ ${time}`)
+                  const time = new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                  notify(t`อัปเดตจำนวนสายแล้วเมื่อ ${time}`)
                 }}
               >
-                รีเฟรช
+                {t('รีเฟรช')}
               </button>
             </div>
           </div>
@@ -80,7 +81,7 @@ export function ChannelSettings() {
               {channels.map((channel) => {
                 const connected = channel.status === 'connected'
                 const isPhone = channel.id === PHONE_ID
-                const action = connected ? 'ตั้งค่า' : isPhone ? 'เพิ่มเบอร์' : 'เชื่อมต่อ'
+                const action = connected ? t('ตั้งค่า') : isPhone ? t('เพิ่มเบอร์') : t('เชื่อมต่อ')
                 const button = {
                   className: connected ? 'button' : 'button primary',
                   'aria-label': `${action} ${channel.name}`,
@@ -89,16 +90,16 @@ export function ChannelSettings() {
                   <li key={channel.id} className={`gate ${channel.status} ${isPhone ? 'gate-main' : ''}`}>
                     <ChannelScene id={channel.id} cheer={connected && opened === channel.id} />
                     <div className="gate-info">
-                      <p className="gate-status">{isPhone && !connected ? 'ยังไม่มีเบอร์' : getStatusLabel(channel)}</p>
+                      <p className="gate-status">{isPhone && !connected ? t('ยังไม่มีเบอร์') : getStatusLabel(channel)}</p>
                       <h2>{channel.name}</h2>
                       <p className="muted">{channel.description}</p>
                       {connected && (
                         <ul className="gate-lines">
                           {channel.lines.map((line) => (
                             <li key={line.label}>
-                              <span>{isPhone ? line.label : 'สายเข้า'}</span>
+                              <span>{isPhone ? line.label : t('สายเข้า')}</span>
                               <i aria-hidden="true" />
-                              <span className="visually-hidden">รับโดย</span>
+                              <span className="visually-hidden">{t('รับโดย')}</span>
                               <b>
                                 <NavIcon name="agents" />
                                 {line.agent}
@@ -132,11 +133,11 @@ export function ChannelSettings() {
               onSave={(lines) => {
                 updateChannel(editing.id, { lines, status: 'connected' })
                 if (editing.status !== 'connected') setOpened(editing.id)
-                notify(editing.status === 'connected' ? `บันทึก ${editing.name} แล้ว` : `เชื่อมต่อ ${editing.name} แล้ว (จำลอง)`)
+                notify(editing.status === 'connected' ? t`บันทึก ${editing.name} แล้ว` : t`เชื่อมต่อ ${editing.name} แล้ว (จำลอง)`)
               }}
               onDisconnect={() => {
                 updateChannel(editing.id, { status: 'disconnected' })
-                notify(`ยกเลิกการเชื่อมต่อ ${editing.name} แล้ว`)
+                notify(t`ยกเลิกการเชื่อมต่อ ${editing.name} แล้ว`)
               }}
             />
           )}

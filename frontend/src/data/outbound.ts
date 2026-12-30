@@ -3,6 +3,7 @@
 import { formatTime, getCalls } from './analysis'
 import type { Result } from './analysis'
 import { ALL } from './dashboard'
+import { t } from '../i18n'
 
 export interface OutboundCall {
   id: string
@@ -28,7 +29,7 @@ export interface LiveCall {
 export const RING_SECONDS = 3
 export const TALK_SECONDS = 12
 export const CUSTOMER_REPLY_AT = 6
-export const CUSTOMER_REPLY = 'ครับ สะดวกคุยครับ'
+export const CUSTOMER_REPLY = t('ครับ สะดวกคุยครับ')
 
 export interface MetadataRow {
   id: number
@@ -41,9 +42,9 @@ export const CALLER_KEY = 'callerNumber'
 
 /** ข้อมูลที่ใช้บ่อย กดเพิ่มได้เลยไม่ต้องคิดชื่อ key เอง */
 export const METADATA_HINTS = [
-  { key: 'name', label: 'ชื่อลูกค้า', example: 'เช่น คุณเอ' },
-  { key: 'date', label: 'วันนัด', example: 'เช่น 5 ธ.ค. 10:00' },
-  { key: 'amount', label: 'ยอดเงิน', example: 'เช่น 1,200 บาท' },
+  { key: 'name', label: t('ชื่อลูกค้า'), example: t('เช่น คุณเอ') },
+  { key: 'date', label: t('วันนัด'), example: t('เช่น 5 ธ.ค. 10:00') },
+  { key: 'amount', label: t('ยอดเงิน'), example: t('เช่น 1,200 บาท') },
 ]
 
 export const RECENT_CALLS: OutboundCall[] = getCalls(ALL, 1)
@@ -68,8 +69,8 @@ export const maskPhone = (number: string) => `${number.slice(0, number.length - 
 export function getMetadataError(rows: MetadataRow[]) {
   const filled = rows.filter((row) => row.key.trim() || row.value.trim())
   const keys = filled.map((row) => row.key.trim())
-  if (keys.includes('')) return 'กรุณาใส่ key ให้ครบทุกแถวที่มี value'
-  if (keys.includes(CALLER_KEY)) return `ไม่ต้องใส่ ${CALLER_KEY} ระบบส่งให้อัตโนมัติ`
-  if (new Set(keys).size < keys.length) return 'มี key ซ้ำกัน กรุณาใช้ชื่อไม่ซ้ำ'
+  if (keys.includes('')) return t('กรุณาใส่ key ให้ครบทุกแถวที่มี value')
+  if (keys.includes(CALLER_KEY)) return t`ไม่ต้องใส่ ${CALLER_KEY} ระบบส่งให้อัตโนมัติ`
+  if (new Set(keys).size < keys.length) return t('มี key ซ้ำกัน กรุณาใช้ชื่อไม่ซ้ำ')
   return ''
 }

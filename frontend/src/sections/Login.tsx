@@ -2,23 +2,25 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { HeroBackdrop } from '../components/HeroBackdrop'
 import { EyeIcon, EyeOffIcon, FaqIcon, GlobeIcon, GoogleIcon, LineIcon, LockIcon, MailIcon } from '../components/Icons'
+import { LanguageButton } from '../components/LanguageButton'
 import { Logo } from '../components/Logo'
 import { RobotFigure } from '../components/MiniRobot'
 import { ThemeButton } from '../components/ThemeButton'
 import { useLookAtPointer } from '../components/motion'
 import { Waveform } from '../components/Waveform'
 import { DEMO_ACCOUNT } from '../data/content'
+import { t } from '../i18n'
 
 type Mood = 'hello' | 'email' | 'shy' | 'peek' | 'sorry' | 'cheer'
 
 /** คำพูดของหุ่นยนต์ตามสิ่งที่ผู้ใช้กำลังทำ */
 const ROBOT_SAYS: Record<Mood, string> = {
-  hello: 'สวัสดีค่ะ พร้อมทำงานแล้ว',
-  email: 'ใช้อีเมลที่สมัครไว้นะคะ',
-  shy: 'หลับตาอยู่ ไม่แอบดูค่ะ',
-  peek: 'เช็กรหัสให้ถูกก่อนนะคะ',
-  sorry: 'ไม่ตรงค่ะ ลองอีกครั้งนะคะ',
-  cheer: 'ครบแล้ว กดเข้าสู่ระบบได้เลย!',
+  hello: t('สวัสดีค่ะ พร้อมทำงานแล้ว'),
+  email: t('ใช้อีเมลที่สมัครไว้นะคะ'),
+  shy: t('หลับตาอยู่ ไม่แอบดูค่ะ'),
+  peek: t('เช็กรหัสให้ถูกก่อนนะคะ'),
+  sorry: t('ไม่ตรงค่ะ ลองอีกครั้งนะคะ'),
+  cheer: t('ครบแล้ว กดเข้าสู่ระบบได้เลย!'),
 }
 
 /** Mockup: เทียบกับบัญชีทดลองในเบราว์เซอร์เท่านั้น ไม่ส่งหรือเก็บข้อมูลที่กรอก */
@@ -40,7 +42,7 @@ export function Login() {
   }
   const mood = getMood()
 
-  const showNotice = (feature: string) => setNotice(`${feature}ยังไม่เปิดใช้งานในตัวอย่างนี้`)
+  const showNotice = (feature: string) => setNotice(t`${feature}ยังไม่เปิดใช้งานในตัวอย่างนี้`)
 
   // TODO: เปลี่ยนเป็นการเรียกระบบจริงเมื่อ backend พร้อม
   const handleSubmit = (event: SubmitEvent) => {
@@ -48,7 +50,7 @@ export function Login() {
     if (email.trim().toLowerCase() === DEMO_ACCOUNT.email && password === DEMO_ACCOUNT.password) {
       window.location.href = '/dashboard.html'
     } else {
-      setError('อีเมลหรือรหัสผ่านไม่ถูกต้อง ลองใช้บัญชีทดลอง')
+      setError(t('อีเมลหรือรหัสผ่านไม่ถูกต้อง ลองใช้บัญชีทดลอง'))
     }
   }
 
@@ -62,7 +64,10 @@ export function Login() {
     <div className="login-page">
       <header>
         <Logo />
-        <ThemeButton />
+        <div className="row">
+          <ThemeButton />
+          <LanguageButton />
+        </div>
       </header>
 
       <div ref={scene} className="login-scene">
@@ -77,38 +82,38 @@ export function Login() {
             <RobotFigure />
             {/* งานที่ Agent ดูแล ลอยอยู่รอบตัว */}
             <span className="login-chip">
-              <Waveform bars={7} active /> รับสาย
+              <Waveform bars={7} active /> {t('รับสาย|feature')}
             </span>
             <span className="login-chip">
               <LineIcon /> LINE
             </span>
             <span className="login-chip">
-              <FaqIcon name="knowledge" /> เอกสาร
+              <FaqIcon name="knowledge" /> {t('เอกสาร')}
             </span>
             <span className="login-chip">
-              <GlobeIcon /> เว็บไซต์
+              <GlobeIcon /> {t('เว็บไซต์')}
             </span>
           </div>
         </div>
         <div className="login-intro">
-          <p className="login-headline">ดูแล Agent ทุกตัวได้ในที่เดียว</p>
-          <p>ตั้งค่า Agent, SIP Trunk และผู้ให้บริการ พร้อมทดสอบเสียง</p>
+          <p className="login-headline">{t('ดูแล Agent ทุกตัวได้ในที่เดียว')}</p>
+          <p>{t('ตั้งค่า Agent, SIP Trunk และผู้ให้บริการ พร้อมทดสอบเสียง')}</p>
         </div>
       </div>
 
       <main className="login">
         <div className="login-card">
-          <h1>เข้าสู่ระบบ</h1>
-          <p className="muted">ยินดีต้อนรับกลับมา</p>
+          <h1>{t('เข้าสู่ระบบ')}</h1>
+          <p className="muted">{t('ยินดีต้อนรับกลับมา')}</p>
           <form onSubmit={handleSubmit}>
-            <label htmlFor="email">อีเมล</label>
+            <label htmlFor="email">{t('อีเมล')}</label>
             <div className="login-field" onFocus={() => setFocused('email')} onBlur={() => setFocused(null)}>
               <MailIcon />
               <input
                 id="email"
                 type="email"
                 autoComplete="username"
-                placeholder="กรอกอีเมล"
+                placeholder={t('กรอกอีเมล')}
                 value={email}
                 aria-invalid={Boolean(error)}
                 aria-describedby="login-error"
@@ -120,14 +125,14 @@ export function Login() {
               />
             </div>
 
-            <label htmlFor="password">รหัสผ่าน</label>
+            <label htmlFor="password">{t('รหัสผ่าน')}</label>
             <div className="login-field password-field" onFocus={() => setFocused('password')} onBlur={() => setFocused(null)}>
               <LockIcon />
               <input
                 id="password"
                 type={isPasswordVisible ? 'text' : 'password'}
                 autoComplete="current-password"
-                placeholder="กรอกรหัสผ่าน"
+                placeholder={t('กรอกรหัสผ่าน')}
                 value={password}
                 aria-invalid={Boolean(error)}
                 aria-describedby="login-error"
@@ -139,41 +144,41 @@ export function Login() {
               />
               <button
                 type="button"
-                aria-label={isPasswordVisible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                aria-label={isPasswordVisible ? t('ซ่อนรหัสผ่าน') : t('แสดงรหัสผ่าน')}
                 onClick={() => setIsPasswordVisible((visible) => !visible)}
               >
                 {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
               </button>
             </div>
 
-            <button type="button" className="text-button forgot" onClick={() => showNotice('การรีเซ็ตรหัสผ่าน')}>
-              ลืมรหัสผ่าน?
+            <button type="button" className="text-button forgot" onClick={() => showNotice(t('การรีเซ็ตรหัสผ่าน'))}>
+              {t('ลืมรหัสผ่าน?')}
             </button>
             <p id="login-error" className="login-error" role="alert">
               {error}
             </p>
             <button type="submit" className="button primary">
-              เข้าสู่ระบบ
+              {t('เข้าสู่ระบบ')}
             </button>
           </form>
 
           <div className="demo-account">
             <p>
-              <strong>บัญชีทดลอง</strong>
+              <strong>{t('บัญชีทดลอง')}</strong>
               <br />
               {DEMO_ACCOUNT.email} · {DEMO_ACCOUNT.password}
             </p>
             <button type="button" className="button" onClick={fillDemoAccount}>
-              กรอกให้
+              {t('กรอกให้')}
             </button>
           </div>
 
-          <p className="divider">หรือดำเนินการต่อด้วย</p>
+          <p className="divider">{t('หรือดำเนินการต่อด้วย')}</p>
           <div className="social">
-            <button type="button" className="button" onClick={() => showNotice('การเข้าสู่ระบบด้วย LINE ')}>
+            <button type="button" className="button" onClick={() => showNotice(t('การเข้าสู่ระบบด้วย LINE '))}>
               <LineIcon /> LINE
             </button>
-            <button type="button" className="button" onClick={() => showNotice('การเข้าสู่ระบบด้วย Google ')}>
+            <button type="button" className="button" onClick={() => showNotice(t('การเข้าสู่ระบบด้วย Google '))}>
               <GoogleIcon /> Google
             </button>
           </div>
@@ -182,9 +187,9 @@ export function Login() {
             {notice}
           </p>
           <p className="center muted">
-            ยังไม่มีบัญชี?{' '}
-            <button type="button" className="text-button" onClick={() => showNotice('การสมัครสมาชิก')}>
-              สมัครใช้งาน
+            {t('ยังไม่มีบัญชี? ')}
+            <button type="button" className="text-button" onClick={() => showNotice(t('การสมัครสมาชิก'))}>
+              {t('สมัครใช้งาน')}
             </button>
           </p>
         </div>

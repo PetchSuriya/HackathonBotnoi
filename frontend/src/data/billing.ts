@@ -1,5 +1,6 @@
 // ข้อมูลจำลองของหน้าแพ็กเกจและเครดิต
 import { CREDIT_LEFT } from './dashboard'
+import { LOCALE, t } from '../i18n'
 
 /** เครดิตทั้งหมดในตัวอย่างนี้มาจากการเติมเงิน ยังไม่มีแพ็กเกจรายเดือน */
 export const BALANCE = { total: CREDIT_LEFT, plan: 0, topUp: CREDIT_LEFT }
@@ -11,7 +12,7 @@ const CALL_MINUTES = 3
 const CREDITS_PER_BAHT = 30
 
 /** มูลค่าเครดิตเป็นบาท ตามราคาเติมเงิน */
-export const creditValue = (credits: number) => (credits / CREDITS_PER_BAHT).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export const creditValue = (credits: number) => (credits / CREDITS_PER_BAHT).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /** นาทีที่โทรได้ ช่วงต่ำ–สูงขึ้นกับโมเดลเสียง */
 export const creditMinutes = (credits: number) => ({
@@ -48,20 +49,20 @@ const createTopUp = (baht: number): Offer => {
   const credits = baht * CREDITS_PER_BAHT
   return {
     id: `topup-${baht}`,
-    name: `เติม ${baht.toLocaleString()} บาท`,
+    name: t`เติม ${baht.toLocaleString()} บาท`,
     price: `฿${baht.toLocaleString()}`,
     credits,
-    detail: `${credits.toLocaleString()} เครดิต ≈ ${estimate(credits).minutes} นาที`,
+    detail: t`${credits.toLocaleString()} เครดิต ≈ ${estimate(credits).minutes} นาที`,
   }
 }
 
 // TODO: ใส่จำนวนเครดิตของแพ็กเกจรายเดือน
 export const OFFERS: Record<Billing, Offer[]> = {
   monthly: [
-    { id: 'lite', name: 'Lite', price: '฿990', period: '/ เดือน', detail: 'ก้าวแรกของทีมเล็ก' },
-    { id: 'starter', name: 'Starter', price: '฿2,900', period: '/ เดือน', detail: 'ธุรกิจ SME ที่เริ่มทำแคมเปญ' },
-    { id: 'growth', name: 'Growth', price: '฿9,900', period: '/ เดือน', detail: 'ขยายแคมเปญให้ใหญ่ขึ้น', popular: true },
-    { id: 'enterprise', name: 'Enterprise', price: '฿50,000', detail: 'ให้ทีมขายจัดแพ็กเกจให้พอดี', contact: true },
+    { id: 'lite', name: 'Lite', price: '฿990', period: t('/ เดือน'), detail: t('ก้าวแรกของทีมเล็ก') },
+    { id: 'starter', name: 'Starter', price: '฿2,900', period: t('/ เดือน'), detail: t('ธุรกิจ SME ที่เริ่มทำแคมเปญ') },
+    { id: 'growth', name: 'Growth', price: '฿9,900', period: t('/ เดือน'), detail: t('ขยายแคมเปญให้ใหญ่ขึ้น'), popular: true },
+    { id: 'enterprise', name: 'Enterprise', price: '฿50,000', detail: t('ให้ทีมขายจัดแพ็กเกจให้พอดี'), contact: true },
   ],
   // TODO: ยอดเติมเงินเป็นค่าสมมติ wireframe ยังไม่ได้กำหนด
   topup: [500, 1000, 3000, 10000].map(createTopUp),
@@ -70,7 +71,7 @@ export const OFFERS: Record<Billing, Offer[]> = {
 export const QUESTIONS = [
   {
     id: 'calls',
-    label: 'โทรเดือนละกี่สาย',
+    label: t('โทรเดือนละกี่สาย'),
     options: [
       { id: 'low', label: '< 100' },
       { id: 'mid', label: '100–1,000' },
@@ -79,19 +80,19 @@ export const QUESTIONS = [
   },
   {
     id: 'frequency',
-    label: 'ใช้ทุกเดือนไหม',
+    label: t('ใช้ทุกเดือนไหม'),
     options: [
-      { id: 'monthly', label: 'ทุกเดือน' },
-      { id: 'sometimes', label: 'บางครั้ง' },
+      { id: 'monthly', label: t('ทุกเดือน') },
+      { id: 'sometimes', label: t('บางครั้ง') },
     ],
   },
   {
     id: 'team',
-    label: 'มีทีมกี่คน',
+    label: t('มีทีมกี่คน'),
     options: [
       { id: 'low', label: '1–3' },
       { id: 'mid', label: '4–20' },
-      { id: 'high', label: 'มากกว่า' },
+      { id: 'high', label: t('มากกว่า') },
     ],
   },
 ] as const
@@ -110,19 +111,19 @@ export interface Recommendation {
 export function recommend({ calls, frequency, team }: Answers): Recommendation | null {
   if (!calls || !frequency || !team) return null
   if (calls === 'high' && team === 'high')
-    return { billing: 'monthly', offerId: 'enterprise', name: 'Enterprise', reason: 'โทรเยอะและทีมใหญ่ ทีมขายช่วยจัดแพ็กเกจให้พอดีได้' }
+    return { billing: 'monthly', offerId: 'enterprise', name: 'Enterprise', reason: t('โทรเยอะและทีมใหญ่ ทีมขายช่วยจัดแพ็กเกจให้พอดีได้') }
   if (frequency === 'sometimes')
-    return { billing: 'topup', name: 'เติมเงิน (Top-up)', reason: 'ไม่ได้ใช้ทุกเดือน จ่ายเฉพาะตอนที่ใช้คุ้มกว่า' }
+    return { billing: 'topup', name: t('เติมเงิน (Top-up)'), reason: t('ไม่ได้ใช้ทุกเดือน จ่ายเฉพาะตอนที่ใช้คุ้มกว่า') }
   if (calls === 'high' || team === 'high')
-    return { billing: 'monthly', offerId: 'growth', name: 'Growth', reason: 'รองรับสายจำนวนมากหรือทีมที่กำลังโต' }
+    return { billing: 'monthly', offerId: 'growth', name: 'Growth', reason: t('รองรับสายจำนวนมากหรือทีมที่กำลังโต') }
   if (calls === 'mid' || team === 'mid')
-    return { billing: 'monthly', offerId: 'starter', name: 'Starter', reason: 'พอดีกับทีมเล็กที่โทรสม่ำเสมอ' }
-  return { billing: 'monthly', offerId: 'lite', name: 'Lite', reason: 'เริ่มต้นเล็ก ๆ ด้วยค่าใช้จ่ายต่ำสุด' }
+    return { billing: 'monthly', offerId: 'starter', name: 'Starter', reason: t('พอดีกับทีมเล็กที่โทรสม่ำเสมอ') }
+  return { billing: 'monthly', offerId: 'lite', name: 'Lite', reason: t('เริ่มต้นเล็ก ๆ ด้วยค่าใช้จ่ายต่ำสุด') }
 }
 
 // ยอดรวมพอกับค่าใช้จ่ายในหน้า Dashboard ช่วงเดียวกัน
 export const PAYMENTS = [
-  { id: 1, date: '26 พ.ย. 2569', item: 'เติมเงิน', amount: '฿500' },
-  { id: 2, date: '12 ต.ค. 2569', item: 'เติมเงิน', amount: '฿3,000' },
-  { id: 3, date: '29 ส.ค. 2569', item: 'เติมเงิน', amount: '฿3,000' },
+  { id: 1, date: t('26 พ.ย. 2569'), item: t('เติมเงิน'), amount: '฿500' },
+  { id: 2, date: t('12 ต.ค. 2569'), item: t('เติมเงิน'), amount: '฿3,000' },
+  { id: 3, date: t('29 ส.ค. 2569'), item: t('เติมเงิน'), amount: '฿3,000' },
 ]

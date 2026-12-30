@@ -9,6 +9,7 @@ import type { ChatAgent } from '../data/chatbots'
 import { EMPTY_TEST, getReply, getTestQuestions, loadTests, saveTests } from '../data/chatTest'
 import type { BotTest, Verdict } from '../data/chatTest'
 import { useReloadOnReturn } from '../data/storage'
+import { t } from '../i18n'
 
 const REPLY_DELAY = 700
 
@@ -82,17 +83,17 @@ export function ChatTest() {
   return (
     <AppShell mode="chat" page="Chat test" width="fluid">
       <p className="row muted">
-        Chat test <span className="tag">ข้อมูลจำลอง</span>
+        Chat test <span className="tag">{t('ข้อมูลจำลอง')}</span>
       </p>
       <div className="page-head">
-        <h1>ห้องซ้อมของบอท</h1>
-        <p className="muted">ลองถามแบบลูกค้า แล้วให้คะแนนคำตอบก่อนเปิดใช้จริง</p>
+        <h1>{t('ห้องซ้อมของบอท')}</h1>
+        <p className="muted">{t('ลองถามแบบลูกค้า แล้วให้คะแนนคำตอบก่อนเปิดใช้จริง')}</p>
       </div>
 
       <div className="calls-container">
         <div className="rehearsal">
           <section className="rehearsal-card bot-picker" aria-labelledby="pick-heading">
-            <h2 id="pick-heading">บอทที่จะซ้อม</h2>
+            <h2 id="pick-heading">{t('บอทที่จะซ้อม')}</h2>
             <ul>
               {bots.map((item, position) => (
                 <li key={item.name} className={`tone-${getBotColor(bots, position)}`}>
@@ -110,7 +111,7 @@ export function ChatTest() {
                     </span>
                     <span>
                       <strong>{item.name}</strong>
-                      <span className={isLive(item) ? 'bot-status live' : 'bot-status'}>{isLive(item) ? 'ตอบลูกค้าอยู่' : 'แบบร่าง'}</span>
+                      <span className={isLive(item) ? 'bot-status live' : 'bot-status'}>{isLive(item) ? t('ตอบลูกค้าอยู่') : t('แบบร่าง')}</span>
                     </span>
                   </button>
                 </li>
@@ -121,7 +122,7 @@ export function ChatTest() {
           <div ref={phone} className={`rehearsal-phone tone-${getBotColor(bots, index)}`}>
             <PhoneFrame
               name={bot.name}
-              status={<p className="bot-status live">{waiting ? 'กำลังพิมพ์…' : 'พร้อมคุย'}</p>}
+              status={<p className="bot-status live">{waiting ? t('กำลังพิมพ์…') : t('พร้อมคุย')}</p>}
               action={
                 <button
                   type="button"
@@ -133,25 +134,25 @@ export function ChatTest() {
                     input.current?.focus({ preventScroll: true })
                   }}
                 >
-                  เริ่มใหม่
+                  {t('เริ่มใหม่')}
                 </button>
               }
             >
-              <ul key={bot.name} ref={log} className="bot-chat" role="log" aria-label={`แชทกับ ${bot.name}`} tabIndex={0}>
+              <ul key={bot.name} ref={log} className="bot-chat" role="log" aria-label={t`แชทกับ ${bot.name}`} tabIndex={0}>
                 <li>{GREETINGS[bot.tone]}</li>
                 {turns.map((turn, position) => [
                   <li key={`q${position}`} className="mine">
                     {turn.question}
                   </li>,
                   <li key={`a${position}`} className={turn === shownTurn ? 'answer shown' : 'answer'}>
-                    <button type="button" className="answer-text" aria-pressed={turn === shownTurn} title="ดูเบื้องหลังคำตอบนี้" onClick={() => setPicked(position)}>
+                    <button type="button" className="answer-text" aria-pressed={turn === shownTurn} title={t('ดูเบื้องหลังคำตอบนี้')} onClick={() => setPicked(position)}>
                       {turn.text}
                     </button>
-                    <span className="answer-rate" role="group" aria-label={`ให้คะแนนคำตอบของ “${turn.question}”`}>
-                      <button type="button" aria-label="ตอบดี" aria-pressed={verdicts[turn.question] === 'good'} onClick={() => rate(turn.question, 'good')}>
+                    <span className="answer-rate" role="group" aria-label={t`ให้คะแนนคำตอบของ “${turn.question}”`}>
+                      <button type="button" aria-label={t('ตอบดี')} aria-pressed={verdicts[turn.question] === 'good'} onClick={() => rate(turn.question, 'good')}>
                         <ThumbIcon />
                       </button>
-                      <button type="button" aria-label="ต้องแก้" aria-pressed={verdicts[turn.question] === 'bad'} onClick={() => rate(turn.question, 'bad')}>
+                      <button type="button" aria-label={t('ต้องแก้')} aria-pressed={verdicts[turn.question] === 'bad'} onClick={() => rate(turn.question, 'bad')}>
                         <ThumbIcon down />
                       </button>
                     </span>
@@ -160,7 +161,7 @@ export function ChatTest() {
                 {waiting && <li className="mine">{waiting}</li>}
                 {waiting && (
                   <li>
-                    <span className="bot-typing" role="img" aria-label="บอทกำลังพิมพ์">
+                    <span className="bot-typing" role="img" aria-label={t('บอทกำลังพิมพ์')}>
                       <i />
                       <i />
                       <i />
@@ -181,26 +182,26 @@ export function ChatTest() {
                 <input
                   ref={input}
                   type="text"
-                  aria-label="ข้อความ"
+                  aria-label={t('ข้อความ')}
                   aria-describedby="test-note"
-                  placeholder="พิมพ์แบบที่ลูกค้าจะถาม"
+                  placeholder={t('พิมพ์แบบที่ลูกค้าจะถาม')}
                   autoComplete="off"
                   maxLength={300}
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                 />
                 <button type="submit" className="button primary" aria-disabled={Boolean(waiting)}>
-                  ส่ง
+                  {t('ส่ง')}
                 </button>
               </form>
             </PhoneFrame>
             <p id="test-note" className="muted">
-              เครื่องมือทำงานจริง อาจเปลี่ยนข้อมูลจริงได้ · การซ้อมไม่เสียเครดิต
+              {t('เครื่องมือทำงานจริง อาจเปลี่ยนข้อมูลจริงได้ · การซ้อมไม่เสียเครดิต')}
             </p>
           </div>
 
           <section className="rehearsal-card test-questions" aria-labelledby="questions-heading">
-            <h2 id="questions-heading">คำถามที่ควรลอง</h2>
+            <h2 id="questions-heading">{t('คำถามที่ควรลอง')}</h2>
             <ul>
               {questions.map((question) => {
                 const verdict = verdicts[question]
@@ -211,7 +212,7 @@ export function ChatTest() {
                       <i aria-hidden="true">{verdict === 'good' ? '✓' : verdict === 'bad' ? '!' : ''}</i>
                       <span>
                         {question}
-                        {(verdict || asked) && <small>{verdict === 'good' ? 'ตอบดี' : verdict === 'bad' ? 'ต้องแก้' : 'รอให้คะแนน'}</small>}
+                        {(verdict || asked) && <small>{verdict === 'good' ? t('ตอบดี') : verdict === 'bad' ? t('ต้องแก้') : t('รอให้คะแนน')}</small>}
                       </span>
                     </button>
                   </li>

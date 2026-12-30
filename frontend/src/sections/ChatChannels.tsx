@@ -6,6 +6,7 @@ import { CHAT_CHANNELS } from '../data/chatChannels'
 import type { ChatChannelId } from '../data/chatChannels'
 import { getBotColor, loadChatAgents, saveChatAgents } from '../data/chatbots'
 import { useReloadOnReturn } from '../data/storage'
+import { t } from '../i18n'
 
 /** Mockup: ยังไม่ได้เชื่อมกับ LINE หรือเว็บไซต์จริง เลือกบอทจากลิงก์ ?agent= ที่มาจากหน้า Chatbots และ Chat test ได้ */
 export function ChatChannels() {
@@ -23,21 +24,21 @@ export function ChatChannels() {
   }
 
   return (
-    <AppShell mode="chat" page="ช่องทาง" width="fluid">
+    <AppShell mode="chat" page={t('ช่องทาง')} width="fluid">
       {(notify) => (
         <>
           <p className="row muted">
-            ช่องทาง <span className="tag">ข้อมูลจำลอง</span>
+            {t('ช่องทาง')} <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="page-head">
-            <h1>ลูกค้าเจอบอทของคุณที่ไหนบ้าง</h1>
+            <h1>{t('ลูกค้าเจอบอทของคุณที่ไหนบ้าง')}</h1>
             <p className="muted">
-              {bot.name} · เปิดอยู่ {open} จาก {CHAT_CHANNELS.length} ช่องทาง
+              {t`${bot.name} · เปิดอยู่ ${open} จาก ${CHAT_CHANNELS.length} ช่องทาง`}
             </p>
           </div>
 
           <div className="calls-container">
-            <ul className="shop-bots" aria-label="เลือกบอท">
+            <ul className="shop-bots" aria-label={t('เลือกบอท')}>
               {bots.map((item, index) => (
                 <li key={item.name} className={`tone-${getBotColor(bots, index)}`}>
                   <button type="button" aria-pressed={item === bot} onClick={() => setBotName(item.name)}>
@@ -49,7 +50,7 @@ export function ChatChannels() {
                       <span key={id} className={item.connections[id] ? 'shop-dot on' : 'shop-dot'}>
                         {id === 'line' ? <LineIcon /> : <NavIcon name="globe" />}
                         <span className="visually-hidden">
-                          {name} {item.connections[id] ? 'เชื่อมแล้ว' : 'ยังไม่เชื่อม'}
+                          {name} {item.connections[id] ? t('เชื่อมแล้ว') : t('ยังไม่เชื่อม')}
                         </span>
                       </span>
                     ))}
@@ -58,7 +59,7 @@ export function ChatChannels() {
               ))}
             </ul>
 
-            <ul className={`shops tone-${color}`} aria-label={`ช่องทางของ ${bot.name}`}>
+            <ul className={`shops tone-${color}`} aria-label={t`ช่องทางของ ${bot.name}`}>
               {CHAT_CHANNELS.map((channel) => (
                 <ChannelShop
                   key={`${bot.name}/${channel.id}`}
@@ -69,11 +70,11 @@ export function ChatChannels() {
                   }
                   onSave={(value) => {
                     saveConnection(channel.id, value)
-                    notify(`เชื่อม ${channel.name} ${value} กับ ${bot.name} แล้ว (จำลอง)`)
+                    notify(t`เชื่อม ${channel.name} ${value} กับ ${bot.name} แล้ว (จำลอง)`)
                   }}
                   onUnlink={() => {
                     saveConnection(channel.id, '')
-                    notify(`ยกเลิกการเชื่อม ${channel.name} แล้ว`)
+                    notify(t`ยกเลิกการเชื่อม ${channel.name} แล้ว`)
                   }}
                 />
               ))}

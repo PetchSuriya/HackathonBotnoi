@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { METRICS } from '../data/dashboard'
 import type { Metric, Point } from '../data/dashboard'
+import { t } from '../i18n'
 
 const HEIGHT = 300
 const MARGIN = { top: 28, right: 28, bottom: 32, left: 44 }
@@ -81,7 +82,7 @@ export function AreaChart({ label, points, previous, metric }: AreaChartProps) {
       className={`area-chart ${metric}`}
       role="group"
       tabIndex={0}
-      aria-label={`${label} ใช้ปุ่มลูกศรซ้ายขวาเพื่อดูค่าทีละจุด`}
+      aria-label={t`${label} ใช้ปุ่มลูกศรซ้ายขวาเพื่อดูค่าทีละจุด`}
       onPointerMove={handlePointer}
       onPointerDown={handlePointer}
       onPointerLeave={() => setActive(null)}
@@ -140,7 +141,7 @@ export function AreaChart({ label, points, previous, metric }: AreaChartProps) {
           ))}
           {previous?.[activeIndex] && (
             <p className="previous">
-              <i /> <strong>{previous[activeIndex][metric].toLocaleString()}</strong> ช่วงก่อน
+              <i /> <strong>{previous[activeIndex][metric].toLocaleString()}</strong> {t('ช่วงก่อน')}
             </p>
           )}
         </div>

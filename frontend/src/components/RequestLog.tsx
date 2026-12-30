@@ -3,11 +3,12 @@ import { describeStatus } from '../data/developers'
 import type { RequestEntry } from '../data/developers'
 import { ChoiceGroup } from './ChoiceGroup'
 import { NavIcon } from './Icons'
+import { t } from '../i18n'
 
 const FILTERS = [
-  { id: 'all', label: 'ทั้งหมด' },
-  { id: 'success', label: 'สำเร็จ' },
-  { id: 'failed', label: 'ผิดพลาด' },
+  { id: 'all', label: t('ทั้งหมด') },
+  { id: 'success', label: t('สำเร็จ') },
+  { id: 'failed', label: t('ผิดพลาด') },
 ]
 const getOutcome = (status: number) => (status < 400 ? 'success' : 'failed')
 
@@ -27,9 +28,9 @@ export function RequestLog({ requests, onTry }: RequestLogProps) {
     <section className="log" aria-labelledby="log-heading">
       <div className="log-head">
         <div>
-          <h2 id="log-heading">{requests.length} request ล่าสุด</h2>
+          <h2 id="log-heading">{t`${requests.length} request ล่าสุด`}</h2>
           <p>
-            สำเร็จ {requests.length - failed} · ผิดพลาด {failed}
+            {t`สำเร็จ ${requests.length - failed} · ผิดพลาด ${failed}`}
           </p>
         </div>
         <ul className="log-pulse" aria-hidden="true">
@@ -40,7 +41,7 @@ export function RequestLog({ requests, onTry }: RequestLogProps) {
               <li key={request.id} className={getOutcome(request.status)} style={{ height: `${25 + (request.milliseconds / slowest) * 75}%` }} />
             ))}
         </ul>
-        <ChoiceGroup label="ผลลัพธ์" options={FILTERS} value={filter} onChange={setFilter} />
+        <ChoiceGroup label={t('ผลลัพธ์')} options={FILTERS} value={filter} onChange={setFilter} />
       </div>
       <ul className="log-rows">
         {shown.map((request) => {
@@ -66,7 +67,7 @@ export function RequestLog({ requests, onTry }: RequestLogProps) {
                   <p>{help}</p>
                   {request.status >= 400 && (
                     <button type="button" className="text-button" onClick={onTry}>
-                      ไปลองส่งใหม่ →
+                      {t('ไปลองส่งใหม่ →')}
                     </button>
                   )}
                 </div>

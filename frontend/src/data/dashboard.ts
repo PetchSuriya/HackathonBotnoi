@@ -1,3 +1,5 @@
+import { LOCALE, t } from '../i18n'
+
 // ข้อมูลจำลองทั้งหมดของหน้า Dashboard สุ่มแบบคงที่ ค่าเท่าเดิมทุกครั้งที่เปิด
 // TODO: เปลี่ยน summarize / getSeries ให้ดึงจาก API จริง
 
@@ -10,18 +12,18 @@ const LONGEST_CALL_MINUTES = 6
 /** ชั่วโมงที่ระบบโทร 08:00–19:59 */
 export const OPEN_HOURS = Array.from({ length: 12 }, (_, i) => i + 8)
 export const WEEKDAYS = [
-  { short: 'จ.', name: 'จันทร์' },
-  { short: 'อ.', name: 'อังคาร' },
-  { short: 'พ.', name: 'พุธ' },
-  { short: 'พฤ.', name: 'พฤหัสบดี' },
-  { short: 'ศ.', name: 'ศุกร์' },
-  { short: 'ส.', name: 'เสาร์' },
-  { short: 'อา.', name: 'อาทิตย์' },
+  { short: t('จ.'), name: t('จันทร์') },
+  { short: t('อ.'), name: t('อังคาร') },
+  { short: t('พ.'), name: t('พุธ') },
+  { short: t('พฤ.'), name: t('พฤหัสบดี') },
+  { short: t('ศ.'), name: t('ศุกร์') },
+  { short: t('ส.'), name: t('เสาร์') },
+  { short: t('อา.'), name: t('อาทิตย์') },
 ]
 export const formatHour = (hour: number) => `${String(hour).padStart(2, '0')}:00`
 
-export const ALL = 'ทั้งหมด'
-export const AGENTS = ['น้องบอทน้อย', 'ฝ่ายขาย', 'บริการลูกค้า']
+export const ALL: string = t('ทั้งหมด')
+export const AGENTS: string[] = [t('น้องบอทน้อย'), t('ฝ่ายขาย'), t('บริการลูกค้า')]
 export const SOURCES = ['Outbound', 'Preview']
 export const CREDIT_LEFT = 5000
 // TODO: ใส่อัตราค่าโทรจริง
@@ -32,16 +34,16 @@ export type Granularity = 'hour' | 'day' | 'week' | 'month'
 export type Metric = 'total' | 'success' | 'failed'
 
 export const METRICS: { id: Metric; label: string }[] = [
-  { id: 'total', label: 'ทั้งหมด' },
-  { id: 'success', label: 'สำเร็จ' },
-  { id: 'failed', label: 'ไม่สำเร็จ' },
+  { id: 'total', label: t('ทั้งหมด') },
+  { id: 'success', label: t('สำเร็จ') },
+  { id: 'failed', label: t('ไม่สำเร็จ') },
 ]
 
 export const RANGES: { label: string; days: number; granularities: Granularity[] }[] = [
-  { label: '7 วันล่าสุด', days: 7, granularities: ['day', 'hour'] },
-  { label: '4 สัปดาห์ล่าสุด', days: 28, granularities: ['day', 'week'] },
-  { label: '12 สัปดาห์ล่าสุด', days: 84, granularities: ['week', 'day'] },
-  { label: '6 เดือนล่าสุด', days: 183, granularities: ['month', 'day'] },
+  { label: t('7 วันล่าสุด'), days: 7, granularities: ['day', 'hour'] },
+  { label: t('4 สัปดาห์ล่าสุด'), days: 28, granularities: ['day', 'week'] },
+  { label: t('12 สัปดาห์ล่าสุด'), days: 84, granularities: ['week', 'day'] },
+  { label: t('6 เดือนล่าสุด'), days: 183, granularities: ['month', 'day'] },
 ]
 
 export interface Filter {
@@ -165,7 +167,7 @@ export function summarize(filter: Filter, days: number, periodsAgo = 0): Summary
 }
 
 const formatDate = (time: number, options: Intl.DateTimeFormatOptions) =>
-  new Date(time).toLocaleDateString('th-TH', { timeZone: 'UTC', ...options })
+  new Date(time).toLocaleDateString(LOCALE, { timeZone: 'UTC', ...options })
 const formatDay = (time: number) => formatDate(time, { day: 'numeric', month: 'short' })
 
 function getBuckets(start: number, stop: number, granularity: Granularity) {

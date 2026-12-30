@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { DragEvent } from 'react'
 import { FILE_TYPES, FILE_TYPES_LABEL } from '../data/knowledge'
+import { t } from '../i18n'
 
 interface FileDropProps {
   types?: string[]
@@ -10,7 +11,7 @@ interface FileDropProps {
 }
 
 /** ลากไฟล์มาวาง หรือกดเพื่อเลือกไฟล์ */
-export function FileDrop({ types = FILE_TYPES, hint = `${FILE_TYPES_LABEL} ไฟล์ละไม่เกิน 10 MB`, multiple = true, onFiles }: FileDropProps) {
+export function FileDrop({ types = FILE_TYPES, hint = t`${FILE_TYPES_LABEL} ไฟล์ละไม่เกิน 10 MB`, multiple = true, onFiles }: FileDropProps) {
   const [over, setOver] = useState(false)
 
   const handleDrop = (event: DragEvent) => {
@@ -41,7 +42,7 @@ export function FileDrop({ types = FILE_TYPES, hint = `${FILE_TYPES_LABEL} ไ�
         }}
       />
       <span>
-        ลากไฟล์มาวาง หรือ <strong>เลือกไฟล์</strong>
+        {t('ลากไฟล์มาวาง หรือ')} <strong>{t('เลือกไฟล์')}</strong>
       </span>
       <span className="muted">{hint}</span>
     </label>

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { OPEN_HOURS, WEEKDAYS, formatHour } from '../data/dashboard'
 import { useSeen } from './motion'
+import { t } from '../i18n'
 
 /** จำนวนสายแยกตามวันและชั่วโมง ยิ่งเข้มยิ่งมีสายมาก */
 export function BusyHours({ counts }: { counts: number[][] }) {
@@ -9,17 +10,17 @@ export function BusyHours({ counts }: { counts: number[][] }) {
   return (
     <section ref={ref} className={seen ? 'dash-card busy-hours seen' : 'dash-card busy-hours'}>
       <div className="row between">
-        <h2>สายเยอะช่วงไหน</h2>
+        <h2>{t('สายเยอะช่วงไหน')}</h2>
         <p className="heat-scale muted" aria-hidden="true">
-          น้อย <i /> มาก
+          {t('น้อย')} <i /> {t('มาก')}
         </p>
       </div>
       <table>
-        <caption className="visually-hidden">จำนวนสายแยกตามวันและชั่วโมง</caption>
+        <caption className="visually-hidden">{t('จำนวนสายแยกตามวันและชั่วโมง')}</caption>
         <thead>
           <tr>
             <th scope="col">
-              <span className="visually-hidden">วัน</span>
+              <span className="visually-hidden">{t('วัน')}</span>
             </th>
             {OPEN_HOURS.map((hour) => (
               <th key={hour} scope="col" aria-label={formatHour(hour)}>
@@ -31,13 +32,13 @@ export function BusyHours({ counts }: { counts: number[][] }) {
         <tbody>
           {WEEKDAYS.map((day, row) => (
             <tr key={day.short}>
-              <th scope="row" aria-label={`วัน${day.name}`}>
+              <th scope="row" aria-label={t`วัน${day.name}`}>
                 {day.short}
               </th>
               {counts[row].map((count, i) => (
                 <td
                   key={OPEN_HOURS[i]}
-                  title={`วัน${day.name} ${formatHour(OPEN_HOURS[i])} · ${count} สาย`}
+                  title={t`วัน${day.name} ${formatHour(OPEN_HOURS[i])} · ${count} สาย`}
                   style={{ '--level': count / max, '--order': row + i } as CSSProperties}
                 >
                   {count}
@@ -47,7 +48,7 @@ export function BusyHours({ counts }: { counts: number[][] }) {
           ))}
         </tbody>
       </table>
-      <p className="muted">ตัวเลขคือจำนวนสายที่เริ่มในชั่วโมงนั้น (น.)</p>
+      <p className="muted">{t('ตัวเลขคือจำนวนสายที่เริ่มในชั่วโมงนั้น (น.)')}</p>
     </section>
   )
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NewsCover } from '../components/NewsCover'
 import { useInView } from '../components/motion'
 import { LINKS, NEWS } from '../data/content'
+import { t } from '../i18n'
 
 export function News() {
   const { ref, inView } = useInView<HTMLDivElement>(0.3)
@@ -14,9 +15,9 @@ export function News() {
     <section id="news" className="container">
       <div className="row between section-head">
         <h2>
-          ข่าวสาร <span className="tag">เนื้อหาตัวอย่าง</span>
+          {t('ข่าวสาร')} <span className="tag">{t('เนื้อหาตัวอย่าง')}</span>
         </h2>
-        <a href={LINKS.allNews}>ดูทั้งหมด →</a>
+        <a href={LINKS.allNews}>{t('ดูทั้งหมด →')}</a>
       </div>
       <div ref={ref} className={inView ? 'news' : 'news paused'}>
         {/* เปลี่ยน key เพื่อให้ข่าวใหม่เลื่อนเข้ามา */}

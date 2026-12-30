@@ -5,6 +5,7 @@ import type { ChatAgent, Fallback, Tone } from '../data/chatbots'
 import { getReply, getSuggestions } from '../data/chatTest'
 import { ChoiceGroup } from './ChoiceGroup'
 import { LineIcon, NavIcon } from './Icons'
+import { t } from '../i18n'
 
 /** กรอบโทรศัพท์ หัวเป็นชื่อบอทแบบเดียวกับแอปแชท */
 export function PhoneFrame({ name, status, action, children }: { name: string; status: ReactNode; action?: ReactNode; children: ReactNode }) {
@@ -43,11 +44,11 @@ export function BotPhone({ bot, color, isEditing, onDelete, onEdit, onCancel, on
   const channelsHref = `/chat-channels.html?agent=${encodeURIComponent(bot.name)}`
   return (
     <li className={`bot-item tone-${color}`} data-bot={bot.name} tabIndex={-1}>
-      <PhoneFrame name={bot.name} status={<p className={isLive(bot) ? 'bot-status live' : 'bot-status'}>{isLive(bot) ? 'ตอบลูกค้าอยู่' : 'แบบร่าง'}</p>}>
+      <PhoneFrame name={bot.name} status={<p className={isLive(bot) ? 'bot-status live' : 'bot-status'}>{isLive(bot) ? t('ตอบลูกค้าอยู่') : t('แบบร่าง')}</p>}>
         {isEditing ? (
           <BotSettings bot={bot} onCancel={onCancel} onSave={onSave} onDelete={onDelete} />
         ) : (
-          <ul className="bot-chat" aria-label={`ตัวอย่างการคุยของ ${bot.name}`}>
+          <ul className="bot-chat" aria-label={t`ตัวอย่างการคุยของ ${bot.name}`}>
             <li>{GREETINGS[bot.tone]}</li>
             <li className="mine">{question}</li>
             <li>{getReply(bot, question).text}</li>
@@ -68,14 +69,14 @@ export function BotPhone({ bot, color, isEditing, onDelete, onEdit, onCancel, on
                 <NavIcon name="globe" /> {website}
               </span>
             )}
-            {!isLive(bot) && <a href={channelsHref}>+ เชื่อมช่องทางเพื่อเริ่มใช้</a>}
+            {!isLive(bot) && <a href={channelsHref}>{t('+ เชื่อมช่องทางเพื่อเริ่มใช้')}</a>}
           </div>
           <div className="bot-actions">
-            <a className="button primary" aria-label={`ลองคุยกับ ${bot.name}`} href={`/chat-test.html?agent=${encodeURIComponent(bot.name)}`}>
-              ลองคุย
+            <a className="button primary" aria-label={t`ลองคุยกับ ${bot.name}`} href={`/chat-test.html?agent=${encodeURIComponent(bot.name)}`}>
+              {t('ลองคุย')}
             </a>
-            <button type="button" className="button" aria-label={`แก้ไข ${bot.name}`} onClick={onEdit}>
-              แก้ไข
+            <button type="button" className="button" aria-label={t`แก้ไข ${bot.name}`} onClick={onEdit}>
+              {t('แก้ไข')}
             </button>
           </div>
         </div>
@@ -96,12 +97,12 @@ function BotSettings({ bot, onDelete, onCancel, onSave }: Pick<BotPhoneProps, 'b
       onSubmit={(event) => {
         event.preventDefault()
         if (description.trim()) return onSave({ description: description.trim(), tone, fallback })
-        setError('กรุณาบอกว่าบอทช่วยเรื่องอะไร')
+        setError(t('กรุณาบอกว่าบอทช่วยเรื่องอะไร'))
         event.currentTarget.querySelector('textarea')?.focus()
       }}
     >
       <label className="field">
-        ช่วยเรื่องอะไร
+        {t('ช่วยเรื่องอะไร')}
         <textarea
           rows={3}
           autoFocus
@@ -118,21 +119,21 @@ function BotSettings({ bot, onDelete, onCancel, onSave }: Pick<BotPhoneProps, 'b
       <p id="bot-error" className="field-error" role="alert">
         {error}
       </p>
-      <p>วิธีคุย</p>
-      <ChoiceGroup label="วิธีคุย" options={TONES.map((item) => ({ id: item, label: item }))} value={tone} onChange={(id) => setTone(id as Tone)} />
-      <p>ถ้าตอบไม่ได้</p>
-      <ChoiceGroup label="ถ้าตอบไม่ได้" options={FALLBACKS.map((item) => ({ id: item, label: item }))} value={fallback} onChange={(id) => setFallback(id as Fallback)} />
+      <p>{t('วิธีคุย')}</p>
+      <ChoiceGroup label={t('วิธีคุย')} options={TONES.map((item) => ({ id: item, label: item }))} value={tone} onChange={(id) => setTone(id as Tone)} />
+      <p>{t('ถ้าตอบไม่ได้')}</p>
+      <ChoiceGroup label={t('ถ้าตอบไม่ได้')} options={FALLBACKS.map((item) => ({ id: item, label: item }))} value={fallback} onChange={(id) => setFallback(id as Fallback)} />
       <div className="bot-actions">
         <button type="submit" className="button primary">
-          บันทึก
+          {t('บันทึก')}
         </button>
         <button type="button" className="button" onClick={onCancel}>
-          ยกเลิก
+          {t('ยกเลิก')}
         </button>
       </div>
       {onDelete && (
         <button type="button" className="text-button steady" onClick={onDelete}>
-          ลบบอทนี้
+          {t('ลบบอทนี้')}
         </button>
       )}
     </form>

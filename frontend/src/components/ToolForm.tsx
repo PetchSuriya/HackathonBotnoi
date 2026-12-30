@@ -20,6 +20,7 @@ import { FormSteps } from './FormSteps'
 import { HttpFields } from './HttpFields'
 import { ToolParameters } from './ToolParameters'
 import { ToolReview } from './ToolReview'
+import { t } from '../i18n'
 
 const FORM_ID = 'tool-form'
 /** ช่องที่แก้แล้วให้ล้างข้อความเตือนของส่วนไหน */
@@ -140,13 +141,13 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
     else goTo(steps[position + 1])
   }
 
-  const saveLabel = isNew ? 'เพิ่ม Tool' : 'บันทึก'
+  const saveLabel = isNew ? t('เพิ่ม Tool') : t('บันทึก')
 
   return (
     <FormDrawer
       title={title}
       isDirty={values !== initial || secret !== '' || schemaEdited}
-      bodyLabel={steps.length > 1 ? `ขั้นที่ ${position + 1} จาก ${steps.length}: ${STEP_LABELS[step]}` : 'ข้อมูล Tool'}
+      bodyLabel={steps.length > 1 ? t`ขั้นที่ ${position + 1} จาก ${steps.length}: ${STEP_LABELS[step]}` : t('ข้อมูล Tool')}
       bodyRef={body}
       onClose={onClose}
       header={
@@ -162,11 +163,11 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
       footer={(close) => (
         <>
           <button type="button" className="button foot-back" onClick={() => (position === 0 ? close() : goTo(steps[position - 1]))}>
-            {position === 0 ? 'ยกเลิก' : 'ย้อนกลับ'}
+            {position === 0 ? t('ยกเลิก') : t('ย้อนกลับ')}
           </button>
           {!isLast && (
             <button type="submit" form={FORM_ID} className={isNew ? 'button primary' : 'button'}>
-              ถัดไป
+              {t('ถัดไป')}
             </button>
           )}
           {/* ตอนแก้ไขบันทึกได้จากทุกขั้น */}
@@ -185,7 +186,7 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
               (isNew ? (
                 <fieldset className="tool-types">
                   <legend>
-                    <h3>อยากให้ Tool ทำอะไร</h3>
+                    <h3>{t('อยากให้ Tool ทำอะไร')}</h3>
                   </legend>
                   {TOOL_TYPES.map((type) => (
                     <label key={type.id} className="start-option">
@@ -211,12 +212,12 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
                 </p>
               ))}
 
-            <h3>ข้อมูลทั่วไป</h3>
+            <h3>{t('ข้อมูลทั่วไป')}</h3>
             <label className="field">
-              ชื่อ Tool
+              {t('ชื่อ Tool')}
               <input
                 type="text"
-                placeholder={TOOL_TYPES.find((type) => type.id === kind)?.namePlaceholder ?? 'เช่น ระบบคลังสินค้า'}
+                placeholder={TOOL_TYPES.find((type) => type.id === kind)?.namePlaceholder ?? t('เช่น ระบบคลังสินค้า')}
                 maxLength={60}
                 required
                 value={values.name}
@@ -229,23 +230,23 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
               {errors.name}
             </p>
             <label className="field">
-              คำอธิบาย (ไม่บังคับ)
+              {t('คำอธิบาย (ไม่บังคับ)')}
               <textarea
                 rows={2}
                 maxLength={300}
-                placeholder="เช่น ใช้เมื่อลูกค้าถามว่าของถึงไหนแล้ว"
+                placeholder={t('เช่น ใช้เมื่อลูกค้าถามว่าของถึงไหนแล้ว')}
                 value={values.description}
                 aria-describedby="tool-description-hint"
                 onChange={(event) => change({ description: event.target.value })}
               />
             </label>
             <p id="tool-description-hint" className="muted field-hint">
-              Agent อ่านข้อความนี้เพื่อตัดสินใจว่าจะใช้ Tool เมื่อไร
+              {t('Agent อ่านข้อความนี้เพื่อตัดสินใจว่าจะใช้ Tool เมื่อไร')}
             </p>
             {kind === 'mcp' && (
               <>
                 <label className="field">
-                  ที่อยู่เซิร์ฟเวอร์
+                  {t('ที่อยู่เซิร์ฟเวอร์')}
                   <input
                     type="url"
                     placeholder="https://example.com/mcp"
@@ -279,14 +280,14 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
         {step === 'parameters' && (
           <>
             <div className="row between parameters-head">
-              <h3>พารามิเตอร์</h3>
+              <h3>{t('พารามิเตอร์')}</h3>
               {kind === 'http' && (
                 <button type="button" className="button" onClick={toggleSchema}>
-                  {schema === null ? 'แก้เป็น JSON Schema' : 'กลับไปแบบฟอร์ม'}
+                  {schema === null ? t('แก้เป็น JSON Schema') : t('กลับไปแบบฟอร์ม')}
                 </button>
               )}
             </div>
-            <p className="muted field-hint">ข้อมูลที่ Agent ต้องถามหรือดึงจากบทสนทนา แล้วส่งไปกับ Tool ถ้าไม่ต้องใช้ให้ข้ามได้</p>
+            <p className="muted field-hint">{t('ข้อมูลที่ Agent ต้องถามหรือดึงจากบทสนทนา แล้วส่งไปกับ Tool ถ้าไม่ต้องใช้ให้ข้ามได้')}</p>
             {schema === null ? (
               <ToolParameters parameters={values.parameters} invalid={Boolean(errors.parameters)} onChange={(parameters) => change({ parameters })} />
             ) : (
@@ -317,7 +318,7 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
                 className="text-button"
                 onClick={() => change({ parameters: [...values.parameters.filter((row) => row.name.trim()), ...missing.map((name) => createParameter(name))] })}
               >
-                + เพิ่ม {missing.join(', ')} ที่ใช้ใน URL
+                {t`+ เพิ่ม ${missing.join(', ')} ที่ใช้ใน URL`}
               </button>
             )}
           </>
@@ -326,7 +327,7 @@ export function ToolForm({ title, isNew, initial, existingNames, onClose, onSave
         {step === 'agents' && (
           <fieldset aria-describedby="tool-agents-error">
             <legend>
-              <h3>Agent ที่รับช่วงต่อ</h3>
+              <h3>{t('Agent ที่รับช่วงต่อ')}</h3>
             </legend>
             {agentNames.map((agent) => (
               <label key={agent} className="start-option">

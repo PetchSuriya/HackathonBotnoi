@@ -1001,10 +1001,10 @@ mark { border-radius: 4px; background: light-dark(#ffe9a8, #3e2e00); color: inhe
 .agent-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dashboard .agent-name h2 { font-size: 1.35rem; }
 .agent-info blockquote { position: relative; margin: 14px 0 0; padding: 10px 16px; border: 1px solid color-mix(in srgb, var(--series) 45%, var(--edge)); border-radius: 4px 16px 16px; background: color-mix(in srgb, var(--series) 9%, var(--paper)); font-size: 0.95rem; }
-.agent-results { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 28px; margin: 16px 0 0; }
+.agent-results { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 16px 0 0; }
 .agent-results dt { color: var(--muted); font-size: 0.875rem; }
 .agent-results dd { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
-.agent-results .agent-number { font-size: 1.05rem; font-weight: 500; line-height: 2; }
+.agent-results .agent-number { white-space: nowrap; font-size: 1.05rem; font-weight: 500; line-height: 2; }
 .agent-checklist { margin-top: 14px; padding: 14px 18px; border: 1px dashed var(--mid); border-radius: 16px; background: var(--surface); }
 .agent-checklist p { font-weight: 500; }
 .agent-checklist ul { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 6px; }
@@ -1037,7 +1037,6 @@ mark { border-radius: 4px; background: light-dark(#ffe9a8, #3e2e00); color: inhe
   .agent-stage { flex-direction: row-reverse; padding: 12px 18px; border-radius: 25px 25px 0 0; }
   .agent-robot { width: 78px; margin: 0; }
   .agent-info { padding: 14px 18px 18px; }
-  .agent-results { gap: 4px 20px; }
   .agent-bar-top .search-field { flex: 1 1 180px; }
   .agent-bar-top input { width: 100%; }
 }

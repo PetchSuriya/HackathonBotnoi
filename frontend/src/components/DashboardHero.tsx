@@ -3,6 +3,7 @@ import { HeroWaves } from './HeroBackdrop'
 import { NavIcon } from './Icons'
 import { RobotFigure } from './MiniRobot'
 import { useLookAtPointer } from './motion'
+import { t } from '../i18n'
 
 interface DashboardHeroProps {
   rate: number
@@ -14,9 +15,9 @@ interface DashboardHeroProps {
 }
 
 function getStatus(change: number) {
-  if (change > 0) return { title: 'สายช่วงนี้ไป\u2060ได้\u2060ดี', compare: `สูงกว่าช่วงก่อน ${change} จุด`, mood: 'cheer' }
-  if (change < 0) return { title: 'สายช่วงนี้ควรดูเพิ่ม', compare: `ต่ำกว่าช่วงก่อน ${-change} จุด`, mood: '' }
-  return { title: 'สายช่วงนี้ทรงตัว', compare: 'เท่ากับช่วงก่อน', mood: '' }
+  if (change > 0) return { title: t('สายช่วงนี้ไป⁠ได้⁠ดี'), compare: t`สูงกว่าช่วงก่อน ${change} จุด`, mood: 'cheer' }
+  if (change < 0) return { title: t('สายช่วงนี้ควรดูเพิ่ม'), compare: t`ต่ำกว่าช่วงก่อน ${-change} จุด`, mood: '' }
+  return { title: t('สายช่วงนี้ทรงตัว'), compare: t('เท่ากับช่วงก่อน'), mood: '' }
 }
 
 /** สรุปหนึ่งประโยคของช่วงที่เลือก กดหุ่นยนต์เพื่อฟังเรื่องที่น่าสนใจทีละข้อ */
@@ -34,22 +35,22 @@ export function DashboardHero({ rate, change, total, busiest, tips }: DashboardH
       </div>
       <div className="dash-summary">
         <p className="row muted">
-          Dashboard <span className="tag">ข้อมูลจำลอง</span>
+          Dashboard <span className="tag">{t('ข้อมูลจำลอง')}</span>
         </p>
         <h1>
-          {title} สำเร็จ {rate}%
+          {t`${title} สำเร็จ ${rate}%`}
         </h1>
         <p>
-          {compare} จากทั้งหมด {total.toLocaleString()} สาย · สายเยอะสุด{busiest}
+          {t`${compare} จากทั้งหมด ${total.toLocaleString()} สาย · สายเยอะสุด${busiest}`}
         </p>
         <div className="row hero-actions">
           <a className="button primary" href="/outbound.html">
             <NavIcon name="phone" />
-            โทรออก
+            {t('โทรออก')}
           </a>
           <a className="button" href="/agents.html">
             <NavIcon name="settings" />
-            ปรับ Agent
+            {t('ปรับ Agent')}
           </a>
         </div>
       </div>
@@ -58,10 +59,10 @@ export function DashboardHero({ rate, change, total, busiest, tips }: DashboardH
           {tips[index]}
         </p>
         <button type="button" className="text-button" onClick={next}>
-          เรื่องถัดไป ({index + 1}/{tips.length})
+          {t`เรื่องถัดไป (${index + 1}/${tips.length})`}
         </button>
       </div>
-      <button ref={robot} type="button" className="dash-robot" aria-label="ให้หุ่นยนต์เล่าเรื่องถัดไป" onClick={next}>
+      <button ref={robot} type="button" className="dash-robot" aria-label={t('ให้หุ่นยนต์เล่าเรื่องถัดไป')} onClick={next}>
         {/* key ใหม่ทำให้ท่าทางเล่นซ้ำทุกครั้งที่เปลี่ยนเรื่อง */}
         <span key={`${mood}${turn}`} className={mood}>
           <RobotFigure />

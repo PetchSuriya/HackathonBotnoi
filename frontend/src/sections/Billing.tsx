@@ -8,21 +8,22 @@ import { PlanFinder } from '../components/PlanFinder'
 import { TopUpPicker } from '../components/TopUpPicker'
 import { OFFERS, PAYMENTS, recommend } from '../data/billing'
 import type { Answers, Billing as BillingType, Offer, Recommendation } from '../data/billing'
+import { t } from '../i18n'
 
 const BILLING_OPTIONS: { id: BillingType; label: string; detail: string; heading: string; note: string }[] = [
   {
     id: 'topup',
-    label: 'เติมเงิน',
-    detail: 'ซื้อครั้งเดียว ใช้เมื่อไรก็ได้',
-    heading: 'เติมเท่าไรดี',
-    note: 'กดเลือกยอดแล้วดูระดับในถัง จำนวนนาทีขึ้นกับโมเดลเสียง',
+    label: t('เติมเงิน'),
+    detail: t('ซื้อครั้งเดียว ใช้เมื่อไรก็ได้'),
+    heading: t('เติมเท่าไรดี'),
+    note: t('กดเลือกยอดแล้วดูระดับในถัง จำนวนนาทีขึ้นกับโมเดลเสียง'),
   },
   {
     id: 'monthly',
-    label: 'รายเดือน',
-    detail: 'ได้เครดิตทุกเดือน เหมาะกับการโทรสม่ำเสมอ',
-    heading: 'เลือกตามขนาดธุรกิจของคุณ',
-    note: 'ต่ออายุทุกเดือนจนกว่าจะยกเลิก และใช้เครดิตจากแพ็กเกจก่อนเครดิตที่เติม',
+    label: t('รายเดือน'),
+    detail: t('ได้เครดิตทุกเดือน เหมาะกับการโทรสม่ำเสมอ'),
+    heading: t('เลือกตามขนาดธุรกิจของคุณ'),
+    note: t('ต่ออายุทุกเดือนจนกว่าจะยกเลิก และใช้เครดิตจากแพ็กเกจก่อนเครดิตที่เติม'),
   },
 ]
 
@@ -49,16 +50,16 @@ export function Billing() {
   }
 
   return (
-    <AppShell page="แพ็กเกจและเครดิต" width="fluid">
+    <AppShell page={t('แพ็กเกจและเครดิต')} width="fluid">
       {(notify) => (
         <>
           <p className="row muted">
-            แพ็กเกจและเครดิต <span className="tag">ข้อมูลจำลอง</span>
+            {t('แพ็กเกจและเครดิต')} <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="row between page-head">
-            <h1>แพ็กเกจและเครดิต</h1>
+            <h1>{t('แพ็กเกจและเครดิต')}</h1>
             <button type="button" className="button" onClick={() => setFinderOpen(true)}>
-              ไม่แน่ใจ? ช่วยฉันเลือก
+              {t('ไม่แน่ใจ? ช่วยฉันเลือก')}
             </button>
           </div>
 
@@ -67,7 +68,7 @@ export function Billing() {
               <CreditTank added={billing === 'topup' ? (topUp.credits ?? 0) : 0} />
 
               <section className="billing-offers" aria-labelledby="offers-heading">
-                <div className="pay-modes" role="group" aria-label="รูปแบบการชำระเงิน">
+                <div className="pay-modes" role="group" aria-label={t('รูปแบบการชำระเงิน')}>
                   {BILLING_OPTIONS.map((item) => (
                     <button key={item.id} type="button" aria-pressed={item.id === billing} onClick={() => setBilling(item.id)}>
                       <strong>{item.label}</strong>
@@ -81,11 +82,11 @@ export function Billing() {
                 <p className="muted">{option.note}</p>
                 {recommendation?.billing === billing && (
                   <p className="finder-pick">
-                    แนะนำสำหรับคุณ: <strong>{recommendation.name}</strong> · {recommendation.reason}
+                    {t('แนะนำสำหรับคุณ:')} <strong>{recommendation.name}</strong> · {recommendation.reason}
                   </p>
                 )}
                 {billing === 'topup' ? (
-                  <TopUpPicker value={topUp} onChange={setTopUp} onPay={() => notify('ขั้นตอนชำระเงินยังไม่เปิดใช้งานในตัวอย่างนี้')} />
+                  <TopUpPicker value={topUp} onChange={setTopUp} onPay={() => notify(t('ขั้นตอนชำระเงินยังไม่เปิดใช้งานในตัวอย่างนี้'))} />
                 ) : (
                   <PlanCards recommendedId={recommendation?.offerId} onSelect={setSelected} />
                 )}
@@ -93,7 +94,7 @@ export function Billing() {
             </div>
 
             <section className="receipts" aria-labelledby="receipts-heading">
-              <h2 id="receipts-heading">ประวัติการชำระ</h2>
+              <h2 id="receipts-heading">{t('ประวัติการชำระ')}</h2>
               <ul>
                 {PAYMENTS.map((payment) => (
                   <li key={payment.id}>
@@ -122,29 +123,29 @@ export function Billing() {
               onClose={closeOffer}
               onSend={() => {
                 closeOffer()
-                notify('ตัวอย่างนี้ยังไม่ส่งข้อมูลจริง ในระบบจริงทีมขายจะติดต่อกลับ')
+                notify(t('ตัวอย่างนี้ยังไม่ส่งข้อมูลจริง ในระบบจริงทีมขายจะติดต่อกลับ'))
               }}
             />
           )}
           {selected && !selected.contact && (
-            <Dialog title={`เลือกแพ็กเกจ ${selected.name}`} onClose={closeOffer}>
+            <Dialog title={t`เลือกแพ็กเกจ ${selected.name}`} onClose={closeOffer}>
               <p className="offer-price">
                 {selected.price} {selected.period && <span>{selected.period}</span>}
               </p>
-              <p>เรียกเก็บทุกเดือน</p>
+              <p>{t('เรียกเก็บทุกเดือน')}</p>
               <div className="dialog-actions">
                 <button type="button" className="button" onClick={closeOffer}>
-                  ยกเลิก
+                  {t('ยกเลิก')}
                 </button>
                 <button
                   type="button"
                   className="button primary steady"
                   onClick={() => {
                     closeOffer()
-                    notify('ขั้นตอนชำระเงินยังไม่เปิดใช้งานในตัวอย่างนี้')
+                    notify(t('ขั้นตอนชำระเงินยังไม่เปิดใช้งานในตัวอย่างนี้'))
                   }}
                 >
-                  ไปชำระเงิน
+                  {t('ไปชำระเงิน')}
                 </button>
               </div>
             </Dialog>

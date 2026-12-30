@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../i18n'
 
 /** ปุ่มลอยกลับไปที่ไมค์ ซ่อนขณะที่ Hero อยู่บนจอ และช่วงท้ายหน้าที่มีปุ่มเริ่มใช้อยู่แล้ว */
 export function FloatingCta() {
@@ -17,7 +18,7 @@ export function FloatingCta() {
   if (isHidden) return null
   return (
     <a className="button primary floating" href="#hero">
-      ทดลองคุยกับ Voicebot
+      {t('ทดลองคุยกับ Voicebot')}
     </a>
   )
 }

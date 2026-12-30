@@ -10,10 +10,11 @@ import { formatDuration } from '../data/dashboard'
 import { RECENT_CALLS, RING_SECONDS, TALK_SECONDS, maskPhone } from '../data/outbound'
 import type { LiveCall } from '../data/outbound'
 import { loadNumbers } from '../data/telephony'
+import { t } from '../i18n'
 
 const TABS = [
-  { id: 'single', label: 'โทรทีละสาย', detail: 'กดเบอร์แล้วโทรหาคนเดียวได้เลย', icon: 'phone' },
-  { id: 'campaign', label: 'แคมเปญ', detail: 'ใส่รายชื่อ แล้วโทรหาหลายคนตามเวลาที่ตั้ง', icon: 'calendar' },
+  { id: 'single', label: t('โทรทีละสาย'), detail: t('กดเบอร์แล้วโทรหาคนเดียวได้เลย'), icon: 'phone' },
+  { id: 'campaign', label: t('แคมเปญ'), detail: t('ใส่รายชื่อ แล้วโทรหาหลายคนตามเวลาที่ตั้ง'), icon: 'calendar' },
 ] as const
 const DEMO_CAMPAIGN_CALL_TIME = 1500
 
@@ -30,11 +31,11 @@ export function Outbound() {
   const running = campaigns.find((item) => item.status === 'running')
   const isCalling = Boolean(live && !live.result)
   const busyReason = running
-    ? `แคมเปญ “${campaignName(running)}” กำลังโทรอยู่ โทรพร้อมกันได้ 1 สาย`
+    ? t`แคมเปญ “${campaignName(running)}” กำลังโทรอยู่ โทรพร้อมกันได้ 1 สาย`
     : isCalling
-      ? 'กำลังโทรอยู่ โทรพร้อมกันได้ 1 สาย'
+      ? t('กำลังโทรอยู่ โทรพร้อมกันได้ 1 สาย')
       : ''
-  const blockedReason = callerNumber ? busyReason : 'ปิดอยู่: ยังไม่มีเบอร์สำหรับโทรออก'
+  const blockedReason = callerNumber ? busyReason : t('ปิดอยู่: ยังไม่มีเบอร์สำหรับโทรออก')
 
   const updateCampaigns = (next: Campaign[]) => {
     setCampaigns(next)
@@ -55,14 +56,14 @@ export function Outbound() {
   const endCall = (call: LiveCall, result: NonNullable<LiveCall['result']>) => {
     const seconds = Math.max(0, call.seconds)
     setLive({ ...call, seconds, result })
-    setCalls((latest) => [{ id: call.id, phone: call.phone, agent: call.agent, time: 'เมื่อสักครู่', status: result, seconds }, ...latest])
+    setCalls((latest) => [{ id: call.id, phone: call.phone, agent: call.agent, time: t('เมื่อสักครู่'), status: result, seconds }, ...latest])
   }
 
   // จำลองสายเดี่ยว นับทีละวินาที
   const tick = useEffectEvent(() => {
     if (!live) return
     const next = { ...live, seconds: live.seconds + 1 }
-    if (next.seconds >= TALK_SECONDS) endCall(next, 'สำเร็จ')
+    if (next.seconds >= TALK_SECONDS) endCall(next, t('สำเร็จ'))
     else setLive(next)
   })
   useEffect(() => {
@@ -85,17 +86,17 @@ export function Outbound() {
     setLive({ id: crypto.randomUUID(), phone: maskPhone(phone), agent, seconds: -RING_SECONDS })
 
   return (
-    <AppShell page="โทรออก" width="wide">
+    <AppShell page={t('โทรออก')} width="wide">
       {(notify) => (
         <>
           <p className="row muted">
-            โทรออก <span className="tag">ข้อมูลจำลอง</span>
+            {t('โทรออก')} <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="page-head">
-            <h1>ให้ Agent โทรหาลูกค้า</h1>
-            <p className="muted">ตัวอย่างนี้จำลองการโทร ไม่ได้โทรออกจริง</p>
+            <h1>{t('ให้ Agent โทรหาลูกค้า')}</h1>
+            <p className="muted">{t('ตัวอย่างนี้จำลองการโทร ไม่ได้โทรออกจริง')}</p>
           </div>
-          <div className="dial-modes" role="group" aria-label="รูปแบบการโทรออก">
+          <div className="dial-modes" role="group" aria-label={t('รูปแบบการโทรออก')}>
             {TABS.map((item) => (
               <button key={item.id} type="button" aria-pressed={item.id === tab} onClick={() => setTab(item.id)}>
                 <NavIcon name={item.icon} />
@@ -110,9 +111,9 @@ export function Outbound() {
           {!callerNumber && (
             <p className="setup-warning">
               <span>
-                <span aria-hidden="true">⚠</span> ต้องมีเบอร์ที่เปิดโทรออกก่อนจึงจะโทรได้
+                <span aria-hidden="true">⚠</span> {t('ต้องมีเบอร์ที่เปิดโทรออกก่อนจึงจะโทรได้')}
               </span>
-              <a href="/telephony.html">ไปตั้งค่าเบอร์ →</a>
+              <a href="/telephony.html">{t('ไปตั้งค่าเบอร์ →')}</a>
             </p>
           )}
 
@@ -124,11 +125,11 @@ export function Outbound() {
                 blockedReason={blockedReason}
                 live={live}
                 onCall={startCall}
-                onHangUp={() => live && endCall(live, 'ไม่สำเร็จ')}
+                onHangUp={() => live && endCall(live, t('ไม่สำเร็จ'))}
                 onClose={() => setLive(null)}
               />
               <section className="recent-calls" aria-labelledby="recent-heading">
-                <h2 id="recent-heading">สายล่าสุด</h2>
+                <h2 id="recent-heading">{t('สายล่าสุด')}</h2>
                 <ul>
                   {calls.map((call) => (
                     <li key={call.id}>
@@ -142,7 +143,7 @@ export function Outbound() {
                   ))}
                 </ul>
                 <a className="crumb" href="/analysis.html">
-                  ดูทุกสายใน Analysis →
+                  {t('ดูทุกสายใน Analysis →')}
                 </a>
               </section>
             </div>

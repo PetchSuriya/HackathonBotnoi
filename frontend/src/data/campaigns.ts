@@ -4,6 +4,7 @@ import { creditMinutes } from './billing'
 import { AGENTS, BAHT_PER_MINUTE, CREDIT_LEFT, noise } from './dashboard'
 import { parsePhone } from './outbound'
 import { createStore } from './storage'
+import { LOCALE, t } from '../i18n'
 
 export interface Contact {
   phone: string
@@ -41,21 +42,21 @@ export interface Campaign extends CampaignSettings {
 }
 
 export const STATUS_LABELS: Record<CampaignStatus, string> = {
-  draft: 'แบบร่าง',
-  scheduled: 'ตั้งเวลาไว้',
-  running: 'กำลังโทร',
-  paused: 'หยุดชั่วคราว',
-  done: 'เสร็จแล้ว',
+  draft: t('แบบร่าง'),
+  scheduled: t('ตั้งเวลาไว้'),
+  running: t('กำลังโทร'),
+  paused: t('หยุดชั่วคราว'),
+  done: t('เสร็จแล้ว'),
 }
 
-export const STEPS = ['ข้อมูลหลัก', 'รายชื่อ', 'เวลาและงบ', 'ตรวจสอบ']
+export const STEPS = [t('ข้อมูลหลัก'), t('รายชื่อ'), t('เวลาและงบ'), t('ตรวจสอบ')]
 
 export const START_MODES: { id: StartMode; label: string }[] = [
-  { id: 'now', label: 'เริ่มทันที' },
-  { id: 'date', label: 'ตั้งวันเริ่ม' },
-  { id: 'weekly', label: 'ทำซ้ำรายสัปดาห์' },
+  { id: 'now', label: t('เริ่มทันที') },
+  { id: 'date', label: t('ตั้งวันเริ่ม') },
+  { id: 'weekly', label: t('ทำซ้ำรายสัปดาห์') },
 ]
-export const WEEKDAYS = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.']
+export const WEEKDAYS = [t('จ.'), t('อ.'), t('พ.'), t('พฤ.'), t('ศ.'), t('ส.'), t('อา.')]
 
 /** 08:00–20:00 ทุกครึ่งชั่วโมง */
 export const CALL_TIMES = Array.from({ length: 25 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
@@ -86,15 +87,7 @@ export const EMPTY_SETTINGS: CampaignSettings = {
 export const CONTACT_FILE_TYPES = ['.csv', '.txt']
 const MAX_CONTACT_FILE = 5 * 1024 * 1024
 
-export const SAMPLE_CONTACTS = `เบอร์โทร,ชื่อ
-081-000-0101,คุณเอ
-082-000-0102,คุณบี
-083-000-0103,คุณซี
-084-000-0104,คุณดี
-085-000-0105,คุณอี
-086-000-0106,คุณเอฟ
-081-000-0101,คุณเอ
-08-123,เบอร์ไม่ครบ`
+export const SAMPLE_CONTACTS = t`เบอร์โทร,ชื่อ\n081-000-0101,คุณเอ\n082-000-0102,คุณบี\n083-000-0103,คุณซี\n084-000-0104,คุณดี\n085-000-0105,คุณอี\n086-000-0106,คุณเอฟ\n081-000-0101,คุณเอ\n08-123,เบอร์ไม่ครบ`
 
 export interface ContactCheck {
   contacts: Contact[]
@@ -135,9 +128,9 @@ export function readContacts(text: string): ContactCheck {
 /** คืนข้อความในไฟล์ หรือ error ที่บอกวิธีแก้ */
 export async function readContactFile(file: File): Promise<{ text: string } | { error: string }> {
   const name = file.name.toLowerCase()
-  if (/\.xlsx?$/.test(name)) return { error: 'ตัวอย่างนี้ยังอ่านไฟล์ Excel ไม่ได้ ใน Excel ให้เลือก “บันทึกเป็น” แล้วเลือก CSV' }
-  if (!CONTACT_FILE_TYPES.some((type) => name.endsWith(type))) return { error: 'ใช้ได้เฉพาะไฟล์ CSV หรือ TXT' }
-  if (file.size > MAX_CONTACT_FILE) return { error: 'ไฟล์ใหญ่เกิน 5 MB กรุณาแบ่งเป็นหลายไฟล์' }
+  if (/\.xlsx?$/.test(name)) return { error: t('ตัวอย่างนี้ยังอ่านไฟล์ Excel ไม่ได้ ใน Excel ให้เลือก “บันทึกเป็น” แล้วเลือก CSV') }
+  if (!CONTACT_FILE_TYPES.some((type) => name.endsWith(type))) return { error: t('ใช้ได้เฉพาะไฟล์ CSV หรือ TXT') }
+  if (file.size > MAX_CONTACT_FILE) return { error: t('ไฟล์ใหญ่เกิน 5 MB กรุณาแบ่งเป็นหลายไฟล์') }
   const bytes = await file.arrayBuffer()
   try {
     return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }
@@ -165,7 +158,7 @@ function formatMinutes(minutes: number) {
   const total = Math.max(1, Math.ceil(minutes))
   const hours = Math.floor(total / 60)
   const rest = total % 60
-  return [hours && `${hours} ชม.`, rest && `${rest} นาที`].filter(Boolean).join(' ')
+  return [hours && t`${hours} ชม.`, rest && t`${rest} นาที`].filter(Boolean).join(' ')
 }
 
 export interface CampaignEstimate {
@@ -191,7 +184,7 @@ export function estimateCampaign(settings: CampaignSettings): CampaignEstimate |
     calls,
     minutes,
     cost: calls * callCost(settings),
-    finish: perDay > 0 && minutes > perDay ? `${Math.ceil(minutes / perDay)} วัน` : formatMinutes(minutes),
+    finish: perDay > 0 && minutes > perDay ? t`${Math.ceil(minutes / perDay)} วัน` : formatMinutes(minutes),
     credit: minutes <= low ? 'enough' : minutes <= high ? 'maybe' : 'short',
     affordable: `${Math.floor(low / perCall)}–${Math.floor(high / perCall)}`,
   }
@@ -209,52 +202,52 @@ export interface Issue {
 
 export function getIssues(settings: CampaignSettings, outboundNumbers: string[]): Issue[] {
   const issues: Issue[] = []
-  if (!settings.name.trim()) issues.push({ step: 0, field: 'name', text: 'ยังไม่ได้ตั้งชื่อแคมเปญ' })
-  if (!settings.agent) issues.push({ step: 0, field: 'agent', text: 'ยังไม่ได้เลือก Agent' })
+  if (!settings.name.trim()) issues.push({ step: 0, field: 'name', text: t('ยังไม่ได้ตั้งชื่อแคมเปญ') })
+  if (!settings.agent) issues.push({ step: 0, field: 'agent', text: t('ยังไม่ได้เลือก Agent') })
   if (!outboundNumbers.length)
-    issues.push({ step: 0, field: 'callerNumber', text: 'ยังไม่มีเบอร์ที่เปิดโทรออก', link: { label: 'ไปตั้งค่าเบอร์ →', href: '/telephony.html' } })
-  else if (!outboundNumbers.includes(settings.callerNumber)) issues.push({ step: 0, field: 'callerNumber', text: 'ยังไม่ได้เลือกเบอร์ที่ใช้โทร' })
+    issues.push({ step: 0, field: 'callerNumber', text: t('ยังไม่มีเบอร์ที่เปิดโทรออก'), link: { label: t('ไปตั้งค่าเบอร์ →'), href: '/telephony.html' } })
+  else if (!outboundNumbers.includes(settings.callerNumber)) issues.push({ step: 0, field: 'callerNumber', text: t('ยังไม่ได้เลือกเบอร์ที่ใช้โทร') })
 
-  if (!settings.contacts.length) issues.push({ step: 1, field: 'contacts', text: 'ยังไม่มีรายชื่อ' })
-  else if (!settings.consent) issues.push({ step: 1, field: 'consent', text: 'ยังไม่ได้ยืนยันว่าทุกคนยินยอมให้โทร' })
+  if (!settings.contacts.length) issues.push({ step: 1, field: 'contacts', text: t('ยังไม่มีรายชื่อ') })
+  else if (!settings.consent) issues.push({ step: 1, field: 'consent', text: t('ยังไม่ได้ยืนยันว่าทุกคนยินยอมให้โทร') })
 
   if (settings.start === 'date' && (!settings.date || settings.date < TODAY))
-    issues.push({ step: 2, field: 'date', text: settings.date ? 'วันเริ่มผ่านไปแล้ว' : 'ยังไม่ได้เลือกวันเริ่ม' })
-  if (settings.start === 'weekly' && !settings.weekdays.length) issues.push({ step: 2, field: 'weekdays', text: 'ยังไม่ได้เลือกวันที่โทรซ้ำ' })
-  if (settings.until <= settings.from) issues.push({ step: 2, field: 'until', text: 'เวลาหยุดโทรต้องอยู่หลังเวลาเริ่มโทร' })
-  if (!isCallSeconds(settings.callSeconds)) issues.push({ step: 2, field: 'callSeconds', text: 'เวลาคุยเฉลี่ยต้องเป็น 10–900 วินาที' })
-  if (!isBudget(settings.budget)) issues.push({ step: 2, field: 'budget', text: 'งบต้องเป็นจำนวนเต็มมากกว่า 0 หรือเว้นว่างไว้' })
+    issues.push({ step: 2, field: 'date', text: settings.date ? t('วันเริ่มผ่านไปแล้ว') : t('ยังไม่ได้เลือกวันเริ่ม') })
+  if (settings.start === 'weekly' && !settings.weekdays.length) issues.push({ step: 2, field: 'weekdays', text: t('ยังไม่ได้เลือกวันที่โทรซ้ำ') })
+  if (settings.until <= settings.from) issues.push({ step: 2, field: 'until', text: t('เวลาหยุดโทรต้องอยู่หลังเวลาเริ่มโทร') })
+  if (!isCallSeconds(settings.callSeconds)) issues.push({ step: 2, field: 'callSeconds', text: t('เวลาคุยเฉลี่ยต้องเป็น 10–900 วินาที') })
+  if (!isBudget(settings.budget)) issues.push({ step: 2, field: 'budget', text: t('งบต้องเป็นจำนวนเต็มมากกว่า 0 หรือเว้นว่างไว้') })
 
   const estimate = estimateCampaign(settings)
-  if (estimate?.calls === 0) issues.push({ step: 2, field: 'budget', text: 'งบที่ตั้งไว้ไม่พอโทรแม้แต่สายเดียว' })
+  if (estimate?.calls === 0) issues.push({ step: 2, field: 'budget', text: t('งบที่ตั้งไว้ไม่พอโทรแม้แต่สายเดียว') })
   if (estimate?.credit === 'short')
     issues.push({
       step: 2,
       field: 'credit',
-      text: `เครดิตไม่พอ โทรได้ราว ${estimate.affordable} คน จาก ${estimate.calls.toLocaleString()} คน`,
-      link: { label: 'ไปเติมเครดิต →', href: '/billing.html' },
+      text: t`เครดิตไม่พอ โทรได้ราว ${estimate.affordable} คน จาก ${estimate.calls.toLocaleString()} คน`,
+      link: { label: t('ไปเติมเครดิต →'), href: '/billing.html' },
     })
   return issues
 }
 
 const formatDate = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  new Date(`${date}T00:00:00Z`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 export function describeSchedule({ start, date, weekdays, from, until }: CampaignSettings) {
   const day =
     start === 'now'
-      ? 'เริ่มทันที'
+      ? t('เริ่มทันที')
       : start === 'date'
         ? date
-          ? `เริ่ม ${formatDate(date)}`
-          : 'ยังไม่ได้เลือกวันเริ่ม'
+          ? t`เริ่ม ${formatDate(date)}`
+          : t('ยังไม่ได้เลือกวันเริ่ม')
         : weekdays.length
-          ? `ทุก ${WEEKDAYS.filter((item) => weekdays.includes(item)).join(' ')}`
-          : 'ยังไม่ได้เลือกวัน'
-  return `${day} · ${from}–${until} น.`
+          ? t`ทุก ${WEEKDAYS.filter((item) => weekdays.includes(item)).join(' ')}`
+          : t('ยังไม่ได้เลือกวัน')
+  return t`${day} · ${from}–${until} น.`
 }
 
-export const campaignName = ({ name }: CampaignSettings) => name.trim() || 'แคมเปญไม่มีชื่อ'
+export const campaignName = ({ name }: CampaignSettings) => name.trim() || t('แคมเปญไม่มีชื่อ')
 
 /* ---------- เก็บและจำลองการโทร ---------- */
 
@@ -265,7 +258,7 @@ const INITIAL_CAMPAIGNS: Campaign[] = [
   {
     ...EMPTY_SETTINGS,
     id: 'renewal',
-    name: 'แจ้งต่ออายุสมาชิก ธ.ค.',
+    name: t('แจ้งต่ออายุสมาชิก ธ.ค.'),
     agent: AGENTS[0],
     callerNumber: '02-xxx-1188',
     contacts: [],
@@ -276,7 +269,7 @@ const INITIAL_CAMPAIGNS: Campaign[] = [
   {
     ...EMPTY_SETTINGS,
     id: 'confirm',
-    name: 'ยืนยันนัดหมาย ปลาย พ.ย.',
+    name: t('ยืนยันนัดหมาย ปลาย พ.ย.'),
     agent: AGENTS[0],
     callerNumber: '02-xxx-1188',
     contacts: sampleContacts(12),

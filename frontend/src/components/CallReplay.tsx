@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Industry } from '../data/content'
 import { PauseIcon, PlayIcon } from './Icons'
+import { t } from '../i18n'
 
 const BARS = 64
 const TICK = 0.1
@@ -60,7 +61,7 @@ export function CallReplay({ industry, autoPlay, onPlayingChange }: { industry: 
         <audio controls src={audioSrc} />
       ) : (
         <div className="player">
-          <button type="button" className="play" aria-label={isPlaying ? 'หยุดสายตัวอย่าง' : 'เล่นสายตัวอย่าง'} onClick={toggle}>
+          <button type="button" className="play" aria-label={isPlaying ? t('หยุดสายตัวอย่าง') : t('เล่นสายตัวอย่าง')} onClick={toggle}>
             {isPlaying ? <PauseIcon /> : <PlayIcon />}
           </button>
           <div className={isPlaying ? 'track-wave playing' : 'track-wave'}>
@@ -83,8 +84,8 @@ export function CallReplay({ industry, autoPlay, onPlayingChange }: { industry: 
               max={duration}
               step={0.1}
               value={time ?? 0}
-              aria-label="ตำแหน่งในสาย"
-              aria-valuetext={`${formatTime(time ?? 0)} จาก ${formatTime(duration)}`}
+              aria-label={t('ตำแหน่งในสาย')}
+              aria-valuetext={t`${formatTime(time ?? 0)} จาก ${formatTime(duration)}`}
               onChange={(event) => setTime(Number(event.target.value))}
             />
           </div>
@@ -102,7 +103,7 @@ export function CallReplay({ industry, autoPlay, onPlayingChange }: { industry: 
           return (
             <li key={text}>
               <button type="button" className={`bubble${isBot(index) ? '' : ' mine'}${state}`} disabled={Boolean(audioSrc)} onClick={() => play(start)}>
-                <span className="visually-hidden">{isBot(index) ? 'น้องบอทน้อย' : 'ลูกค้า'}: </span>
+                <span className="visually-hidden">{isBot(index) ? t('น้องบอทน้อย') : t('ลูกค้า')}: </span>
                 {text}
               </button>
             </li>
@@ -111,7 +112,7 @@ export function CallReplay({ industry, autoPlay, onPlayingChange }: { industry: 
       </ol>
 
       <div className={isDone ? 'call-summary' : 'call-summary waiting'}>
-        <h4>บอทสรุปให้หลังวางสาย</h4>
+        <h4>{t('บอทสรุปให้หลังวางสาย')}</h4>
         <dl>
           {summary.map(({ label, value }) => (
             <div key={label}>

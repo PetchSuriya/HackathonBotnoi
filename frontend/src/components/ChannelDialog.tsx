@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getPublishedNames } from '../data/agents'
 import type { Channel } from '../data/channels'
 import { Dialog } from './Dialog'
+import { t } from '../i18n'
 
 interface ChannelDialogProps {
   channel: Channel
@@ -18,14 +19,14 @@ export function ChannelDialog({ channel, onCancel, onSave, onDisconnect }: Chann
   const connected = channel.status === 'connected'
 
   return (
-    <Dialog title={connected ? `ตั้งค่า ${channel.name}` : `เชื่อมต่อ ${channel.name}`} onClose={onCancel}>
+    <Dialog title={connected ? t`ตั้งค่า ${channel.name}` : t`เชื่อมต่อ ${channel.name}`} onClose={onCancel}>
       <form
         onSubmit={(event) => {
           event.preventDefault()
           onSave(lines)
         }}
       >
-        <p className="muted">เลือก Agent ที่จะรับสายจากช่องทางนี้</p>
+        <p className="muted">{t('เลือก Agent ที่จะรับสายจากช่องทางนี้')}</p>
         {lines.map((line, index) => (
           <label key={line.label} className="field">
             {line.label}
@@ -43,15 +44,15 @@ export function ChannelDialog({ channel, onCancel, onSave, onDisconnect }: Chann
         ))}
         {connected && (
           <button type="button" className="text-button disconnect" onClick={onDisconnect}>
-            ยกเลิกการเชื่อมต่อ
+            {t('ยกเลิกการเชื่อมต่อ')}
           </button>
         )}
         <div className="dialog-actions">
           <button type="button" className="button" onClick={onCancel}>
-            ยกเลิก
+            {t('ยกเลิก')}
           </button>
           <button type="submit" className="button primary">
-            {connected ? 'บันทึก' : 'เชื่อมต่อ'}
+            {connected ? t('บันทึก') : t('เชื่อมต่อ')}
           </button>
         </div>
       </form>

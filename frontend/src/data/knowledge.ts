@@ -2,6 +2,7 @@
 // TODO: เปลี่ยนให้ดึง อัปโหลด และบันทึกผ่าน API จริง
 import { AGENTS } from './dashboard'
 import { createStore } from './storage'
+import { LOCALE, t } from '../i18n'
 
 const KB = 1024
 const MB = 1024 * KB
@@ -32,28 +33,28 @@ export const DEMO_PROCESSING_FILE = 'prices'
 const INITIAL_SETS: KnowledgeSet[] = [
   {
     id: 'products',
-    name: 'คู่มือสินค้า',
+    name: t('คู่มือสินค้า'),
     agents: [AGENTS[0]],
     files: [
-      { id: 'manual', name: 'คู่มือ.pdf', size: 2.1 * MB, status: 'พร้อมใช้' },
-      { id: DEMO_PROCESSING_FILE, name: 'ราคา.docx', size: 0.4 * MB, status: 'กำลังประมวลผล' },
-      { id: 'faq', name: 'faq.md', size: 12 * KB, status: 'พร้อมใช้' },
+      { id: 'manual', name: t('คู่มือ.pdf'), size: 2.1 * MB, status: t('พร้อมใช้') },
+      { id: DEMO_PROCESSING_FILE, name: t('ราคา.docx'), size: 0.4 * MB, status: t('กำลังประมวลผล') },
+      { id: 'faq', name: 'faq.md', size: 12 * KB, status: t('พร้อมใช้') },
     ],
   },
   {
     id: 'refund',
-    name: 'นโยบายคืนเงิน',
+    name: t('นโยบายคืนเงิน'),
     agents: [AGENTS[2]],
     files: [
-      { id: 'policy', name: 'นโยบายคืนเงิน.pdf', size: 1.6 * MB, status: 'พร้อมใช้' },
-      { id: 'steps', name: 'ขั้นตอนขอคืนเงิน.docx', size: 0.7 * MB, status: 'พร้อมใช้' },
+      { id: 'policy', name: t('นโยบายคืนเงิน.pdf'), size: 1.6 * MB, status: t('พร้อมใช้') },
+      { id: 'steps', name: t('ขั้นตอนขอคืนเงิน.docx'), size: 0.7 * MB, status: t('พร้อมใช้') },
     ],
   },
   {
     id: 'questions',
     name: 'FAQ',
     agents: [AGENTS[1]],
-    files: [{ id: 'questions', name: 'คำถามที่พบบ่อย.txt', size: 38 * KB, status: 'พร้อมใช้' }],
+    files: [{ id: 'questions', name: t('คำถามที่พบบ่อย.txt'), size: 38 * KB, status: t('พร้อมใช้') }],
   },
 ]
 
@@ -68,7 +69,7 @@ export function getUsage(sets: KnowledgeSet[]) {
   return { count: files.length, bytes: files.reduce((total, file) => total + file.size, 0) }
 }
 
-const formatNumber = (value: number) => value.toLocaleString('th-TH', { maximumFractionDigits: 1 })
+const formatNumber = (value: number) => value.toLocaleString(LOCALE, { maximumFractionDigits: 1 })
 export const formatMegabytes = (bytes: number) => formatNumber(bytes / MB)
 export const formatSize = (bytes: number) =>
   bytes < 0.1 * MB ? `${Math.ceil(bytes / KB).toLocaleString()} KB` : `${formatMegabytes(bytes)} MB`
@@ -81,11 +82,11 @@ export function checkFiles(files: File[], existingNames: string[], usage: { coun
   let { count, bytes } = usage
   for (const file of files) {
     let problem = ''
-    if (!FILE_TYPES.some((type) => file.name.toLowerCase().endsWith(type))) problem = `ใช้ได้เฉพาะ ${FILE_TYPES_LABEL}`
-    else if (file.size > MAX_FILE_SIZE) problem = 'ใหญ่เกิน 10 MB'
-    else if (names.has(file.name)) problem = 'มีไฟล์ชื่อนี้ในชุดแล้ว'
-    else if (count >= MAX_FILES) problem = `ครบ ${MAX_FILES} ไฟล์แล้ว`
-    else if (bytes + file.size > MAX_STORAGE) problem = 'พื้นที่ไม่พอ'
+    if (!FILE_TYPES.some((type) => file.name.toLowerCase().endsWith(type))) problem = t`ใช้ได้เฉพาะ ${FILE_TYPES_LABEL}`
+    else if (file.size > MAX_FILE_SIZE) problem = t('ใหญ่เกิน 10 MB')
+    else if (names.has(file.name)) problem = t('มีไฟล์ชื่อนี้ในชุดแล้ว')
+    else if (count >= MAX_FILES) problem = t`ครบ ${MAX_FILES} ไฟล์แล้ว`
+    else if (bytes + file.size > MAX_STORAGE) problem = t('พื้นที่ไม่พอ')
     if (problem) {
       errors.push(`${file.name}: ${problem}`)
       continue

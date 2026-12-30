@@ -4,6 +4,7 @@ import type { NavIconName } from '../components/Icons'
 import { CHAT_AGENTS } from './chatChannels'
 import { AGENTS } from './dashboard'
 import { createStore } from './storage'
+import { t } from '../i18n'
 
 export type ToolKind = 'http' | 'relay' | 'handoff' | 'mcp'
 export type ToolTab = 'api' | 'mcp'
@@ -53,34 +54,34 @@ export const TOOL_TABS: { id: ToolTab; label: string; detail: string }[] = [
   {
     id: 'api',
     label: 'Tools (API)',
-    detail: 'เชื่อม API ของคุณทีละตัว เช่น เช็กสถานะออร์เดอร์',
+    detail: t('เชื่อม API ของคุณทีละตัว เช่น เช็กสถานะออร์เดอร์'),
   },
   {
     id: 'mcp',
     label: 'MCP Tools',
-    detail: 'เชื่อมเซิร์ฟเวอร์ที่มีหลายเครื่องมือในครั้งเดียว (ขั้นสูง)',
+    detail: t('เชื่อมเซิร์ฟเวอร์ที่มีหลายเครื่องมือในครั้งเดียว (ขั้นสูง)'),
   },
 ]
 
 /** ประเภทที่เลือกได้เมื่อเพิ่ม Tool ในแท็บ Tools (API) */
 export const TOOL_TYPES: { id: ToolKind; label: string; detail: string; namePlaceholder: string }[] = [
-  { id: 'http', label: 'เรียก API', detail: 'ดึงหรือส่งข้อมูลกับระบบของคุณผ่าน URL', namePlaceholder: 'เช่น เช็กสถานะออร์เดอร์' },
-  { id: 'relay', label: 'สั่งงานในแอป', detail: 'Client Relay: ให้เว็บหรือแอปของคุณทำงานเอง เช่น เปิดหน้าโปรโมชัน', namePlaceholder: 'เช่น เปิดหน้าโปรโมชัน' },
-  { id: 'handoff', label: 'ส่งต่อ Agent', detail: 'Handoff: โอนบทสนทนาให้ Agent อื่นที่ถนัดกว่า', namePlaceholder: 'เช่น ส่งต่อฝ่ายขาย' },
+  { id: 'http', label: t('เรียก API'), detail: t('ดึงหรือส่งข้อมูลกับระบบของคุณผ่าน URL'), namePlaceholder: t('เช่น เช็กสถานะออร์เดอร์') },
+  { id: 'relay', label: t('สั่งงานในแอป'), detail: t('Client Relay: ให้เว็บหรือแอปของคุณทำงานเอง เช่น เปิดหน้าโปรโมชัน'), namePlaceholder: t('เช่น เปิดหน้าโปรโมชัน') },
+  { id: 'handoff', label: t('ส่งต่อ Agent'), detail: t('Handoff: โอนบทสนทนาให้ Agent อื่นที่ถนัดกว่า'), namePlaceholder: t('เช่น ส่งต่อฝ่ายขาย') },
 ]
 
 export const AUTH_TYPES: { id: AuthType; label: string; secretLabel: string }[] = [
-  { id: 'none', label: 'ไม่ใช้', secretLabel: '' },
+  { id: 'none', label: t('ไม่ใช้'), secretLabel: '' },
   { id: 'bearer', label: 'Bearer token', secretLabel: 'Token' },
   { id: 'apiKey', label: 'API key', secretLabel: 'API key' },
-  { id: 'basic', label: 'ชื่อผู้ใช้และรหัสผ่าน (Basic)', secretLabel: 'รหัสผ่าน' },
+  { id: 'basic', label: t('ชื่อผู้ใช้และรหัสผ่าน (Basic)'), secretLabel: t('รหัสผ่าน') },
 ]
 
 export const PARAMETER_TYPES: { id: ParameterType; label: string }[] = [
-  { id: 'string', label: 'ข้อความ' },
-  { id: 'number', label: 'ตัวเลข' },
-  { id: 'integer', label: 'จำนวนเต็ม' },
-  { id: 'boolean', label: 'ใช่ / ไม่ใช่' },
+  { id: 'string', label: t('ข้อความ') },
+  { id: 'number', label: t('ตัวเลข') },
+  { id: 'integer', label: t('จำนวนเต็ม') },
+  { id: 'boolean', label: t('ใช่ / ไม่ใช่') },
 ]
 
 export const EMPTY_TOOL: ToolValues = {
@@ -109,32 +110,32 @@ export const createParameter = (name = '', change: Partial<Parameter> = {}): Par
 export const TOOL_EXAMPLES: ToolValues[] = [
   {
     ...EMPTY_TOOL,
-    name: 'เช็กสถานะออร์เดอร์',
-    description: 'ใช้เมื่อลูกค้าถามว่าของถึงไหนแล้ว',
+    name: t('เช็กสถานะออร์เดอร์'),
+    description: t('ใช้เมื่อลูกค้าถามว่าของถึงไหนแล้ว'),
     target: 'https://api.example.com/orders/{id}',
-    parameters: [createParameter('id', { description: 'เลขออร์เดอร์' })],
+    parameters: [createParameter('id', { description: t('เลขออร์เดอร์') })],
   },
   {
     ...EMPTY_TOOL,
-    name: 'จองนัด',
-    description: 'ใช้เมื่อลูกค้าเลือกวันและเวลานัดแล้ว',
+    name: t('จองนัด'),
+    description: t('ใช้เมื่อลูกค้าเลือกวันและเวลานัดแล้ว'),
     method: 'POST',
     target: 'https://api.example.com/booking',
-    parameters: [createParameter('date', { description: 'วันที่นัด' }), createParameter('time', { description: 'เวลานัด' })],
+    parameters: [createParameter('date', { description: t('วันที่นัด') }), createParameter('time', { description: t('เวลานัด') })],
   },
   {
     ...EMPTY_TOOL,
-    name: 'ส่ง SMS',
-    description: 'ใช้ส่งข้อความสรุปให้ลูกค้าหลังคุยจบ',
+    name: t('ส่ง SMS'),
+    description: t('ใช้ส่งข้อความสรุปให้ลูกค้าหลังคุยจบ'),
     method: 'POST',
     target: 'https://api.example.com/sms',
-    parameters: [createParameter('phone', { description: 'เบอร์ลูกค้า' }), createParameter('message', { description: 'ข้อความที่จะส่ง' })],
+    parameters: [createParameter('phone', { description: t('เบอร์ลูกค้า') }), createParameter('message', { description: t('ข้อความที่จะส่ง') })],
   },
 ]
 
 const INITIAL_TOOLS: Tool[] = [
-  { ...TOOL_EXAMPLES[0], id: 'orders', usedBy: [AGENTS[2], ...CHAT_AGENTS], lastCalled: '30 พ.ย. 19:45' },
-  { ...TOOL_EXAMPLES[1], id: 'booking', usedBy: [AGENTS[0], AGENTS[1], CHAT_AGENTS[0]], lastCalled: '30 พ.ย. 19:46' },
+  { ...TOOL_EXAMPLES[0], id: 'orders', usedBy: [AGENTS[2], ...CHAT_AGENTS], lastCalled: t('30 พ.ย. 19:45') },
+  { ...TOOL_EXAMPLES[1], id: 'booking', usedBy: [AGENTS[0], AGENTS[1], CHAT_AGENTS[0]], lastCalled: t('30 พ.ย. 19:46') },
   { ...TOOL_EXAMPLES[2], id: 'sms', usedBy: [], lastCalled: '' },
 ]
 
@@ -142,13 +143,13 @@ export const { load: loadTools, save: saveTools } = createStore('botnoi-demo-too
 
 export const tabOf = (kind: ToolKind): ToolTab => (kind === 'mcp' ? 'mcp' : 'api')
 
-const METHOD_WORK: Record<string, string> = { GET: 'ดึงข้อมูล', POST: 'ส่งข้อมูล', PUT: 'แก้ข้อมูล', PATCH: 'แก้ข้อมูล', DELETE: 'ลบข้อมูล' }
+const METHOD_WORK: Record<string, string> = { GET: t('ดึงข้อมูล'), POST: t('ส่งข้อมูล'), PUT: t('แก้ข้อมูล'), PATCH: t('แก้ข้อมูล'), DELETE: t('ลบข้อมูล') }
 
 /** งานของ Tool เป็นภาษาคนทั่วไป */
 export function describeWork({ kind, method }: ToolValues) {
-  if (kind === 'relay') return 'สั่งงานในแอป'
-  if (kind === 'handoff') return 'ส่งต่อบทสนทนา'
-  return kind === 'mcp' ? 'ใช้เครื่องมือในเซิร์ฟเวอร์' : METHOD_WORK[method]
+  if (kind === 'relay') return t('สั่งงานในแอป')
+  if (kind === 'handoff') return t('ส่งต่อบทสนทนา')
+  return kind === 'mcp' ? t('ใช้เครื่องมือในเซิร์ฟเวอร์') : METHOD_WORK[method]
 }
 
 /** ปลายทางที่ Tool ไปถึง รายละเอียดเชิงเทคนิคแยกไว้ใน detail */
@@ -159,14 +160,14 @@ export function describeTarget({ kind, method, target, agents, parameters }: Too
   detail: string
 } {
   if (kind === 'relay') {
-    return { label: 'ทำงานที่', icon: 'globe', place: 'เว็บหรือแอปของคุณ', detail: parameters.map((item) => item.name).join(', ') }
+    return { label: t('ทำงานที่'), icon: 'globe', place: t('เว็บหรือแอปของคุณ'), detail: parameters.map((item) => item.name).join(', ') }
   }
-  if (kind === 'handoff') return { label: 'ส่งต่อให้', icon: 'agents', place: agents.join(', '), detail: '' }
+  if (kind === 'handoff') return { label: t('ส่งต่อให้'), icon: 'agents', place: agents.join(', '), detail: '' }
   const url = URL.canParse(target) ? new URL(target) : null
   // ใช้ข้อความเดิมแทน pathname เพราะ URL แปลง {id} เป็นรหัส
   const path = url ? target.slice(target.indexOf(url.host) + url.host.length) : ''
   return {
-    label: kind === 'mcp' ? 'เซิร์ฟเวอร์ MCP' : 'ระบบของคุณ',
+    label: kind === 'mcp' ? t('เซิร์ฟเวอร์ MCP') : t('ระบบของคุณ'),
     icon: 'cloud',
     place: url?.host ?? target,
     detail: kind === 'mcp' ? path : `${method} ${path || '/'}`,
@@ -197,23 +198,23 @@ export function fromSchema(text: string): { parameters: Parameter[] } | { error:
   try {
     schema = JSON.parse(text)
   } catch {
-    return { error: 'JSON ไม่ถูกต้อง ตรวจเครื่องหมาย , และ { } อีกครั้ง' }
+    return { error: t('JSON ไม่ถูกต้อง ตรวจเครื่องหมาย , และ { } อีกครั้ง') }
   }
   if (!isObject(schema) || schema.type !== 'object' || !isObject(schema.properties ?? {}))
-    return { error: 'ชั้นนอกสุดต้องเป็น "type": "object" และมี "properties"' }
-  if (!hasOnly(schema, ['type', 'properties', 'required'])) return { error: 'ชั้นนอกสุดใช้ได้เฉพาะ type, properties และ required' }
+    return { error: t('ชั้นนอกสุดต้องเป็น "type": "object" และมี "properties"') }
+  if (!hasOnly(schema, ['type', 'properties', 'required'])) return { error: t('ชั้นนอกสุดใช้ได้เฉพาะ type, properties และ required') }
 
   const properties = (schema.properties ?? {}) as Record<string, unknown>
   const required = schema.required ?? []
   if (!Array.isArray(required) || required.some((name) => typeof name !== 'string' || !Object.hasOwn(properties, name)))
-    return { error: 'required ต้องเป็นรายชื่อที่มีอยู่ใน properties' }
+    return { error: t('required ต้องเป็นรายชื่อที่มีอยู่ใน properties') }
 
   const parameters: Parameter[] = []
   for (const [name, value] of Object.entries(properties)) {
     const type = isObject(value) && PARAMETER_TYPES.find((item) => item.id === value.type)?.id
-    if (!isObject(value) || !type) return { error: `“${name}” ใช้ type ได้เฉพาะ ${PARAMETER_TYPES.map((item) => item.id).join(', ')}` }
+    if (!isObject(value) || !type) return { error: t`“${name}” ใช้ type ได้เฉพาะ ${PARAMETER_TYPES.map((item) => item.id).join(', ')}` }
     if (!hasOnly(value, ['type', 'description']) || typeof (value.description ?? '') !== 'string')
-      return { error: `“${name}” ใส่ได้เฉพาะ type และ description` }
+      return { error: t`“${name}” ใส่ได้เฉพาะ type และ description` }
     parameters.push(createParameter(name, { type, required: required.includes(name), description: (value.description as string) ?? '' }))
   }
   return { parameters }
@@ -226,11 +227,11 @@ export type ToolErrors = Partial<Record<ToolField, string>>
 export type ToolStep = 'basics' | 'request' | 'parameters' | 'agents' | 'review'
 
 export const STEP_LABELS: Record<ToolStep, string> = {
-  basics: 'ข้อมูลหลัก',
-  request: 'การเรียก API',
-  parameters: 'พารามิเตอร์',
-  agents: 'เลือก Agent',
-  review: 'ตรวจสอบ',
+  basics: t('ข้อมูลหลัก'),
+  request: t('การเรียก API'),
+  parameters: t('พารามิเตอร์'),
+  agents: t('เลือก Agent'),
+  review: t('ตรวจสอบ'),
 }
 
 const KIND_STEPS: Record<ToolKind, ToolStep[]> = {
@@ -282,32 +283,32 @@ export const cleanTool = (values: ToolValues): ToolValues => ({
 export function getToolErrors(values: ToolValues, secret: string, existingNames: string[]): ToolErrors {
   const { kind, auth, headers, parameters } = values
   const errors: ToolErrors = {}
-  if (!values.name) errors.name = 'กรุณาตั้งชื่อ Tool'
-  else if (existingNames.includes(values.name)) errors.name = 'มี Tool ชื่อนี้แล้ว ลองใช้ชื่ออื่น'
+  if (!values.name) errors.name = t('กรุณาตั้งชื่อ Tool')
+  else if (existingNames.includes(values.name)) errors.name = t('มี Tool ชื่อนี้แล้ว ลองใช้ชื่ออื่น')
 
-  if ((kind === 'http' || kind === 'mcp') && !isHttpsUrl(values.target)) errors.target = 'กรุณาใส่ URL ที่ขึ้นต้นด้วย https:// และไม่มีช่องว่าง'
+  if ((kind === 'http' || kind === 'mcp') && !isHttpsUrl(values.target)) errors.target = t('กรุณาใส่ URL ที่ขึ้นต้นด้วย https:// และไม่มีช่องว่าง')
 
   if (kind === 'http') {
-    if (auth.type === 'apiKey' && !HEADER_NAME.test(auth.header)) errors.authHeader = 'ชื่อ header ใช้ได้เฉพาะ a–z, 0–9, - และ _'
-    if (auth.type === 'basic' && !auth.username) errors.username = 'กรุณาใส่ชื่อผู้ใช้'
+    if (auth.type === 'apiKey' && !HEADER_NAME.test(auth.header)) errors.authHeader = t('ชื่อ header ใช้ได้เฉพาะ a–z, 0–9, - และ _')
+    if (auth.type === 'basic' && !auth.username) errors.username = t('กรุณาใส่ชื่อผู้ใช้')
     if (auth.type !== 'none' && !secret && !auth.hasSecret)
-      errors.secret = `กรุณาใส่ ${AUTH_TYPES.find((item) => item.id === auth.type)?.secretLabel}`
+      errors.secret = t`กรุณาใส่ ${AUTH_TYPES.find((item) => item.id === auth.type)?.secretLabel}`
 
     const names = headers.map((row) => row.name.toLowerCase())
-    if (headers.some((row) => !HEADER_NAME.test(row.name))) errors.headers = 'ชื่อ header ต้องไม่ว่าง และใช้ได้เฉพาะ a–z, 0–9, - และ _'
-    else if (names.includes('authorization')) errors.headers = 'ใส่ Authorization ที่ “การยืนยันตัวตน” แทน เพื่อไม่ให้คนอื่นเห็นรหัส'
-    else if (new Set(names).size < names.length) errors.headers = 'มี header ชื่อซ้ำกัน'
+    if (headers.some((row) => !HEADER_NAME.test(row.name))) errors.headers = t('ชื่อ header ต้องไม่ว่าง และใช้ได้เฉพาะ a–z, 0–9, - และ _')
+    else if (names.includes('authorization')) errors.headers = t('ใส่ Authorization ที่ “การยืนยันตัวตน” แทน เพื่อไม่ให้คนอื่นเห็นรหัส')
+    else if (new Set(names).size < names.length) errors.headers = t('มี header ชื่อซ้ำกัน')
 
-    if (!/^\d+$/.test(values.timeout) || Number(values.timeout) < 1 || Number(values.timeout) > 120) errors.timeout = 'ใส่ได้ 1–120 วินาที'
+    if (!/^\d+$/.test(values.timeout) || Number(values.timeout) < 1 || Number(values.timeout) > 120) errors.timeout = t('ใส่ได้ 1–120 วินาที')
   }
 
   if (kind === 'http' || kind === 'relay') {
     const names = parameters.map((row) => row.name)
     const missing = getMissingParameters(values)
-    if (names.some((name) => !/^[A-Za-z_]\w*$/.test(name))) errors.parameters = 'ชื่อพารามิเตอร์ใช้ได้เฉพาะ a–z, 0–9 และ _ และต้องไม่ขึ้นต้นด้วยตัวเลข'
-    else if (new Set(names).size < names.length) errors.parameters = 'มีพารามิเตอร์ชื่อซ้ำกัน'
-    else if (missing.length) errors.parameters = `URL ใช้ {${missing.join('}, {')}} แต่ยังไม่มีพารามิเตอร์ชื่อนี้`
+    if (names.some((name) => !/^[A-Za-z_]\w*$/.test(name))) errors.parameters = t('ชื่อพารามิเตอร์ใช้ได้เฉพาะ a–z, 0–9 และ _ และต้องไม่ขึ้นต้นด้วยตัวเลข')
+    else if (new Set(names).size < names.length) errors.parameters = t('มีพารามิเตอร์ชื่อซ้ำกัน')
+    else if (missing.length) errors.parameters = t`URL ใช้ {${missing.join('}, {')}} แต่ยังไม่มีพารามิเตอร์ชื่อนี้`
   }
-  if (kind === 'handoff' && !values.agents.length) errors.agents = 'เลือก Agent ที่รับช่วงต่ออย่างน้อย 1 ตัว'
+  if (kind === 'handoff' && !values.agents.length) errors.agents = t('เลือก Agent ที่รับช่วงต่ออย่างน้อย 1 ตัว')
   return errors
 }

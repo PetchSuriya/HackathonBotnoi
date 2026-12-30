@@ -2,6 +2,7 @@ import { formatTime } from '../data/analysis'
 import type { Call } from '../data/analysis'
 import { useSeen } from './motion'
 import { ResultLabel } from './ResultLabel'
+import { t } from '../i18n'
 
 interface RecentCallsProps {
   calls: Call[]
@@ -14,8 +15,8 @@ export function RecentCalls({ calls, getHref }: RecentCallsProps) {
   return (
     <section ref={ref} className={seen ? 'dash-card latest-calls seen' : 'dash-card latest-calls'}>
       <div className="row between">
-        <h2>สายล่าสุด</h2>
-        <a href={getHref()}>ดูทั้งหมด</a>
+        <h2>{t('สายล่าสุด')}</h2>
+        <a href={getHref()}>{t('ดูทั้งหมด')}</a>
       </div>
       <ul>
         {calls.map((call) => (

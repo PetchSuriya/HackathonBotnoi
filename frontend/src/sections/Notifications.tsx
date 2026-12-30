@@ -8,14 +8,15 @@ import { PostBox } from '../components/PostBox'
 import { formatNoticeDay, getMutedAlerts, getNotices, loadRead, saveRead } from '../data/notifications'
 import type { NoticeKind } from '../data/notifications'
 import { useReloadOnReturn } from '../data/storage'
+import { t } from '../i18n'
 
 /** แสตมป์บนซอง บอกว่าเป็นเรื่องอะไร */
 const STAMPS: Record<NoticeKind, { label: string; icon: NavIconName; tone: string }> = {
-  credit: { label: 'เครดิต', icon: 'card', tone: 'amber' },
-  handoff: { label: 'ขอคุยกับคน', icon: 'phone', tone: 'red' },
-  campaign: { label: 'แคมเปญ', icon: 'check', tone: 'green' },
-  weekly: { label: 'สรุปสัปดาห์', icon: 'analysis', tone: 'blue' },
-  invite: { label: 'ทีม', icon: 'team', tone: 'violet' },
+  credit: { label: t('เครดิต|title'), icon: 'card', tone: 'amber' },
+  handoff: { label: t('ขอคุยกับคน'), icon: 'phone', tone: 'red' },
+  campaign: { label: t('แคมเปญ'), icon: 'check', tone: 'green' },
+  weekly: { label: t('สรุปสัปดาห์'), icon: 'analysis', tone: 'blue' },
+  invite: { label: t('ทีม'), icon: 'team', tone: 'violet' },
 }
 
 /** Mockup: ตู้จดหมาย แต่ละเรื่องเป็นซอง กดแล้วเปิดอ่านในหน้านี้ */
@@ -38,25 +39,25 @@ export function Notifications() {
   const keepMode = (href: string) => (mode === 'chat' && href === '/members.html' ? `${href}?mode=chat` : href)
 
   return (
-    <AppShell page="การแจ้งเตือน" mode={mode} width="fluid">
+    <AppShell page={t('การแจ้งเตือน')} mode={mode} width="fluid">
       <p className="row muted">
-        การแจ้งเตือน <span className="tag">ข้อมูลจำลอง</span>
+        {t('การแจ้งเตือน')} <span className="tag">{t('ข้อมูลจำลอง')}</span>
       </p>
       <div className="page-head">
-        <h1>การแจ้งเตือน</h1>
-        <p className="muted">กดที่ซองเพื่อเปิดอ่าน</p>
+        <h1>{t('การแจ้งเตือน')}</h1>
+        <p className="muted">{t('กดที่ซองเพื่อเปิดอ่าน')}</p>
       </div>
 
       <div className="calls-container">
         <div className="post-office">
-          <section className="post-side" aria-label="สรุปการแจ้งเตือน">
+          <section className="post-side" aria-label={t('สรุปการแจ้งเตือน')}>
             <div className="post-count" role="status">
               {unread ? (
                 <>
-                  <strong>{unread}</strong> เรื่องที่ยังไม่ได้อ่าน
+                  <strong>{unread}</strong> {t('เรื่องที่ยังไม่ได้อ่าน')}
                 </>
               ) : (
-                <b>อ่านครบทุกเรื่องแล้ว</b>
+                <b>{t('อ่านครบทุกเรื่องแล้ว')}</b>
               )}
             </div>
             <PostBox unread={unread} />
@@ -66,10 +67,10 @@ export function Notifications() {
             <div className="post-tools">
               <div className="segmented">
                 <ChoiceGroup
-                  label="แสดง"
+                  label={t('แสดง')}
                   options={[
-                    { id: 'all', label: `ทั้งหมด ${notices.length}` },
-                    { id: 'unread', label: `ยังไม่อ่าน ${unread}` },
+                    { id: 'all', label: t`ทั้งหมด ${notices.length}` },
+                    { id: 'unread', label: t`ยังไม่อ่าน ${unread}` },
                   ]}
                   value={filter}
                   onChange={(id) => {
@@ -79,14 +80,14 @@ export function Notifications() {
                 />
               </div>
               <button type="button" className="button" disabled={!unread} onClick={() => setRead([...new Set([...read, ...notices.map(({ id }) => id)])])}>
-                อ่านแล้วทั้งหมด
+                {t('อ่านแล้วทั้งหมด')}
               </button>
             </div>
 
             {!shown.length && (
               <div className="post-empty">
                 <NavIcon name="smile" />
-                <p>{notices.length ? 'ไม่มีเรื่องที่ค้างอ่าน' : 'ยังไม่มีการแจ้งเตือน'}</p>
+                <p>{notices.length ? t('ไม่มีเรื่องที่ค้างอ่าน') : t('ยังไม่มีการแจ้งเตือน')}</p>
               </div>
             )}
 
@@ -120,8 +121,8 @@ export function Notifications() {
                             <span className="envelope-text">
                               <span className="envelope-kind">
                                 {stamp.label}
-                                {notice.clock && ` · ${notice.clock} น.`}
-                                {isNew && <b>ใหม่</b>}
+                                {notice.clock && t` · ${notice.clock} น.`}
+                                {isNew && <b>{t('ใหม่')}</b>}
                               </span>
                               <strong>{notice.title}</strong>
                               <span>{notice.detail}</span>
@@ -150,8 +151,8 @@ export function Notifications() {
             ))}
 
             <p className="post-settings">
-              {muted.length > 0 && <>ปิดเตือนในระบบไว้: {muted.join(', ')} · </>}
-              <a href={mode === 'chat' ? '/profile.html?mode=chat#alerts' : '/profile.html#alerts'}>เลือกเรื่องที่อยากให้เตือน</a>
+              {muted.length > 0 && <>{t`ปิดเตือนในระบบไว้: ${muted.join(', ')} ·`} </>}
+              <a href={mode === 'chat' ? '/profile.html?mode=chat#alerts' : '/profile.html#alerts'}>{t('เลือกเรื่องที่อยากให้เตือน')}</a>
             </p>
           </div>
         </div>

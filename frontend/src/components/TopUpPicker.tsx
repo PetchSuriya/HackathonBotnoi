@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { BALANCE, OFFERS } from '../data/billing'
 import type { Offer } from '../data/billing'
+import { t } from '../i18n'
 
 // จำนวนเหรียญในภาพ เรียงตามยอดเติมเงิน ใช้บอกมากน้อยเท่านั้น
 const COINS = [1, 2, 4, 7]
@@ -16,7 +17,7 @@ export function TopUpPicker({ value, onChange, onPay }: TopUpPickerProps) {
   const credits = value.credits ?? 0
   return (
     <>
-      <div className="coin-cards" role="group" aria-label="ยอดเติมเงิน">
+      <div className="coin-cards" role="group" aria-label={t('ยอดเติมเงิน')}>
         {OFFERS.topup.map((offer, index) => (
           <button key={offer.id} type="button" aria-pressed={offer.id === value.id} onClick={() => onChange(offer)}>
             <span className="coin-pile" aria-hidden="true">
@@ -25,27 +26,27 @@ export function TopUpPicker({ value, onChange, onPay }: TopUpPickerProps) {
               ))}
             </span>
             <strong>{offer.price}</strong>
-            <span>{offer.credits?.toLocaleString()} เครดิต</span>
+            <span>{t`${offer.credits?.toLocaleString()} เครดิต`}</span>
           </button>
         ))}
       </div>
       <div className="pay-bar">
         <dl>
           <div>
-            <dt>มีอยู่</dt>
+            <dt>{t('มีอยู่')}</dt>
             <dd>{BALANCE.total.toLocaleString()}</dd>
           </div>
           <div>
-            <dt>เติมเพิ่ม</dt>
+            <dt>{t('เติมเพิ่ม')}</dt>
             <dd>+{credits.toLocaleString()}</dd>
           </div>
           <div>
-            <dt>รวมเป็น</dt>
-            <dd>{(BALANCE.total + credits).toLocaleString()} เครดิต</dd>
+            <dt>{t('รวมเป็น')}</dt>
+            <dd>{t`${(BALANCE.total + credits).toLocaleString()} เครดิต`}</dd>
           </div>
         </dl>
         <button type="button" className="button primary steady" onClick={onPay}>
-          ไปชำระเงิน {value.price}
+          {t`ไปชำระเงิน ${value.price}`}
         </button>
       </div>
     </>

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { MAX_PHOTO_MB, PHOTO_TYPES, readPhoto } from '../data/photo'
+import { t } from '../i18n'
 
 interface PhotoPickerProps {
   /** รูปที่ใช้อยู่ ว่างคือใช้ตัวอักษร */
@@ -25,7 +26,7 @@ export function PhotoPicker({ photo, onChange }: PhotoPickerProps) {
 
   return (
     <div className="photo-picker" role="group" aria-labelledby="photo-label">
-      <p id="photo-label">รูปโปรไฟล์</p>
+      <p id="photo-label">{t('รูปโปรไฟล์')}</p>
       <div className="row">
         <label className="button">
           <input
@@ -40,7 +41,7 @@ export function PhotoPicker({ photo, onChange }: PhotoPickerProps) {
               event.target.value = ''
             }}
           />
-          {reading ? 'กำลังเปิดรูป…' : photo ? 'เปลี่ยนรูป' : 'เลือกรูป'}
+          {reading ? t('กำลังเปิดรูป…') : photo ? t('เปลี่ยนรูป') : t('เลือกรูป')}
         </label>
         {photo && (
           <button
@@ -53,12 +54,12 @@ export function PhotoPicker({ photo, onChange }: PhotoPickerProps) {
               input.current?.focus()
             }}
           >
-            ลบรูป ใช้ตัวอักษรแทน
+            {t('ลบรูป ใช้ตัวอักษรแทน')}
           </button>
         )}
       </div>
       <p id="photo-hint" className="muted">
-        JPG, PNG หรือ WebP ไม่เกิน {MAX_PHOTO_MB} MB ระบบตัดเป็นวงกลมให้
+        {t`JPG, PNG หรือ WebP ไม่เกิน ${MAX_PHOTO_MB} MB ระบบตัดเป็นวงกลมให้`}
       </p>
       <p id="photo-error" className="field-error" role="alert">
         {error}

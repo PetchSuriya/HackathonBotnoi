@@ -6,10 +6,11 @@ import { CallPlayer } from './CallPlayer'
 import { Highlight } from './Highlight'
 import { NavIcon } from './Icons'
 import { ResultLabel } from './ResultLabel'
+import { t } from '../i18n'
 
 const ANALYSIS_MESSAGE = {
-  waiting: 'กำลังรอวิเคราะห์สายนี้ ผลจะแสดงเมื่อเสร็จ ระหว่างนี้อ่านบทสนทนาได้',
-  failed: 'วิเคราะห์สายนี้ไม่สำเร็จ แต่ยังอ่านบทสนทนาได้',
+  waiting: t('กำลังรอวิเคราะห์สายนี้ ผลจะแสดงเมื่อเสร็จ ระหว่างนี้อ่านบทสนทนาได้'),
+  failed: t('วิเคราะห์สายนี้ไม่สำเร็จ แต่ยังอ่านบทสนทนาได้'),
 }
 
 interface CallPanelProps {
@@ -62,7 +63,7 @@ export function CallPanel({ call, query, onPrevious, onNext, headingRef }: CallP
   }
 
   return (
-    <aside className="call-panel" aria-label="รายละเอียดสาย">
+    <aside className="call-panel" aria-label={t('รายละเอียดสาย')}>
       <div className="call-stage">
         <div className="call-head">
           <div>
@@ -75,10 +76,10 @@ export function CallPanel({ call, query, onPrevious, onNext, headingRef }: CallP
           </div>
           <ResultLabel result={call.result} />
           <div className="call-nav">
-            <button type="button" aria-label="สายก่อนหน้าในรายการ" disabled={!onPrevious} onClick={onPrevious}>
+            <button type="button" aria-label={t('สายก่อนหน้าในรายการ')} disabled={!onPrevious} onClick={onPrevious}>
               <NavIcon name="up" />
             </button>
-            <button type="button" aria-label="สายถัดไปในรายการ" disabled={!onNext} onClick={onNext}>
+            <button type="button" aria-label={t('สายถัดไปในรายการ')} disabled={!onNext} onClick={onNext}>
               <NavIcon name="down" />
             </button>
           </div>
@@ -98,10 +99,10 @@ export function CallPanel({ call, query, onPrevious, onNext, headingRef }: CallP
 
       <div key={call.id} className="call-body">
         <section aria-labelledby="call-lines-title">
-          <h3 id="call-lines-title">บทสนทนา</h3>
-          <ol ref={list} className="call-lines" tabIndex={0} aria-label="บทสนทนา กดข้อความเพื่อไปยังช่วงนั้น">
+          <h3 id="call-lines-title">{t('บทสนทนา')}</h3>
+          <ol ref={list} className="call-lines" tabIndex={0} aria-label={t('บทสนทนา กดข้อความเพื่อไปยังช่วงนั้น')}>
             {lines.map((line, i) => (
-              <li key={i} className={line.speaker === 'ลูกค้า' ? 'mine' : undefined} aria-current={i === activeLine || undefined}>
+              <li key={i} className={line.speaker === t('ลูกค้า') ? 'mine' : undefined} aria-current={i === activeLine || undefined}>
                 <span className="muted">{line.speaker}</span>
                 <button type="button" onClick={() => setPosition(Math.ceil((i / lines.length) * call.seconds) || 1)}>
                   <Highlight text={line.text} query={query} />
@@ -112,7 +113,7 @@ export function CallPanel({ call, query, onPrevious, onNext, headingRef }: CallP
         </section>
 
         <section className="call-notes" aria-labelledby="call-notes-title">
-          <h3 id="call-notes-title">สิ่งที่ Agent สกัดได้</h3>
+          <h3 id="call-notes-title">{t('สิ่งที่ Agent สกัดได้')}</h3>
           {call.analysis === 'done' ? (
             <>
               <p className="summary-text">{summary}</p>

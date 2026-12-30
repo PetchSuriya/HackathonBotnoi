@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { BUILD_QUESTIONS, IDEAS } from '../data/chatbots'
 import { RobotFigure } from './MiniRobot'
+import { t } from '../i18n'
 
 interface BotBuilderProps {
   /** สิ่งที่ผู้ใช้ตอบแล้ว ข้อแรกคือเรื่องที่อยากให้ช่วย ตามด้วยคำตอบของ BUILD_QUESTIONS */
@@ -11,7 +12,7 @@ interface BotBuilderProps {
   onCreate: () => void
 }
 
-const OPENING = 'สวัสดีครับ อยากได้แชทบอทไว้ช่วยเรื่องอะไร เล่าให้ฟังหน่อย'
+const OPENING = t('สวัสดีครับ อยากได้แชทบอทไว้ช่วยเรื่องอะไร เล่าให้ฟังหน่อย')
 
 /** คุยกับน้องบอทเพื่อสร้างแชทบอท คำถามกำหนดไว้ล่วงหน้า ยังไม่ได้ใช้ AI จริง */
 export function BotBuilder({ answers, existingNames, onChange, onCreate }: BotBuilderProps) {
@@ -44,10 +45,10 @@ export function BotBuilder({ answers, existingNames, onChange, onCreate }: BotBu
     const value = text.trim()
     const problem = !value
       ? isNaming
-        ? 'กรุณาตั้งชื่อบอท'
-        : 'เล่าสั้น ๆ ก่อนว่าอยากให้ช่วยเรื่องอะไร'
+        ? t('กรุณาตั้งชื่อบอท')
+        : t('เล่าสั้น ๆ ก่อนว่าอยากให้ช่วยเรื่องอะไร')
       : isNaming && existingNames.includes(value)
-        ? 'มีบอทชื่อนี้แล้ว ลองใช้ชื่ออื่น'
+        ? t('มีบอทชื่อนี้แล้ว ลองใช้ชื่ออื่น')
         : ''
     if (!problem) return answer(value)
     setError(problem)
@@ -61,9 +62,9 @@ export function BotBuilder({ answers, existingNames, onChange, onCreate }: BotBu
           <RobotFigure />
         </div>
         <div>
-          <h2 id="builder-heading">สร้างบอทด้วยการคุย</h2>
-          <p>ตอบ {steps.length} คำถาม ได้บอทหนึ่งตัว</p>
-          <div className="builder-steps" role="img" aria-label={`ตอบแล้ว ${step} จาก ${steps.length} ข้อ`}>
+          <h2 id="builder-heading">{t('สร้างบอทด้วยการคุย')}</h2>
+          <p>{t`ตอบ ${steps.length} คำถาม ได้บอทหนึ่งตัว`}</p>
+          <div className="builder-steps" role="img" aria-label={t`ตอบแล้ว ${step} จาก ${steps.length} ข้อ`}>
             {steps.map((item, index) => (
               <i key={item.text} className={index < step ? 'done' : undefined} />
             ))}
@@ -71,25 +72,25 @@ export function BotBuilder({ answers, existingNames, onChange, onCreate }: BotBu
         </div>
       </div>
 
-      <ul ref={log} className="builder-log" role="log" aria-label="บทสนทนา" tabIndex={0}>
+      <ul ref={log} className="builder-log" role="log" aria-label={t('บทสนทนา')} tabIndex={0}>
         {steps.slice(0, step + 1).map((item, index) => [
           <li key={item.text}>
-            <span className="visually-hidden">น้องบอท: </span>
+            <span className="visually-hidden">{t('น้องบอท:')} </span>
             {item.text}
           </li>,
           index < step && (
             <li key={`answer-${index}`} className="mine">
-              <span className="visually-hidden">คุณ: </span>
+              <span className="visually-hidden">{t('คุณ:')} </span>
               {answers[index]}
             </li>
           ),
         ])}
-        {!question && <li>เรียบร้อยครับ ดูตัวอย่างในโทรศัพท์ได้เลย ถ้าชอบก็กดสร้าง</li>}
+        {!question && <li>{t('เรียบร้อยครับ ดูตัวอย่างในโทรศัพท์ได้เลย ถ้าชอบก็กดสร้าง')}</li>}
       </ul>
 
       <div ref={reply} className="builder-reply">
         {step === 0 && (
-          <div className="builder-chips" role="group" aria-label="ตัวอย่างธุรกิจ">
+          <div className="builder-chips" role="group" aria-label={t('ตัวอย่างธุรกิจ')}>
             {IDEAS.map((idea) => (
               <button key={idea.label} type="button" onClick={() => answer(idea.text)}>
                 {idea.label}
@@ -110,10 +111,10 @@ export function BotBuilder({ answers, existingNames, onChange, onCreate }: BotBu
           <form className="build-form" noValidate onSubmit={submit}>
             <input
               type="text"
-              aria-label={isNaming ? 'ชื่อบอท' : 'เรื่องที่อยากให้บอทช่วย'}
+              aria-label={isNaming ? t('ชื่อบอท') : t('เรื่องที่อยากให้บอทช่วย')}
               aria-describedby="builder-error"
               aria-invalid={Boolean(error)}
-              placeholder={isNaming ? 'เช่น แชทร้านกาแฟ' : 'หรือพิมพ์เล่าเอง...'}
+              placeholder={isNaming ? t('เช่น แชทร้านกาแฟ') : t('หรือพิมพ์เล่าเอง...')}
               autoComplete="off"
               maxLength={isNaming ? 40 : 120}
               value={text}
@@ -123,13 +124,13 @@ export function BotBuilder({ answers, existingNames, onChange, onCreate }: BotBu
               }}
             />
             <button type="submit" className="button primary">
-              ส่ง
+              {t('ส่ง')}
             </button>
           </form>
         )}
         {!question && (
           <button type="button" className="button primary builder-create" onClick={onCreate}>
-            สร้าง “{answers.at(-1)}”
+            {t`สร้าง “${answers.at(-1)}”`}
           </button>
         )}
         <p id="builder-error" className="field-error" role="alert">
@@ -145,7 +146,7 @@ export function BotBuilder({ answers, existingNames, onChange, onCreate }: BotBu
               onChange(answers.slice(0, -1))
             }}
           >
-            ← แก้คำตอบก่อนหน้า
+            {t('← แก้คำตอบก่อนหน้า')}
           </button>
         )}
       </div>

@@ -7,6 +7,7 @@ import { loadTeam } from './members'
 import { ALERTS, loadProfile } from './profile'
 import type { AlertId } from './profile'
 import { STORE_EVENT, createStore } from './storage'
+import { LOCALE, t } from '../i18n'
 
 export type NoticeKind = AlertId | 'invite'
 
@@ -35,41 +36,41 @@ function getCallNotices(): Notice[] {
   const calls = getCalls(ALL, 8).filter((call) => toDay(call.time) <= TODAY)
   // สรุป 7 วันก่อนวันนี้ (จันทร์–อาทิตย์)
   const week = calls.filter((call) => toDay(call.time) < TODAY)
-  const succeeded = week.filter((call) => call.result === 'สำเร็จ').length
+  const succeeded = week.filter((call) => call.result === t('สำเร็จ')).length
   const seconds = week.reduce((total, call) => total + call.seconds, 0)
   callNotices = [
     ...calls
-      .filter((call) => call.result === 'ส่งต่อ')
+      .filter((call) => call.result === t('ส่งต่อ'))
       .slice(0, HANDOFFS_SHOWN)
       .map((call): Notice => ({
         id: `handoff-${call.id}`,
         kind: 'handoff',
         day: toDay(call.time),
         clock: formatClock(call.time),
-        title: `${call.customer}ขอคุยกับเจ้าหน้าที่`,
-        detail: `เรื่อง${call.topic}`,
+        title: t`${call.customer}ขอคุยกับเจ้าหน้าที่`,
+        detail: t`เรื่อง${call.topic}`,
         body: getCallDetail(call).summary,
         facts: [
-          ['เบอร์', call.phone],
-          ['Agent ที่รับสาย', call.agent],
-          ['คุยไปแล้ว', `${formatDuration(call.seconds)} นาที`],
+          [t('เบอร์'), call.phone],
+          [t('Agent ที่รับสาย'), call.agent],
+          [t('คุยไปแล้ว'), t`${formatDuration(call.seconds)} นาที`],
         ],
-        link: { label: 'เปิดฟังสายนี้', href: `/analysis.html?days=28&call=${call.id}` },
+        link: { label: t('เปิดฟังสายนี้'), href: `/analysis.html?days=28&call=${call.id}` },
       })),
     {
       id: `weekly-${TODAY}`,
       kind: 'weekly',
       day: TODAY,
       clock: '08:00',
-      title: 'สรุปการโทรสัปดาห์ที่แล้ว',
-      detail: `โทร ${week.length.toLocaleString()} สาย สำเร็จ ${succeeded.toLocaleString()} สาย`,
-      body: 'ภาพรวมของทุก Agent ตั้งแต่วันจันทร์ถึงวันอาทิตย์ที่ผ่านมา',
+      title: t('สรุปการโทรสัปดาห์ที่แล้ว'),
+      detail: t`โทร ${week.length.toLocaleString()} สาย สำเร็จ ${succeeded.toLocaleString()} สาย`,
+      body: t('ภาพรวมของทุก Agent ตั้งแต่วันจันทร์ถึงวันอาทิตย์ที่ผ่านมา'),
       facts: [
-        ['ทั้งหมด', `${week.length.toLocaleString()} สาย`],
-        ['สำเร็จ', `${Math.round((succeeded / week.length) * 100)}%`],
-        ['เวลาคุยรวม', `${Math.round(seconds / 60).toLocaleString()} นาที`],
+        [t('ทั้งหมด'), t`${week.length.toLocaleString()} สาย`],
+        [t('สำเร็จ'), `${Math.round((succeeded / week.length) * 100)}%`],
+        [t('เวลาคุยรวม'), t`${Math.round(seconds / 60).toLocaleString()} นาที`],
       ],
-      link: { label: 'ดู Dashboard', href: '/dashboard.html' },
+      link: { label: t('ดู Dashboard'), href: '/dashboard.html' },
     },
   ]
   return callNotices
@@ -85,15 +86,15 @@ export function getNotices(): Notice[] {
       kind: 'credit',
       day: TODAY,
       clock: '20:00',
-      title: `เครดิตเหลือ ${BALANCE.total.toLocaleString()}`,
-      detail: `โทรได้อีกราว ${minutes} นาที`,
-      body: 'ถ้าเครดิตหมด Agent จะโทรออกและรับสายต่อไม่ได้ เติมไว้ก่อนจะได้ไม่สะดุด',
+      title: t`เครดิตเหลือ ${BALANCE.total.toLocaleString()}`,
+      detail: t`โทรได้อีกราว ${minutes} นาที`,
+      body: t('ถ้าเครดิตหมด Agent จะโทรออกและรับสายต่อไม่ได้ เติมไว้ก่อนจะได้ไม่สะดุด'),
       facts: [
-        ['เครดิตที่เหลือ', BALANCE.total.toLocaleString()],
-        ['โทรได้อีกราว', `${minutes} นาที`],
-        ['คิดเป็น', `${calls} สาย`],
+        [t('เครดิตที่เหลือ'), BALANCE.total.toLocaleString()],
+        [t('โทรได้อีกราว'), t`${minutes} นาที`],
+        [t('คิดเป็น'), t`${calls} สาย`],
       ],
-      link: { label: 'เติมเครดิต', href: '/billing.html' },
+      link: { label: t('เติมเครดิต'), href: '/billing.html' },
     },
     ...getCallNotices(),
     ...loadCampaigns()
@@ -103,31 +104,31 @@ export function getNotices(): Notice[] {
         kind: 'campaign',
         day: campaign.start === 'date' && campaign.date ? campaign.date : TODAY,
         clock: '',
-        title: 'แคมเปญโทรครบแล้ว',
+        title: t('แคมเปญโทรครบแล้ว'),
         detail: campaignName(campaign),
-        body: `“${campaignName(campaign)}” โทรครบทุกคนแล้ว มีคนรับสาย ${campaign.answered} จาก ${campaign.called} คน`,
+        body: t`“${campaignName(campaign)}” โทรครบทุกคนแล้ว มีคนรับสาย ${campaign.answered} จาก ${campaign.called} คน`,
         facts: [
-          ['โทรไป', `${campaign.called} คน`],
-          ['รับสาย', `${campaign.answered} คน`],
-          ['ไม่รับ', `${campaign.called - campaign.answered} คน`],
+          [t('โทรไป'), t`${campaign.called} คน`],
+          [t('รับสาย'), t`${campaign.answered} คน`],
+          [t('ไม่รับ'), t`${campaign.called - campaign.answered} คน`],
         ],
-        link: { label: 'ดูแคมเปญ', href: '/outbound.html#campaigns' },
+        link: { label: t('ดูแคมเปญ'), href: '/outbound.html#campaigns' },
       })),
     ...loadTeam()
-      .members.filter((member) => member.status === 'รอตอบรับ')
+      .members.filter((member) => member.status === t('รอตอบรับ'))
       .map(({ email, role, invited = TODAY }): Notice => ({
         id: `invite-${email}`,
         kind: 'invite',
         day: invited,
         clock: '',
-        title: 'คำเชิญยังไม่ถูกตอบรับ',
+        title: t('คำเชิญยังไม่ถูกตอบรับ'),
         detail: email,
-        body: 'คนที่เชิญไว้ยังไม่ได้กดตอบรับ ที่นั่งนี้ถูกจองไว้จนกว่าจะตอบรับหรือยกเลิกคำเชิญ',
+        body: t('คนที่เชิญไว้ยังไม่ได้กดตอบรับ ที่นั่งนี้ถูกจองไว้จนกว่าจะตอบรับหรือยกเลิกคำเชิญ'),
         facts: [
-          ['อีเมล', email],
-          ['บทบาท', role],
+          [t('อีเมล'), email],
+          [t('บทบาท'), role],
         ],
-        link: { label: 'ดูทีม', href: '/members.html' },
+        link: { label: t('ดูทีม'), href: '/members.html' },
       })),
   ]
   return notices
@@ -142,9 +143,9 @@ export const getMutedAlerts = () => {
 }
 
 export function formatNoticeDay(day: string) {
-  if (day === TODAY) return 'วันนี้'
-  if (day === yesterday) return 'เมื่อวาน'
-  return new Date(day).toLocaleDateString('th-TH', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' })
+  if (day === TODAY) return t('วันนี้')
+  if (day === yesterday) return t('เมื่อวาน')
+  return new Date(day).toLocaleDateString(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' })
 }
 
 /** id ของเรื่องที่อ่านแล้ว */

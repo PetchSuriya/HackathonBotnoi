@@ -6,6 +6,7 @@ import type { LiveCall, MetadataRow } from '../data/outbound'
 import { NavIcon } from './Icons'
 import { LiveCallScreen } from './LiveCallScreen'
 import { RobotFigure } from './MiniRobot'
+import { t } from '../i18n'
 
 const NO_ERRORS = { phone: '', agent: '', metadata: '' }
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '0']
@@ -54,8 +55,8 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
     event.preventDefault()
     if (blockedReason) return
     const found = {
-      phone: number ? '' : 'กรุณาใส่เบอร์ไทยให้ครบ เช่น 081 234 5678',
-      agent: agentName ? '' : 'ยังไม่มี Agent ที่เผยแพร่แล้ว',
+      phone: number ? '' : t('กรุณาใส่เบอร์ไทยให้ครบ เช่น 081 234 5678'),
+      agent: agentName ? '' : t('ยังไม่มี Agent ที่เผยแพร่แล้ว'),
       metadata: getMetadataError(rows),
     }
     setErrors(found)
@@ -67,7 +68,7 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
     <form className="dial-form" onSubmit={handleSubmit} noValidate>
       <div className="dial-setup">
         <fieldset className="dial-agents" disabled={Boolean(live && !live.result)}>
-          <legend>ให้ใครโทร</legend>
+          <legend>{t('ให้ใครโทร')}</legend>
           {agents.map((item) => (
             <label key={item.id} className={`dial-agent ${getAgentTone(item.id)}`}>
               <input type="radio" name="agent" className="visually-hidden" checked={item.name === agentName} onChange={() => setAgentName(item.name)} />
@@ -76,16 +77,16 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
               </span>
               <span>
                 <strong>{item.name}</strong>
-                <span className="muted">{item.description || 'ยังไม่มีคำอธิบาย'}</span>
+                <span className="muted">{item.description || t('ยังไม่มีคำอธิบาย')}</span>
               </span>
               <NavIcon name="check" />
             </label>
           ))}
           {!agents.length && (
             <p className="muted">
-              ต้องมี Agent ที่เผยแพร่แล้วก่อนจึงจะโทรได้{' '}
+              {t('ต้องมี Agent ที่เผยแพร่แล้วก่อนจึงจะโทรได้ ')}
               <a className="crumb" href="/agents.html">
-                ไปหน้า Agents →
+                {t('ไปหน้า Agents →')}
               </a>
             </p>
           )}
@@ -95,25 +96,25 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
         </p>
         {agent?.greeting && (
           <blockquote className="dial-greeting">
-            <span className="muted">ประโยคแรกที่ลูกค้าจะได้ยิน</span>
+            <span className="muted">{t('ประโยคแรกที่ลูกค้าจะได้ยิน')}</span>
             {agent.greeting}
           </blockquote>
         )}
 
         <fieldset className="metadata" aria-describedby="metadata-hint metadata-error">
           <legend>
-            บอกอะไรให้ Agent รู้ก่อนโทร <span className="muted">(ไม่บังคับ)</span>
+            {t('บอกอะไรให้ Agent รู้ก่อนโทร')} <span className="muted">{t('(ไม่บังคับ)')}</span>
           </legend>
           <p id="metadata-hint" className="muted field-hint">
-            เช่น ชื่อลูกค้า Agent จะได้เรียกถูก ส่วนเบอร์ผู้โทรระบบส่งให้เอง ({CALLER_KEY})
+            {t`เช่น ชื่อลูกค้า Agent จะได้เรียกถูก ส่วนเบอร์ผู้โทรระบบส่งให้เอง (${CALLER_KEY})`}
           </p>
           {rows.map((row, index) => (
             <div key={row.id} className="metadata-row">
               <input
                 ref={index === rows.length - 1 && !row.key ? newRow : undefined}
                 type="text"
-                aria-label={`key แถวที่ ${index + 1}`}
-                placeholder="ชื่อข้อมูล (key)"
+                aria-label={t`key แถวที่ ${index + 1}`}
+                placeholder={t('ชื่อข้อมูล (key)')}
                 autoCapitalize="none"
                 spellCheck={false}
                 value={row.key}
@@ -122,12 +123,12 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
               <input
                 ref={index === rows.length - 1 && row.key ? newRow : undefined}
                 type="text"
-                aria-label={`value แถวที่ ${index + 1}`}
-                placeholder={METADATA_HINTS.find((hint) => hint.key === row.key)?.example ?? 'ค่า (value)'}
+                aria-label={t`value แถวที่ ${index + 1}`}
+                placeholder={METADATA_HINTS.find((hint) => hint.key === row.key)?.example ?? t('ค่า (value)')}
                 value={row.value}
                 onChange={(event) => updateRow(row.id, { value: event.target.value })}
               />
-              <button type="button" className="side-toggle" aria-label={`ลบแถวที่ ${index + 1}`} onClick={() => changeRows(rows.filter((item) => item.id !== row.id))}>
+              <button type="button" className="side-toggle" aria-label={t`ลบแถวที่ ${index + 1}`} onClick={() => changeRows(rows.filter((item) => item.id !== row.id))}>
                 <NavIcon name="close" />
               </button>
             </div>
@@ -142,7 +143,7 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
               </button>
             ))}
             <button type="button" onClick={() => addRow('')}>
-              + อื่น ๆ
+              {t('+ อื่น ๆ')}
             </button>
           </div>
         </fieldset>
@@ -166,9 +167,9 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
             />
           ) : (
             <>
-              <p className="dial-from">{callerNumber ? `โทรจาก ${callerNumber}` : 'ยังไม่มีเบอร์โทรออก'}</p>
+              <p className="dial-from">{callerNumber ? t`โทรจาก ${callerNumber}` : t('ยังไม่มีเบอร์โทรออก')}</p>
               <label className="dial-number">
-                <span className="visually-hidden">เบอร์ปลายทาง</span>
+                <span className="visually-hidden">{t('เบอร์ปลายทาง')}</span>
                 <input
                   ref={phoneInput}
                   type="tel"
@@ -181,7 +182,7 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
                 />
               </label>
               <p id="phone-hint" className={number ? 'dial-hint ready' : 'dial-hint'}>
-                {number ? '✓ เบอร์ครบแล้ว' : errors.phone ? '' : 'พิมพ์หรือกดเบอร์ลูกค้า'}
+                {number ? t('✓ เบอร์ครบแล้ว') : errors.phone ? '' : t('พิมพ์หรือกดเบอร์ลูกค้า')}
               </p>
               <p id="phone-error" className="field-error" role="alert">
                 {errors.phone}
@@ -192,13 +193,13 @@ export function OutboundForm({ callerNumber, blockedReason, live, onCall, onHang
                     {key}
                   </button>
                 ))}
-                <button type="button" aria-label="ลบตัวสุดท้าย" disabled={!phone} onClick={() => changePhone(phone.slice(0, -1))}>
+                <button type="button" aria-label={t('ลบตัวสุดท้าย')} disabled={!phone} onClick={() => changePhone(phone.slice(0, -1))}>
                   ⌫
                 </button>
               </div>
               <button type="submit" className="button primary dial-call" disabled={Boolean(blockedReason)} aria-describedby="call-blocked">
                 <NavIcon name="phone" />
-                เริ่มโทร
+                {t('เริ่มโทร')}
               </button>
               <p id="call-blocked" className="blocked-reason">
                 {blockedReason}

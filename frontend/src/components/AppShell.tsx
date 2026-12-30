@@ -4,6 +4,7 @@ import { NavIcon } from './Icons'
 import { Sidebar } from './Sidebar'
 import type { Mode, PageName } from './Sidebar'
 import { Logo } from './Logo'
+import { t } from '../i18n'
 
 interface AppShellProps {
   mode?: Mode
@@ -35,7 +36,7 @@ export function AppShell({ mode = 'voice', page, width, children }: AppShellProp
         page={page}
         open={menuOpen}
         onClose={closeMenu}
-        onNotice={(feature) => setNotice(`${feature}ยังไม่เปิดใช้งานในตัวอย่างนี้`)}
+        onNotice={(feature) => setNotice(t`${feature}ยังไม่เปิดใช้งานในตัวอย่างนี้`)}
       />
 
       <div className="dashboard-body" inert={menuOpen}>
@@ -44,7 +45,7 @@ export function AppShell({ mode = 'voice', page, width, children }: AppShellProp
             ref={menuButton}
             type="button"
             className="side-toggle"
-            aria-label="เปิดเมนู"
+            aria-label={t('เปิดเมนู')}
             aria-expanded={menuOpen}
             aria-controls="sidebar"
             onClick={() => setMenuOpen(true)}
@@ -61,7 +62,7 @@ export function AppShell({ mode = 'voice', page, width, children }: AppShellProp
         {notice}
         {notice && (
           <button type="button" className="text-button" onClick={() => setNotice('')}>
-            ปิด
+            {t('ปิด')}
           </button>
         )}
       </p>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AUTH_TYPES, METHODS } from '../data/tools'
 import type { AuthType, HeaderRow, ToolErrors, ToolValues } from '../data/tools'
 import { NavIcon } from './Icons'
+import { t } from '../i18n'
 
 interface HttpFieldsProps {
   values: ToolValues
@@ -20,7 +21,7 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
 
   return (
     <>
-      <h3>การเรียก API</h3>
+      <h3>{t('การเรียก API')}</h3>
       <div className="endpoint">
         <label className="field">
           Method
@@ -47,7 +48,7 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
       </p>
 
       <label className="field">
-        การยืนยันตัวตน (Auth)
+        {t('การยืนยันตัวตน (Auth)')}
         <select
           value={auth.type}
           onChange={(event) => {
@@ -67,7 +68,7 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
           <div className="field-pair">
             {auth.type === 'apiKey' && (
               <label className="field">
-                ชื่อ header
+                {t('ชื่อ header')}
                 <input
                   type="text"
                   autoCapitalize="none"
@@ -81,7 +82,7 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
             )}
             {auth.type === 'basic' && (
               <label className="field">
-                ชื่อผู้ใช้
+                {t('ชื่อผู้ใช้')}
                 <input
                   type="text"
                   autoComplete="off"
@@ -99,7 +100,7 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
               <input
                 type="password"
                 autoComplete="new-password"
-                placeholder={auth.hasSecret ? 'ตั้งไว้แล้ว เว้นว่างถ้าไม่เปลี่ยน' : ''}
+                placeholder={auth.hasSecret ? t('ตั้งไว้แล้ว เว้นว่างถ้าไม่เปลี่ยน') : ''}
                 value={secret}
                 aria-invalid={Boolean(errors.secret)}
                 aria-describedby="tool-auth-error"
@@ -114,19 +115,19 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
       )}
 
       <details className="more-settings" open={moreOpen || Boolean(errors.headers || errors.timeout)} onToggle={(event) => setMoreOpen(event.currentTarget.open)}>
-        <summary>ตั้งค่าเพิ่ม: Headers และเวลารอ</summary>
+        <summary>{t('ตั้งค่าเพิ่ม: Headers และเวลารอ')}</summary>
         <fieldset className="metadata" aria-describedby="tool-headers-hint tool-headers-error">
           <legend>Headers</legend>
           <p id="tool-headers-hint" className="muted field-hint">
-            ส่งไปทุกครั้งที่เรียก ทุกคนที่แก้ Tool นี้ได้จะเห็นค่า ถ้าเป็นรหัสลับให้ใส่ที่การยืนยันตัวตน
+            {t('ส่งไปทุกครั้งที่เรียก ทุกคนที่แก้ Tool นี้ได้จะเห็นค่า ถ้าเป็นรหัสลับให้ใส่ที่การยืนยันตัวตน')}
           </p>
           {headers.map((row, index) => (
             <div key={row.id} className="metadata-row">
               <input
                 type="text"
-                aria-label={`ชื่อ header ที่ ${index + 1}`}
+                aria-label={t`ชื่อ header ที่ ${index + 1}`}
                 aria-invalid={Boolean(errors.headers)}
-                placeholder="ชื่อ"
+                placeholder={t('ชื่อ')}
                 autoCapitalize="none"
                 spellCheck={false}
                 value={row.name}
@@ -134,15 +135,15 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
               />
               <input
                 type="text"
-                aria-label={`ค่า header ที่ ${index + 1}`}
-                placeholder="ค่า"
+                aria-label={t`ค่า header ที่ ${index + 1}`}
+                placeholder={t('ค่า')}
                 value={row.value}
                 onChange={(event) => updateHeader(row.id, { value: event.target.value })}
               />
               <button
                 type="button"
                 className="side-toggle"
-                aria-label={`ลบ header ที่ ${index + 1}`}
+                aria-label={t`ลบ header ที่ ${index + 1}`}
                 onClick={() => onChange({ headers: headers.filter((item) => item.id !== row.id) })}
               >
                 <NavIcon name="close" />
@@ -153,12 +154,12 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
             {errors.headers}
           </p>
           <button type="button" className="text-button" onClick={() => onChange({ headers: [...headers, { id: crypto.randomUUID(), name: '', value: '' }] })}>
-            + เพิ่ม header
+            {t('+ เพิ่ม header')}
           </button>
         </fieldset>
 
         <label className="field timeout">
-          รอคำตอบไม่เกิน (วินาที)
+          {t('รอคำตอบไม่เกิน (วินาที)')}
           <input
             type="text"
             inputMode="numeric"
@@ -169,7 +170,7 @@ export function HttpFields({ values, secret, errors, onChange, onSecretChange }:
           />
         </label>
         <p id="tool-timeout-hint" className="muted field-hint">
-          ลูกค้าต้องรอในสายระหว่างนี้
+          {t('ลูกค้าต้องรอในสายระหว่างนี้')}
         </p>
         <p id="tool-timeout-error" className="field-error" role="alert">
           {errors.timeout}

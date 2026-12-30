@@ -4,6 +4,7 @@ import type { KnowledgeSet } from '../data/knowledge'
 import { NavIcon } from './Icons'
 import { RobotFigure } from './MiniRobot'
 import { useLookAtPointer } from './motion'
+import { t } from '../i18n'
 
 type Spot = [x: number, y: number]
 
@@ -48,21 +49,21 @@ export function KnowledgeBrain({ sets, selected, fed, busy, rejected, onSelect, 
   const spots = around ? Array.from({ length: count }, (_, index) => getSpot(index, count)) : []
   const place = (index: number) => (around ? { left: `${spots[index][0]}%`, top: `${spots[index][1]}%` } : undefined)
 
-  const ready = selected.files.filter((file) => file.status === 'พร้อมใช้').length
+  const ready = selected.files.filter((file) => file.status === t('พร้อมใช้')).length
   const says = over
-    ? `อ้าม… ใส่ใน “${selected.name}” นะ`
+    ? t`อ้าม… ใส่ใน “${selected.name}” นะ`
     : rejected
-      ? 'บางไฟล์อ่านไม่ได้ ดูเหตุผลด้านล่างนะ'
+      ? t('บางไฟล์อ่านไม่ได้ ดูเหตุผลด้านล่างนะ')
       : busy
-        ? 'ขอบคุณค่ะ กำลังอ่านอยู่'
+        ? t('ขอบคุณค่ะ กำลังอ่านอยู่')
         : !selected.files.length
-          ? `“${selected.name}” ยังว่างอยู่ ป้อนไฟล์ให้หน่อย`
-          : `จำ “${selected.name}” ได้ ${ready} จาก ${selected.files.length} ไฟล์`
+          ? t`“${selected.name}” ยังว่างอยู่ ป้อนไฟล์ให้หน่อย`
+          : t`จำ “${selected.name}” ได้ ${ready} จาก ${selected.files.length} ไฟล์`
 
   return (
     <section
       className={`brain ${around ? 'around' : ''} ${over ? 'over' : ''}`}
-      aria-label="ชุดความรู้ทั้งหมด"
+      aria-label={t('ชุดความรู้ทั้งหมด')}
       onDragOver={(event) => {
         event.preventDefault()
         setOver(true)
@@ -125,12 +126,12 @@ export function KnowledgeBrain({ sets, selected, fed, busy, rejected, onSelect, 
             }}
           />
           <NavIcon name="up" />
-          ป้อนไฟล์
+          {t('ป้อนไฟล์')}
         </label>
         <p className="brain-hint">
-          หรือลากไฟล์มาวางที่หุ่น
+          {t('หรือลากไฟล์มาวางที่หุ่น')}
           <br />
-          {FILE_TYPES_LABEL} ไฟล์ละไม่เกิน 10 MB
+          {t`${FILE_TYPES_LABEL} ไฟล์ละไม่เกิน 10 MB`}
         </p>
       </div>
 
@@ -140,12 +141,12 @@ export function KnowledgeBrain({ sets, selected, fed, busy, rejected, onSelect, 
             <button type="button" className={`thought ${getTone(set.id)}`} aria-pressed={set === selected} onClick={() => onSelect(set.id)}>
               <strong>{set.name}</strong>
               <span>
-                {set.files.length ? `${set.files.length} ไฟล์` : 'ยังไม่มีไฟล์'}
-                {!set.agents.length && ' · ยังไม่มี Agent ใช้'}
+                {set.files.length ? t`${set.files.length} ไฟล์` : t('ยังไม่มีไฟล์')}
+                {!set.agents.length && t(' · ยังไม่มี Agent ใช้')}
               </span>
               <span className="thought-dots" aria-hidden="true">
                 {set.files.slice(0, 8).map((file) => (
-                  <i key={file.id} className={file.status === 'พร้อมใช้' ? undefined : 'reading'} />
+                  <i key={file.id} className={file.status === t('พร้อมใช้') ? undefined : 'reading'} />
                 ))}
               </span>
             </button>

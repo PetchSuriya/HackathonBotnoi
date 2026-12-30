@@ -13,9 +13,10 @@ import type { KnowledgeFile, KnowledgeSet } from '../data/knowledge'
 import { loadAgents } from '../data/agents'
 import { loadChatAgents } from '../data/chatbots'
 import { useReloadOnReturn } from '../data/storage'
+import { t } from '../i18n'
 
 const PROCESSING_TIME = 3000
-const isPending = (file: KnowledgeFile) => file.status === 'กำลังประมวลผล' && file.id !== DEMO_PROCESSING_FILE
+const isPending = (file: KnowledgeFile) => file.status === t('กำลังประมวลผล') && file.id !== DEMO_PROCESSING_FILE
 
 /** Mockup: ไฟล์ไม่ได้ถูกอัปโหลดหรืออ่านเนื้อหา ใช้แค่ชื่อกับขนาด และจำไว้จนกว่าจะปิดแท็บ */
 export function Knowledge() {
@@ -30,7 +31,7 @@ export function Knowledge() {
 
   const selected = sets.find((set) => set.id === selectedId) ?? sets[0]
   const usage = getUsage(sets)
-  const readyCount = selected.files.filter((file) => file.status === 'พร้อมใช้').length
+  const readyCount = selected.files.filter((file) => file.status === t('พร้อมใช้')).length
 
   useReloadOnReturn()
 
@@ -45,7 +46,7 @@ export function Knowledge() {
     const timer = setTimeout(() => {
       const next = sets.map((set) => ({
         ...set,
-        files: set.files.map((file): KnowledgeFile => (isPending(file) ? { ...file, status: 'พร้อมใช้' } : file)),
+        files: set.files.map((file): KnowledgeFile => (isPending(file) ? { ...file, status: t('พร้อมใช้') } : file)),
       }))
       setSets(next)
       saveSets(next)
@@ -69,7 +70,7 @@ export function Knowledge() {
     const result = checkFiles(files, selected.files.map((file) => file.name), usage)
     setErrors(result.errors)
     if (!result.accepted.length) return
-    const added = result.accepted.map(({ name, size }): KnowledgeFile => ({ id: crypto.randomUUID(), name, size, status: 'กำลังประมวลผล' }))
+    const added = result.accepted.map(({ name, size }): KnowledgeFile => ({ id: crypto.randomUUID(), name, size, status: t('กำลังประมวลผล') }))
     updateSelected({ files: [...added, ...selected.files] })
     setFed({ turn: fed.turn + 1, names: added.map((file) => file.name) })
   }
@@ -79,15 +80,15 @@ export function Knowledge() {
       {(notify) => (
         <>
           <p className="row muted">
-            Knowledge <span className="tag">ข้อมูลจำลอง</span>
+            Knowledge <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="row between page-head">
             <div>
-              <h1>สมองของ Agent</h1>
-              <p className="muted">Agent จะตอบคำถามลูกค้าจากเอกสารในชุดที่ผูกไว้</p>
+              <h1>{t('สมองของ Agent')}</h1>
+              <p className="muted">{t('Agent จะตอบคำถามลูกค้าจากเอกสารในชุดที่ผูกไว้')}</p>
             </div>
             <button type="button" className="button primary" onClick={() => setDialog('create')}>
-              + สร้างชุดความรู้
+              {t('+ สร้างชุดความรู้')}
             </button>
           </div>
 
@@ -103,17 +104,17 @@ export function Knowledge() {
             />
 
             {/* key ใหม่ทำให้กล่องเลื่อนขึ้นมาใหม่ทุกครั้งที่เปลี่ยนชุด */}
-            <section key={selected.id} className={`memory ${getTone(selected.id)}`} aria-label="รายละเอียดชุดความรู้">
+            <section key={selected.id} className={`memory ${getTone(selected.id)}`} aria-label={t('รายละเอียดชุดความรู้')}>
               <div className="memory-files">
                 <h2 ref={panelHeading} tabIndex={-1}>
                   {selected.name}
                 </h2>
                 <p className="muted">
                   {!selected.files.length
-                    ? 'ยังไม่มีไฟล์ในชุดนี้ กด “ป้อนไฟล์” หรือลากไฟล์มาวางที่หุ่นด้านบน'
+                    ? t('ยังไม่มีไฟล์ในชุดนี้ กด “ป้อนไฟล์” หรือลากไฟล์มาวางที่หุ่นด้านบน')
                     : readyCount === selected.files.length
-                      ? `พร้อมใช้ครบ ${readyCount} ไฟล์`
-                      : `พร้อมใช้ ${readyCount} จาก ${selected.files.length} ไฟล์`}
+                      ? t`พร้อมใช้ครบ ${readyCount} ไฟล์`
+                      : t`พร้อมใช้ ${readyCount} จาก ${selected.files.length} ไฟล์`}
                 </p>
                 <div className="field-error" role="alert">
                   {errors.map((error) => (
@@ -124,7 +125,7 @@ export function Knowledge() {
               </div>
 
               <div className="memory-agents">
-                <h3>Agent ที่ใช้ชุดนี้</h3>
+                <h3>{t('Agent ที่ใช้ชุดนี้')}</h3>
                 {selected.agents.length ? (
                   <ul>
                     {selected.agents.map((agent) => (
@@ -133,10 +134,10 @@ export function Knowledge() {
                         <span>{agent}</span>
                         <button
                           type="button"
-                          aria-label={`เลิกผูกกับ ${agent}`}
+                          aria-label={t`เลิกผูกกับ ${agent}`}
                           onClick={() => {
                             updateSelected({ agents: selected.agents.filter((item) => item !== agent) })
-                            notify(`${agent} เลิกใช้ “${selected.name}” แล้ว`)
+                            notify(t`${agent} เลิกใช้ “${selected.name}” แล้ว`)
                             focusPanel()
                           }}
                         >
@@ -146,20 +147,20 @@ export function Knowledge() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="route-warning">ยังไม่มี Agent ใช้ เอกสารชุดนี้จึงยังไม่ถูกใช้ตอบคำถาม</p>
+                  <p className="route-warning">{t('ยังไม่มี Agent ใช้ เอกสารชุดนี้จึงยังไม่ถูกใช้ตอบคำถาม')}</p>
                 )}
                 <button type="button" className="button" onClick={() => setDialog('bind')}>
-                  {selected.agents.length ? 'เลือก Agent' : '+ ผูก Agent'}
+                  {selected.agents.length ? t('เลือก Agent') : t('+ ผูก Agent')}
                 </button>
-                <h3>พื้นที่รวมทุกชุด</h3>
+                <h3>{t('พื้นที่รวมทุกชุด')}</h3>
                 <div className="usages">
                   <UsageMeter
-                    label="พื้นที่"
+                    label={t('พื้นที่')}
                     value={usage.bytes}
                     max={MAX_STORAGE}
                     text={`${formatMegabytes(usage.bytes)} / ${formatMegabytes(MAX_STORAGE)} MB`}
                   />
-                  <UsageMeter label="ไฟล์" value={usage.count} max={MAX_FILES} text={`${usage.count} / ${MAX_FILES}`} />
+                  <UsageMeter label={t('ไฟล์')} value={usage.count} max={MAX_FILES} text={`${usage.count} / ${MAX_FILES}`} />
                 </div>
               </div>
             </section>
@@ -174,7 +175,7 @@ export function Knowledge() {
                 updateSets([...sets, { id, name, agents: [], files: [] }])
                 selectSet(id)
                 setDialog(null)
-                notify(`สร้างชุดความรู้ “${name}” แล้ว`)
+                notify(t`สร้างชุดความรู้ “${name}” แล้ว`)
                 focusPanel()
               }}
             />
@@ -182,30 +183,30 @@ export function Knowledge() {
           {dialog === 'bind' && (
             <BindAgentsDialog
               target={selected.name}
-              hint="Agent ที่เลือกจะใช้เอกสารในชุดนี้ตอบคำถาม"
+              hint={t('Agent ที่เลือกจะใช้เอกสารในชุดนี้ตอบคำถาม')}
               names={[...loadAgents(), ...loadChatAgents()].map((agent) => agent.name)}
               initial={selected.agents}
               onCancel={() => setDialog(null)}
               onSave={(agents) => {
                 updateSelected({ agents })
                 setDialog(null)
-                notify(`บันทึก Agent ที่ใช้ “${selected.name}” แล้ว`)
+                notify(t`บันทึก Agent ที่ใช้ “${selected.name}” แล้ว`)
               }}
             />
           )}
           {deleting && (
             <DeleteDialog
               name={deleting.name}
-              confirmLabel="ลบไฟล์"
+              confirmLabel={t('ลบไฟล์')}
               onCancel={() => setDeleting(null)}
               onConfirm={() => {
                 updateSelected({ files: selected.files.filter((file) => file.id !== deleting.id) })
                 setDeleting(null)
-                notify(`ลบ “${deleting.name}” แล้ว`)
+                notify(t`ลบ “${deleting.name}” แล้ว`)
                 focusPanel()
               }}
             >
-              {selected.agents.length > 0 && `${selected.agents.join(' และ ')} จะใช้ไฟล์นี้ตอบคำถามไม่ได้อีก`}
+              {selected.agents.length > 0 && t`${selected.agents.join(t(' และ '))} จะใช้ไฟล์นี้ตอบคำถามไม่ได้อีก`}
             </DeleteDialog>
           )}
         </>

@@ -1,5 +1,6 @@
 import { ALL } from '../data/dashboard'
 import { useSeen } from './motion'
+import { t } from '../i18n'
 
 interface AgentRankingProps {
   agents: { name: string; total: number; rate: number }[]
@@ -12,8 +13,8 @@ export function AgentRanking({ agents, selected, onSelect }: AgentRankingProps) 
   const { ref, seen } = useSeen<HTMLElement>(0.25)
   return (
     <section ref={ref} className={seen ? 'dash-card agent-ranking seen' : 'dash-card agent-ranking'}>
-      <h2>Agent ไหนทำได้ดี</h2>
-      <p className="muted">อัตราสำเร็จ กดเพื่อดูเฉพาะ Agent นั้น</p>
+      <h2>{t('Agent ไหนทำได้ดี')}</h2>
+      <p className="muted">{t('อัตราสำเร็จ กดเพื่อดูเฉพาะ Agent นั้น')}</p>
       <ul>
         {agents.map((agent) => (
           <li key={agent.name}>
@@ -29,14 +30,14 @@ export function AgentRanking({ agents, selected, onSelect }: AgentRankingProps) 
               <span className="agent-bar" aria-hidden="true">
                 <i style={{ width: `${agent.rate}%` }} />
               </span>
-              <span className="muted">{agent.total.toLocaleString()} สาย</span>
+              <span className="muted">{t`${agent.total.toLocaleString()} สาย`}</span>
             </button>
           </li>
         ))}
       </ul>
       {selected !== ALL && (
         <button type="button" className="text-button" onClick={() => onSelect(ALL)}>
-          ดูทุก Agent
+          {t('ดูทุก Agent')}
         </button>
       )}
     </section>

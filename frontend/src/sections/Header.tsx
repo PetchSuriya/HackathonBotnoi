@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { LINKS, NAV_ITEMS } from '../data/content'
-import { GlobeIcon } from '../components/Icons'
+import { LanguageButton } from '../components/LanguageButton'
 import { Logo } from '../components/Logo'
 import { ScrollProgress } from '../components/ScrollProgress'
 import { ThemeButton } from '../components/ThemeButton'
+import { t } from '../i18n'
 
 export function Header() {
-  // TODO: ต่อกับระบบแปลภาษา ตอนนี้เก็บค่าที่เลือกไว้เท่านั้น
-  const [language, setLanguage] = useState('TH')
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   return (
@@ -22,10 +21,10 @@ export function Header() {
           aria-controls="site-menu"
           onClick={() => setIsMenuOpen((open) => !open)}
         >
-          {isMenuOpen ? 'ปิด' : 'เมนู'}
+          {isMenuOpen ? t('ปิด') : t('เมนู')}
         </button>
         <div id="site-menu" className={isMenuOpen ? 'menu open' : 'menu'}>
-          <nav aria-label="เมนูหลัก">
+          <nav aria-label={t('เมนูหลัก')}>
             {NAV_ITEMS.map((item) => (
               <a key={item.href} href={item.href} onClick={() => setIsMenuOpen(false)}>
                 {item.label}
@@ -34,20 +33,10 @@ export function Header() {
           </nav>
           <div className="row">
             <ThemeButton />
-            <span className="language" title="เปลี่ยนภาษา">
-              <GlobeIcon />
-              <select
-                aria-label="ภาษาของเว็บไซต์"
-                value={language}
-                onChange={(event) => setLanguage(event.target.value)}
-              >
-                <option value="TH">ไทย</option>
-                <option value="EN">English</option>
-              </select>
-            </span>
-            <a href={LINKS.login}>เข้าสู่ระบบ</a>
+            <LanguageButton />
+            <a href={LINKS.login}>{t('เข้าสู่ระบบ')}</a>
             <a className="button primary" href={LINKS.startFree} onClick={() => setIsMenuOpen(false)}>
-              เริ่มใช้ฟรี
+              {t('เริ่มใช้ฟรี')}
             </a>
           </div>
         </div>

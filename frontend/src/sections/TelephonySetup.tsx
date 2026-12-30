@@ -7,6 +7,7 @@ import { getPublishedNames } from '../data/agents'
 import { useReloadOnReturn } from '../data/storage'
 import { FREE_NUMBERS, SETUP_OPTIONS, loadNumbers, saveNumbers } from '../data/telephony'
 import type { PhoneNumber, SetupId } from '../data/telephony'
+import { t } from '../i18n'
 
 /** Mockup: ยังไม่ได้เปิดเบอร์หรือเชื่อมต่อจริง เบอร์ที่แก้จะจำไว้จนกว่าจะปิดแท็บ */
 export function TelephonySetup() {
@@ -47,39 +48,38 @@ export function TelephonySetup() {
   }
 
   return (
-    <AppShell page="ช่องทาง" width="wide">
+    <AppShell page={t('ช่องทาง')} width="wide">
       {(notify) => (
         <>
           <p className="row muted">
             <span>
               <a className="crumb" href="/channels.html">
-                ช่องทาง
-              </a>{' '}
-              / เบอร์โทรศัพท์
+                {t('ช่องทาง')}
+              </a>{t(' / เบอร์โทรศัพท์')}
             </span>
-            <span className="tag">ข้อมูลจำลอง</span>
+            <span className="tag">{t('ข้อมูลจำลอง')}</span>
           </p>
           <div className="page-head">
-            <h1>เบอร์โทรศัพท์ของ Agent</h1>
+            <h1>{t('เบอร์โทรศัพท์ของ Agent')}</h1>
             <p className={callers ? 'muted' : 'blocked-reason'}>
-              ใช้อยู่ {numbers.length} เบอร์ · {callers ? `โทรออกได้ ${callers} เบอร์` : 'ยังไม่มีเบอร์ที่โทรออกได้ เปิด “ใช้โทรออก” อย่างน้อยหนึ่งเบอร์ก่อนใช้หน้าโทรออก'}
+              {t`ใช้อยู่ ${numbers.length} เบอร์ · ${callers ? t`โทรออกได้ ${callers} เบอร์` : t('ยังไม่มีเบอร์ที่โทรออกได้ เปิด “ใช้โทรออก” อย่างน้อยหนึ่งเบอร์ก่อนใช้หน้าโทรออก')}`}
             </p>
           </div>
 
-          <ul className="sims" aria-label="เบอร์ที่ใช้อยู่">
+          <ul className="sims" aria-label={t('เบอร์ที่ใช้อยู่')}>
             {numbers.map((item) => (
               <li key={item.number} ref={item.number === added ? newSim : undefined} tabIndex={item.number === added ? -1 : undefined}>
                 <SimCard number={item.number} agent={item.agent} outbound={item.outbound} cheer={item.number === added}>
                   <div className="sim-settings">
                     <label>
-                      <span>Agent ที่รับสาย</span>
+                      <span>{t('Agent ที่รับสาย')}</span>
                       <select
-                        aria-label={`Agent ที่รับสาย ${item.number}`}
+                        aria-label={t`Agent ที่รับสาย ${item.number}`}
                         value={item.agent}
                         onChange={(event) => {
                           const agent = event.target.value
                           updateNumbers(numbers.map((other) => (other === item ? { ...item, agent } : other)))
-                          notify(`${item.number} เปลี่ยนให้ ${agent} รับสายแล้ว`)
+                          notify(t`${item.number} เปลี่ยนให้ ${agent} รับสายแล้ว`)
                         }}
                       >
                         {agents.map((agent) => (
@@ -88,27 +88,27 @@ export function TelephonySetup() {
                       </select>
                     </label>
                     <Switch
-                      label="ใช้โทรออก"
-                      name={`ใช้ ${item.number} โทรออก`}
+                      label={t('ใช้โทรออก')}
+                      name={t`ใช้ ${item.number} โทรออก`}
                       checked={item.outbound}
                       onChange={(outbound) => {
                         updateNumbers(numbers.map((other) => (other === item ? { ...item, outbound } : other)))
-                        notify(`${outbound ? 'เปิด' : 'ปิด'}โทรออกของ ${item.number} แล้ว`)
+                        notify(outbound ? t`เปิดโทรออกของ ${item.number} แล้ว` : t`ปิดโทรออกของ ${item.number} แล้ว`)
                       }}
                     />
                   </div>
                 </SimCard>
               </li>
             ))}
-            {!numbers.length && <li className="sims-empty">ยังไม่มีเบอร์ เลือกเบอร์แรกด้านล่างได้เลย</li>}
+            {!numbers.length && <li className="sims-empty">{t('ยังไม่มีเบอร์ เลือกเบอร์แรกด้านล่างได้เลย')}</li>}
           </ul>
 
           <div className="calls-container">
             <section className="add-number" aria-labelledby="add-heading">
               <div className="add-ways">
-                <h2 id="add-heading">เพิ่มเบอร์</h2>
-                <p className="muted">ยังไม่มีค่าใช้จ่ายจนกว่าจะเริ่มโทร</p>
-                <div role="group" aria-label="วิธีเพิ่มเบอร์">
+                <h2 id="add-heading">{t('เพิ่มเบอร์')}</h2>
+                <p className="muted">{t('ยังไม่มีค่าใช้จ่ายจนกว่าจะเริ่มโทร')}</p>
+                <div role="group" aria-label={t('วิธีเพิ่มเบอร์')}>
                   {SETUP_OPTIONS.map((item) => (
                     <button key={item.id} type="button" aria-pressed={item.id === setup} onClick={() => chooseSetup(item.id)}>
                       <NavIcon name={item.icon} />
@@ -133,7 +133,7 @@ export function TelephonySetup() {
                     onAdd={(number) => {
                       updateNumbers([...numbers, number])
                       setAdded(number.number)
-                      notify(`เริ่มใช้ ${number.number} กับ ${number.agent} แล้ว (จำลอง)`)
+                      notify(t`เริ่มใช้ ${number.number} กับ ${number.agent} แล้ว (จำลอง)`)
                     }}
                   />
                 )}

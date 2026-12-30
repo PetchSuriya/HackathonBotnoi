@@ -5,6 +5,7 @@ import { CUSTOMER_REPLY, CUSTOMER_REPLY_AT } from '../data/outbound'
 import type { LiveCall } from '../data/outbound'
 import { RobotFigure } from './MiniRobot'
 import { ResultLabel } from './ResultLabel'
+import { t } from '../i18n'
 
 const BARS = [0.4, 0.7, 0.5, 0.9, 0.6, 1, 0.75, 0.5, 0.85, 0.6, 0.35]
 
@@ -29,18 +30,18 @@ export function LiveCallScreen({ call, greeting, look, onHangUp, onClose }: Live
 
   return (
     <div className={`live-call ${result ? 'ended' : talking ? 'talking' : 'ringing'}`}>
-      <p role="status">{result ? 'จบสายแล้ว' : talking ? 'กำลังคุย' : 'รอปลายทางรับสาย'}</p>
+      <p role="status">{result ? t('จบสายแล้ว') : talking ? t('กำลังคุย') : t('รอปลายทางรับสาย')}</p>
       <h2 ref={heading} tabIndex={-1}>
         {phone}
       </h2>
-      <div className={`live-robot ${result === 'สำเร็จ' ? 'cheer' : talking && !customerTurn ? 'agent' : ''}`}>
+      <div className={`live-robot ${result === t('สำเร็จ') ? 'cheer' : talking && !customerTurn ? 'agent' : ''}`}>
         <RobotFigure look={look} />
       </div>
       <p className="live-agent">{agent}</p>
       {result ? (
         <p className="live-result">
           <ResultLabel result={result} />
-          <span>คุย {formatDuration(seconds)}</span>
+          <span>{t`คุย ${formatDuration(seconds)}`}</span>
         </p>
       ) : (
         <>
@@ -60,11 +61,11 @@ export function LiveCallScreen({ call, greeting, look, onHangUp, onClose }: Live
       )}
       {result ? (
         <button type="button" className="button primary dial-call" onClick={onClose}>
-          โทรเบอร์อื่น
+          {t('โทรเบอร์อื่น')}
         </button>
       ) : (
         <button type="button" className="button dial-call hang-up" onClick={onHangUp}>
-          วางสาย
+          {t('วางสาย')}
         </button>
       )}
     </div>

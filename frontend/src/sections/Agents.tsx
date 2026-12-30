@@ -12,19 +12,20 @@ import { START_OPTIONS, createAgent, deleteAgent, getAgentNumbers, getAgentUrl, 
 import type { Agent } from '../data/agents'
 import { ALL } from '../data/dashboard'
 import { useReloadOnReturn } from '../data/storage'
+import { t } from '../i18n'
 
 const VIEWS = [
-  { id: 'cards', label: 'การ์ด' },
-  { id: 'table', label: 'ตาราง' },
+  { id: 'cards', label: t('การ์ด') },
+  { id: 'table', label: t('ตาราง') },
 ]
 const TABS = [
   { label: ALL, color: 'total' },
-  { label: 'เผยแพร่แล้ว', color: 'success' },
-  { label: 'แบบร่าง', color: 'draft' },
+  { label: t('เผยแพร่แล้ว'), color: 'success' },
+  { label: t('แบบร่าง'), color: 'draft' },
 ]
 const START_ICONS: Record<string, NavIconName> = { chat: 'channels', template: 'dashboard', manual: 'settings' }
 
-const formatChannels = (agent: Agent) => (getAgentNumbers(agent.name).length ? 'เบอร์' : 'ยังไม่เลือก')
+const formatChannels = (agent: Agent) => (getAgentNumbers(agent.name).length ? t('เบอร์') : t('ยังไม่เลือก'))
 const formatCalls = (agent: Agent) => agent.callsToday?.toLocaleString() ?? '–'
 
 /** Mockup: Agent ที่สร้าง แก้ หรือลบจะจำไว้จนกว่าจะปิดแท็บ */
@@ -44,7 +45,7 @@ export function Agents() {
   const text = query.trim().toLowerCase()
   const found = agents.filter((agent) => `${agent.name} ${agent.description}`.toLowerCase().includes(text))
   const shown = found.filter((agent) => status === ALL || agent.status === status)
-  const ready = agents.filter((agent) => agent.status === 'เผยแพร่แล้ว')
+  const ready = agents.filter((agent) => agent.status === t('เผยแพร่แล้ว'))
   const callsToday = ready.reduce((total, agent) => total + (agent.callsToday ?? 0), 0)
   const openCreate = () => setCreating(START_OPTIONS[0].id)
 
@@ -54,24 +55,24 @@ export function Agents() {
         return (
           <>
             <p className="row muted">
-              Agents <span className="tag">ข้อมูลจำลอง</span>
+              Agents <span className="tag">{t('ข้อมูลจำลอง')}</span>
             </p>
             <div className="row between page-head">
               <div>
-                <h1>ทีม Agent ของคุณ</h1>
+                <h1>{t('ทีม Agent ของคุณ')}</h1>
                 <p className="muted">
                   {ready.length
-                    ? `${ready.length} ตัวพร้อมทำงาน · วันนี้คุยไปแล้ว ${callsToday.toLocaleString()} สาย`
-                    : 'ยังไม่มีตัวไหนพร้อมทำงาน'}
+                    ? t`${ready.length} ตัวพร้อมทำงาน · วันนี้คุยไปแล้ว ${callsToday.toLocaleString()} สาย`
+                    : t('ยังไม่มีตัวไหนพร้อมทำงาน')}
                 </p>
               </div>
               <button ref={createButton} type="button" className="button primary" onClick={openCreate}>
-                + สร้าง Agent
+                {t('+ สร้าง Agent')}
               </button>
             </div>
 
             <div className="agent-bar-top">
-              <div className="result-tabs" role="group" aria-label="กรองตามสถานะ">
+              <div className="result-tabs" role="group" aria-label={t('กรองตามสถานะ')}>
                 {TABS.map((tab) => (
                   <button key={tab.label} type="button" className={tab.color} aria-pressed={tab.label === status} onClick={() => setStatus(tab.label)}>
                     {tab.label}
@@ -83,14 +84,14 @@ export function Agents() {
                 <NavIcon name="search" />
                 <input
                   type="search"
-                  aria-label="ค้นหา agent"
-                  placeholder="ค้นหาชื่อหรือหน้าที่"
+                  aria-label={t('ค้นหา agent')}
+                  placeholder={t('ค้นหาชื่อหรือหน้าที่')}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                 />
               </div>
               <div className="segmented">
-                <ChoiceGroup label="รูปแบบการแสดงผล" options={VIEWS} value={view} onChange={setView} />
+                <ChoiceGroup label={t('รูปแบบการแสดงผล')} options={VIEWS} value={view} onChange={setView} />
               </div>
             </div>
 
@@ -99,7 +100,7 @@ export function Agents() {
                 <div className="coming-soon" role="status">
                   {agents.length ? (
                     <>
-                      <p>ไม่พบ Agent ที่ตรงกับที่เลือก</p>
+                      <p>{t('ไม่พบ Agent ที่ตรงกับที่เลือก')}</p>
                       <button
                         type="button"
                         className="text-button"
@@ -108,14 +109,14 @@ export function Agents() {
                           setStatus(ALL)
                         }}
                       >
-                        ดู Agent ทั้งหมด
+                        {t('ดู Agent ทั้งหมด')}
                       </button>
                     </>
                   ) : (
                     <>
-                      <p>ยังไม่มี Agent</p>
+                      <p>{t('ยังไม่มี Agent')}</p>
                       <button type="button" className="text-button" onClick={openCreate}>
-                        สร้าง Agent ตัวแรก
+                        {t('สร้าง Agent ตัวแรก')}
                       </button>
                     </>
                   )}
@@ -124,17 +125,17 @@ export function Agents() {
 
               {shown.length > 0 && view === 'table' && (
                 <table className="data-table agent-table">
-                  <caption className="visually-hidden">รายการ Agent</caption>
+                  <caption className="visually-hidden">{t('รายการ Agent')}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">ชื่อ</th>
-                      <th scope="col" className="wide-only">ช่องทาง</th>
-                      <th scope="col">สถานะ</th>
-                      <th scope="col" className="wide-only">ภาษา</th>
-                      <th scope="col" className="wide-only">สายวันนี้</th>
-                      <th scope="col" className="wide-only">แก้ไขล่าสุด</th>
+                      <th scope="col">{t('ชื่อ')}</th>
+                      <th scope="col" className="wide-only">{t('ช่องทาง')}</th>
+                      <th scope="col">{t('สถานะ')}</th>
+                      <th scope="col" className="wide-only">{t('ภาษา')}</th>
+                      <th scope="col" className="wide-only">{t('สายวันนี้')}</th>
+                      <th scope="col" className="wide-only">{t('แก้ไขล่าสุด')}</th>
                       <th scope="col">
-                        <span className="visually-hidden">การจัดการ</span>
+                        <span className="visually-hidden">{t('การจัดการ')}</span>
                       </th>
                     </tr>
                   </thead>
@@ -167,7 +168,7 @@ export function Agents() {
               )}
 
               <section className="agent-starts" aria-labelledby="starts-heading">
-                <h2 id="starts-heading">เพิ่ม Agent ตัวใหม่</h2>
+                <h2 id="starts-heading">{t('เพิ่ม Agent ตัวใหม่')}</h2>
                 <ul>
                   {START_OPTIONS.map((option) => (
                     <li key={option.id}>
@@ -197,8 +198,8 @@ export function Agents() {
               />
             )}
             {deleting && uses.length > 0 && (
-              <Dialog title={`ยังลบ “${deleting.name}” ไม่ได้`} onClose={() => setDeleting(null)}>
-                <p>Agent นี้ยังถูกใช้งานอยู่ เปลี่ยนไปใช้ Agent อื่นก่อน แล้วค่อยลบ</p>
+              <Dialog title={t`ยังลบ “${deleting.name}” ไม่ได้`} onClose={() => setDeleting(null)}>
+                <p>{t('Agent นี้ยังถูกใช้งานอยู่ เปลี่ยนไปใช้ Agent อื่นก่อน แล้วค่อยลบ')}</p>
                 <ul className="agent-uses">
                   {uses.map((use) => (
                     <li key={use.label}>
@@ -210,7 +211,7 @@ export function Agents() {
                 </ul>
                 <div className="dialog-actions">
                   <button type="button" className="button" onClick={() => setDeleting(null)}>
-                    ปิด
+                    {t('ปิด')}
                   </button>
                 </div>
               </Dialog>
@@ -218,18 +219,18 @@ export function Agents() {
             {deleting && !uses.length && (
               <DeleteDialog
                 name={deleting.name}
-                confirmLabel="ลบ Agent"
+                confirmLabel={t('ลบ Agent')}
                 onCancel={() => setDeleting(null)}
                 onConfirm={() => {
                   deleteAgent(deleting)
                   setAgents(loadAgents())
                   setDeleting(null)
-                  notify(`ลบ “${deleting.name}” แล้ว`)
+                  notify(t`ลบ “${deleting.name}” แล้ว`)
                   // แถวเดิมหายไปแล้ว จึงย้ายโฟกัสมาที่ปุ่มสร้างแทน
                   requestAnimationFrame(() => createButton.current?.focus())
                 }}
               >
-                {deleting.status === 'เผยแพร่แล้ว' && 'Agent นี้เผยแพร่อยู่ เมื่อลบแล้วจะเลือกใช้รับสายหรือโทรออกไม่ได้อีก'}
+                {deleting.status === t('เผยแพร่แล้ว') && t('Agent นี้เผยแพร่อยู่ เมื่อลบแล้วจะเลือกใช้รับสายหรือโทรออกไม่ได้อีก')}
               </DeleteDialog>
             )}
           </>

@@ -1,4 +1,8 @@
 import { useEffect } from 'react'
+import { translateStoredData } from '../i18n/stored'
+
+// ต้องทำก่อนหน้าใดอ่านข้อมูล
+translateStoredData()
 
 /** แจ้งเมื่อมีการบันทึก เพื่อให้ตัวเลขในเมนูเปลี่ยนตาม */
 export const STORE_EVENT = 'botnoi-demo-saved'

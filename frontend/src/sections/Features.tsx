@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChoiceGroup } from '../components/ChoiceGroup'
 import { AnswerDemo, DayDemo, WeekDemo } from '../components/FeatureDemos'
 import { PRODUCTS } from '../data/content'
+import { t } from '../i18n'
 
 const OPTIONS = PRODUCTS.map(({ id, name, status }) => ({
   id,
@@ -17,11 +18,11 @@ export function Features() {
 
   return (
     <section id="features" className="container">
-      <h2>ทำงานแทนทีมได้ทั้งวัน</h2>
-      <ChoiceGroup label="เลือกผลิตภัณฑ์" options={OPTIONS} value={productId} onChange={setProductId} />
+      <h2>{t('ทำงานแทนทีมได้ทั้งวัน')}</h2>
+      <ChoiceGroup label={t('เลือกผลิตภัณฑ์')} options={OPTIONS} value={productId} onChange={setProductId} />
 
       {product.features.length === 0 ? (
-        <p className="coming-soon">{product.name} เร็วๆ นี้</p>
+        <p className="coming-soon">{t`${product.name} เร็วๆ นี้`}</p>
       ) : (
         <div className="features">
           {product.features.map((feature, index) => {

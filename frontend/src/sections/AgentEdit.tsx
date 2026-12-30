@@ -21,6 +21,7 @@ import type { Agent, AgentField, AgentValues } from '../data/agents'
 import { loadSets } from '../data/knowledge'
 import { useReloadOnReturn } from '../data/storage'
 import { loadTools } from '../data/tools'
+import { t } from '../i18n'
 
 const toOptions = (items: string[]) => items.map((item) => ({ id: item, label: item }))
 const focusField = (id: AgentField) => document.getElementById(`agent-${id}`)?.focus()
@@ -29,9 +30,9 @@ const focusField = (id: AgentField) => document.getElementById(`agent-${id}`)?.f
 const snapshot = (values: AgentValues) => JSON.stringify({ ...values, tools: values.tools.toSorted(), sets: values.sets.toSorted() })
 
 const CREATED_NOTES: Record<string, string> = {
-  chat: 'สร้างแบบร่างแล้ว การคุยเพื่อสร้างยังไม่เปิดใช้งานในตัวอย่างนี้ จึงร่างคำสั่งจากคำอธิบายให้ก่อน',
-  template: 'สร้างแบบร่างจาก template แล้ว ปรับข้อความให้เข้ากับธุรกิจของคุณก่อนเผยแพร่',
-  manual: 'สร้างแบบร่างแล้ว ใส่คำทักทายและคำสั่ง แล้วเผยแพร่ได้เลย',
+  chat: t('สร้างแบบร่างแล้ว การคุยเพื่อสร้างยังไม่เปิดใช้งานในตัวอย่างนี้ จึงร่างคำสั่งจากคำอธิบายให้ก่อน'),
+  template: t('สร้างแบบร่างจาก template แล้ว ปรับข้อความให้เข้ากับธุรกิจของคุณก่อนเผยแพร่'),
+  manual: t('สร้างแบบร่างแล้ว ใส่คำทักทายและคำสั่ง แล้วเผยแพร่ได้เลย'),
 }
 
 /** Mockup: ค่าที่บันทึกจะจำไว้จนกว่าจะปิดแท็บ */
@@ -49,12 +50,12 @@ export function AgentEdit() {
           <AgentEditor initial={agent} notify={notify} />
         ) : (
           <>
-            <Breadcrumb>ไม่พบ Agent</Breadcrumb>
-            <h1 className="setup-title">ไม่พบ Agent นี้</h1>
-            <p className="muted">อาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง</p>
+            <Breadcrumb>{t('ไม่พบ Agent')}</Breadcrumb>
+            <h1 className="setup-title">{t('ไม่พบ Agent นี้')}</h1>
+            <p className="muted">{t('อาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง')}</p>
             <p className="agent-missing">
               <a className="button primary" href="/agents.html">
-                ดู Agent ทั้งหมด
+                {t('ดู Agent ทั้งหมด')}
               </a>
             </p>
           </>
@@ -73,7 +74,7 @@ function Breadcrumb({ children }: { children: ReactNode }) {
         </a>{' '}
         / {children}
       </span>
-      <span className="tag">ข้อมูลจำลอง</span>
+      <span className="tag">{t('ข้อมูลจำลอง')}</span>
     </p>
   )
 }
@@ -87,7 +88,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
   const [tools] = useState(loadTools)
   const [sets] = useState(loadSets)
 
-  const published = agent.status === 'เผยแพร่แล้ว'
+  const published = agent.status === t('เผยแพร่แล้ว')
   const isDirty = snapshot(values) !== snapshot(saved)
   const numbers = getAgentNumbers(agent.name)
 
@@ -122,16 +123,16 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
       focusField(firstError.id)
       return
     }
-    setAgent(updateAgent(agent, cleaned, publish ? 'เผยแพร่แล้ว' : 'แบบร่าง'))
+    setAgent(updateAgent(agent, cleaned, publish ? t('เผยแพร่แล้ว') : t('แบบร่าง')))
     setSaved(cleaned)
     setValues(cleaned)
     if (createdNote) {
       setCreatedNote('')
       window.history.replaceState(null, '', `?id=${encodeURIComponent(agent.id)}`)
     }
-    if (!publish) notify(`บันทึกแบบร่าง “${cleaned.name}” แล้ว`)
-    else if (published) notify(`บันทึก “${cleaned.name}” แล้ว สายถัดไปจะใช้ค่าใหม่`)
-    else notify(`เผยแพร่ “${cleaned.name}” แล้ว เลือกเบอร์ให้รับสายได้เลย`)
+    if (!publish) notify(t`บันทึกแบบร่าง “${cleaned.name}” แล้ว`)
+    else if (published) notify(t`บันทึก “${cleaned.name}” แล้ว สายถัดไปจะใช้ค่าใหม่`)
+    else notify(t`เผยแพร่ “${cleaned.name}” แล้ว เลือกเบอร์ให้รับสายได้เลย`)
   }
 
   const handleSubmit = (event: FormEvent) => {
@@ -167,18 +168,18 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
         <div className="agent-edit">
           <div className="agent-sections">
             <section aria-labelledby="agent-basics">
-              <h2 id="agent-basics">ข้อมูลทั่วไป</h2>
+              <h2 id="agent-basics">{t('ข้อมูลทั่วไป')}</h2>
               <label className="field">
-                ชื่อ Agent
+                {t('ชื่อ Agent')}
                 <input type="text" maxLength={60} {...fieldProps('name')} onChange={(event) => change({ name: event.target.value })} />
               </label>
               {fieldError('name')}
               <label className="field">
-                คำอธิบาย (ไม่บังคับ)
+                {t('คำอธิบาย (ไม่บังคับ)')}
                 <input
                   type="text"
                   maxLength={120}
-                  placeholder="ให้ทีมรู้ว่า Agent ตัวนี้ทำอะไร"
+                  placeholder={t('ให้ทีมรู้ว่า Agent ตัวนี้ทำอะไร')}
                   value={values.description}
                   onChange={(event) => change({ description: event.target.value })}
                 />
@@ -186,39 +187,39 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
             </section>
 
             <section aria-labelledby="agent-script">
-              <h2 id="agent-script">บทสนทนา</h2>
+              <h2 id="agent-script">{t('บทสนทนา')}</h2>
               <label className="field">
-                คำทักทาย
+                {t('คำทักทาย')}
                 <input
                   type="text"
                   maxLength={200}
-                  placeholder="เช่น สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ"
+                  placeholder={t('เช่น สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ')}
                   {...fieldProps('greeting')}
                   onChange={(event) => change({ greeting: event.target.value })}
                 />
               </label>
-              <p className="muted field-hint">ประโยคแรกที่ Agent พูดเมื่อเริ่มสาย</p>
+              <p className="muted field-hint">{t('ประโยคแรกที่ Agent พูดเมื่อเริ่มสาย')}</p>
               {fieldError('greeting')}
               <label className="field">
-                คำสั่ง (prompt)
+                {t('คำสั่ง (prompt)')}
                 <textarea
                   rows={10}
                   maxLength={MAX_PROMPT}
-                  placeholder="บอกหน้าที่ กติกา และสิ่งที่ห้ามพูด"
+                  placeholder={t('บอกหน้าที่ กติกา และสิ่งที่ห้ามพูด')}
                   {...fieldProps('prompt')}
                   onChange={(event) => change({ prompt: event.target.value })}
                 />
               </label>
               <p className="row between muted prompt-hint">
-                <span>เขียนเหมือนสั่งงานพนักงานใหม่</span>
+                <span>{t('เขียนเหมือนสั่งงานพนักงานใหม่')}</span>
                 <span>
-                  {values.prompt.length.toLocaleString()} / {MAX_PROMPT.toLocaleString()} ตัวอักษร
+                  {t`${values.prompt.length.toLocaleString()} / ${MAX_PROMPT.toLocaleString()} ตัวอักษร`}
                 </span>
               </p>
               {fieldError('prompt')}
               {!values.prompt.trim() && (
-                <div className="row prompt-templates" role="group" aria-label="เริ่มจากตัวอย่าง">
-                  <span className="muted">เริ่มจากตัวอย่าง:</span>
+                <div className="row prompt-templates" role="group" aria-label={t('เริ่มจากตัวอย่าง')}>
+                  <span className="muted">{t('เริ่มจากตัวอย่าง:')}</span>
                   {TEMPLATES.map((template) => (
                     <button
                       key={template}
@@ -238,10 +239,10 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
             </section>
 
             <section aria-labelledby="agent-voice">
-              <h2 id="agent-voice">เสียงและภาษา</h2>
+              <h2 id="agent-voice">{t('เสียงและภาษา')}</h2>
               <div className="field-pair">
                 <label className="field">
-                  เสียงพูด
+                  {t('เสียงพูด')}
                   <select value={values.voice} onChange={(event) => change({ voice: event.target.value })}>
                     {VOICES.map((voice) => (
                       <option key={voice}>{voice}</option>
@@ -249,7 +250,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                   </select>
                 </label>
                 <label className="field">
-                  ภาษา
+                  {t('ภาษา')}
                   <select value={values.language} onChange={(event) => change({ language: event.target.value })}>
                     {LANGUAGES.map((language) => (
                       <option key={language}>{language}</option>
@@ -257,30 +258,30 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                   </select>
                 </label>
               </div>
-              <button type="button" className="text-button" onClick={() => notify('การฟังตัวอย่างเสียงยังไม่เปิดใช้งานในตัวอย่างนี้')}>
-                ฟังตัวอย่างเสียง
+              <button type="button" className="text-button" onClick={() => notify(t('การฟังตัวอย่างเสียงยังไม่เปิดใช้งานในตัวอย่างนี้'))}>
+                {t('ฟังตัวอย่างเสียง')}
               </button>
-              <h3>ความเร็วในการพูด</h3>
-              <ChoiceGroup label="ความเร็วในการพูด" options={toOptions(SPEEDS)} value={values.speed} onChange={(speed) => change({ speed })} />
+              <h3>{t('ความเร็วในการพูด')}</h3>
+              <ChoiceGroup label={t('ความเร็วในการพูด')} options={toOptions(SPEEDS)} value={values.speed} onChange={(speed) => change({ speed })} />
             </section>
 
             <section aria-labelledby="agent-tools">
               <div className="row between">
                 <h2 id="agent-tools">Tools</h2>
                 <a className="crumb" href="/tools.html">
-                  จัดการ Tools
+                  {t('จัดการ Tools')}
                 </a>
               </div>
-              <p className="muted">ระบบภายนอกที่ Agent เรียกใช้ได้ระหว่างคุย</p>
+              <p className="muted">{t('ระบบภายนอกที่ Agent เรียกใช้ได้ระหว่างคุย')}</p>
               <AgentBindings
-                legend="Tools ที่ Agent นี้ใช้ได้"
-                empty="ยังไม่มี Tool เพิ่มได้ที่หน้า Tools"
+                legend={t('Tools ที่ Agent นี้ใช้ได้')}
+                empty={t('ยังไม่มี Tool เพิ่มได้ที่หน้า Tools')}
                 items={tools.map((tool) => {
                   const onlySelf = tool.kind === 'handoff' && tool.agents.every((name) => name === agent.name)
                   return {
                     id: tool.id,
                     name: tool.name,
-                    detail: onlySelf ? 'ใช้ไม่ได้ เพราะ Tool นี้ส่งต่อมาที่ Agent ตัวนี้เอง' : tool.description,
+                    detail: onlySelf ? t('ใช้ไม่ได้ เพราะ Tool นี้ส่งต่อมาที่ Agent ตัวนี้เอง') : tool.description,
                     disabled: onlySelf && !values.tools.includes(tool.id),
                   }
                 })}
@@ -293,22 +294,22 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
               <div className="row between">
                 <h2 id="agent-knowledge">Knowledge</h2>
                 <a className="crumb" href="/knowledge.html">
-                  จัดการ Knowledge
+                  {t('จัดการ Knowledge')}
                 </a>
               </div>
-              <p className="muted">เอกสารที่ Agent ใช้ตอบคำถาม</p>
+              <p className="muted">{t('เอกสารที่ Agent ใช้ตอบคำถาม')}</p>
               <AgentBindings
-                legend="ชุดความรู้ที่ Agent นี้ใช้"
-                empty="ยังไม่มีชุดความรู้ สร้างได้ที่หน้า Knowledge"
-                items={sets.map((set) => ({ id: set.id, name: set.name, detail: set.files.length ? `${set.files.length} ไฟล์` : 'ยังไม่มีไฟล์' }))}
+                legend={t('ชุดความรู้ที่ Agent นี้ใช้')}
+                empty={t('ยังไม่มีชุดความรู้ สร้างได้ที่หน้า Knowledge')}
+                items={sets.map((set) => ({ id: set.id, name: set.name, detail: set.files.length ? t`${set.files.length} ไฟล์` : t('ยังไม่มีไฟล์') }))}
                 selected={values.sets}
                 onChange={(next) => change({ sets: next })}
               />
             </section>
           </div>
 
-          <aside className="agent-summary" aria-label="สรุป">
-            <h2>{published ? 'ข้อมูลที่จำเป็น' : 'ก่อนเผยแพร่'}</h2>
+          <aside className="agent-summary" aria-label={t('สรุป')}>
+            <h2>{published ? t('ข้อมูลที่จำเป็น') : t('ก่อนเผยแพร่')}</h2>
             <ul>
               {REQUIRED_FIELDS.map(({ id, label }) => (
                 <li key={id}>
@@ -316,25 +317,25 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                   {values[id].trim() ? (
                     <span className="result success">
                       <i />
-                      ครบแล้ว
+                      {t('ครบแล้ว')}
                     </span>
                   ) : (
-                    <button type="button" className="text-button" aria-label={`ใส่${label}`} onClick={() => focusField(id)}>
-                      ยังไม่ใส่
+                    <button type="button" className="text-button" aria-label={t`ใส่${label}`} onClick={() => focusField(id)}>
+                      {t('ยังไม่ใส่')}
                     </button>
                   )}
                 </li>
               ))}
               <li>
                 <span>Tools</span>
-                <span>{values.tools.length ? `${values.tools.length} ตัว` : 'ไม่ใช้'}</span>
+                <span>{values.tools.length ? t`${values.tools.length} ตัว` : t('ไม่ใช้')}</span>
               </li>
               <li>
                 <span>Knowledge</span>
-                <span>{values.sets.length ? `${values.sets.length} ชุด` : 'ไม่ใช้'}</span>
+                <span>{values.sets.length ? t`${values.sets.length} ชุด` : t('ไม่ใช้')}</span>
               </li>
             </ul>
-            <h2>เบอร์ที่รับสาย</h2>
+            <h2>{t('เบอร์ที่รับสาย')}</h2>
             {numbers.length > 0 && (
               <ul>
                 {numbers.map((number) => (
@@ -342,10 +343,10 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                 ))}
               </ul>
             )}
-            {!numbers.length && <p className="muted">{published ? 'ยังไม่มีเบอร์' : 'เผยแพร่ก่อน แล้วจึงเลือกเบอร์ให้ Agent นี้ได้'}</p>}
+            {!numbers.length && <p className="muted">{published ? t('ยังไม่มีเบอร์') : t('เผยแพร่ก่อน แล้วจึงเลือกเบอร์ให้ Agent นี้ได้')}</p>}
             {published && (
               <a className="crumb" href="/telephony.html">
-                ตั้งค่าเบอร์โทรศัพท์
+                {t('ตั้งค่าเบอร์โทรศัพท์')}
               </a>
             )}
           </aside>
@@ -353,7 +354,7 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
 
         <div className="save-bar">
           <p className="muted" role="status">
-            {isDirty ? 'มีการแก้ไขที่ยังไม่ได้บันทึก' : 'บันทึกครบแล้ว'}
+            {isDirty ? t('มีการแก้ไขที่ยังไม่ได้บันทึก') : t('บันทึกครบแล้ว')}
           </p>
           {isDirty && (
             <button
@@ -365,16 +366,16 @@ function AgentEditor({ initial, notify }: { initial: Agent; notify: (message: st
                 focusField('name')
               }}
             >
-              คืนค่าเดิม
+              {t('คืนค่าเดิม')}
             </button>
           )}
           {!published && (
             <button type="button" className="button" onClick={() => save(false)}>
-              บันทึกแบบร่าง
+              {t('บันทึกแบบร่าง')}
             </button>
           )}
           <button type="submit" className="button primary">
-            {published ? 'บันทึก' : 'เผยแพร่'}
+            {published ? t('บันทึก') : t('เผยแพร่')}
           </button>
         </div>
       </form>

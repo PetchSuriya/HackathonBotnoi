@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '../i18n'
 
 interface AgentActionsProps {
   name: string
@@ -34,8 +35,8 @@ export function AgentActions({ name, editHref, onDelete }: AgentActionsProps) {
   return (
     <div className="agent-actions">
       {editHref && (
-        <a className="crumb" aria-label={`แก้ไข ${name}`} href={editHref}>
-          แก้ไข
+        <a className="crumb" aria-label={t`แก้ไข ${name}`} href={editHref}>
+          {t('แก้ไข')}
         </a>
       )}
       <div ref={menu} className="more">
@@ -43,7 +44,7 @@ export function AgentActions({ name, editHref, onDelete }: AgentActionsProps) {
           ref={toggle}
           type="button"
           className="side-toggle"
-          aria-label={`ตัวเลือกเพิ่มเติมของ ${name}`}
+          aria-label={t`ตัวเลือกเพิ่มเติมของ ${name}`}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
@@ -59,7 +60,7 @@ export function AgentActions({ name, editHref, onDelete }: AgentActionsProps) {
               onDelete()
             }}
           >
-            ลบ Agent
+            {t('ลบ Agent')}
           </button>
         )}
       </div>

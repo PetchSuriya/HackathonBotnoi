@@ -4,6 +4,7 @@ import type { Member } from '../data/members'
 import { getPhoto, getTone } from './teamTone'
 import { Avatar } from './Avatar'
 import { NavIcon } from './Icons'
+import { t } from '../i18n'
 
 interface TeamTableProps {
   members: Member[]
@@ -21,7 +22,7 @@ export function TeamTable({ members, selected, workspaceName, onSelect, onInvite
         <p>
           <strong>{workspaceName}</strong>
           <span>
-            ใช้ไป {members.length} / {SEATS} ที่นั่ง
+            {t`ใช้ไป ${members.length} / ${SEATS} ที่นั่ง`}
           </span>
         </p>
       </div>
@@ -32,7 +33,7 @@ export function TeamTable({ members, selected, workspaceName, onSelect, onInvite
           if (member)
             return (
               <li key={member.email} style={style}>
-                <button type="button" className={`seat ${member.status === 'ใช้งาน' ? '' : 'pending'}`} aria-pressed={member === selected} onClick={() => onSelect(member.email)}>
+                <button type="button" className={`seat ${member.status === t('ใช้งาน') ? '' : 'pending'}`} aria-pressed={member === selected} onClick={() => onSelect(member.email)}>
                   {member.name ? (
                     <Avatar name={member.name} tone={getTone(member)} photo={getPhoto(member)} />
                   ) : (
@@ -41,18 +42,18 @@ export function TeamTable({ members, selected, workspaceName, onSelect, onInvite
                     </span>
                   )}
                   <strong>{member.name || member.email.split('@')[0]}</strong>
-                  <span>{member.name ? member.role : 'รอตอบรับ'}</span>
+                  <span>{member.name ? member.role : t('รอตอบรับ')}</span>
                 </button>
               </li>
             )
-          if (index > members.length) return <li key={index} className="seat vacant" style={style} aria-hidden="true"><span className="avatar" /><span>ว่าง</span></li>
+          if (index > members.length) return <li key={index} className="seat vacant" style={style} aria-hidden="true"><span className="avatar" /><span>{t('ว่าง')}</span></li>
           return (
             <li key={index} style={style}>
               <button type="button" className="seat invite" onClick={onInvite}>
                 <span className="avatar" aria-hidden="true">
                   +
                 </span>
-                <strong>เชิญสมาชิก</strong>
+                <strong>{t('เชิญสมาชิก')}</strong>
               </button>
             </li>
           )

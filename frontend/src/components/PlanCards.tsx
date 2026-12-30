@@ -3,6 +3,7 @@ import { OFFERS } from '../data/billing'
 import type { Offer } from '../data/billing'
 import { BusinessArt } from './BusinessArt'
 import { NavIcon } from './Icons'
+import { t } from '../i18n'
 
 interface PlanCardsProps {
   recommendedId?: string
@@ -20,8 +21,8 @@ export function PlanCards({ recommendedId, onSelect }: PlanCardsProps) {
         return (
           <li key={offer.id} className={best ? `${offer.id} best` : offer.id}>
             <p className="crew-tags">
-              {offer.popular && <span className="tag">ยอดนิยม</span>}
-              {recommended && <span className="tag">แนะนำสำหรับคุณ</span>}
+              {offer.popular && <span className="tag">{t('ยอดนิยม')}</span>}
+              {recommended && <span className="tag">{t('แนะนำสำหรับคุณ')}</span>}
             </p>
             <div className="crew">
               <BusinessArt planId={offer.id} />
@@ -38,7 +39,7 @@ export function PlanCards({ recommendedId, onSelect }: PlanCardsProps) {
               {offer.price} {offer.period && <span>{offer.period}</span>}
             </p>
             <button type="button" className={best ? 'button primary' : 'button'} onClick={() => onSelect(offer)}>
-              {offer.contact ? 'ติดต่อทีมขาย' : `เลือก ${offer.name}`}
+              {offer.contact ? t('ติดต่อทีมขาย') : t`เลือก ${offer.name}`}
             </button>
           </li>
         )

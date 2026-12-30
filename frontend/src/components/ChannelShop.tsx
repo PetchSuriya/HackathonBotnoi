@@ -6,6 +6,7 @@ import { CodeText } from './CodeText'
 import { CopyButton } from './CopyButton'
 import { LineIcon, NavIcon } from './Icons'
 import { ShopScene } from './ShopScene'
+import { t } from '../i18n'
 
 interface ChannelShopProps {
   channel: ChatChannel
@@ -43,7 +44,7 @@ export function ChannelShop({ channel, bot, findOwner, onSave, onUnlink }: Chann
     const parsed = channel.parse(value.trim())
     const owner = parsed && findOwner(parsed)
     if (!parsed || owner) {
-      setError(owner ? `${parsed} ใช้กับบอท “${owner}” อยู่ ลองใช้ชื่ออื่น` : channel.error)
+      setError(owner ? t`${parsed} ใช้กับบอท “${owner}” อยู่ ลองใช้ชื่ออื่น` : channel.error)
       input.current?.focus()
       return
     }
@@ -63,7 +64,7 @@ export function ChannelShop({ channel, bot, findOwner, onSave, onUnlink }: Chann
         <div className="shop-head">
           {channel.id === 'line' ? <LineIcon /> : <NavIcon name="globe" />}
           <h2 id={`shop-${channel.id}`}>{channel.name}</h2>
-          <p className={current ? 'bot-status live' : 'bot-status'}>{current ? 'ลูกค้าทักได้แล้ว' : 'ยังไม่เชื่อม'}</p>
+          <p className={current ? 'bot-status live' : 'bot-status'}>{current ? t('ลูกค้าทักได้แล้ว') : t('ยังไม่เชื่อม')}</p>
         </div>
 
         {isForm ? (
@@ -94,11 +95,11 @@ export function ChannelShop({ channel, bot, findOwner, onSave, onUnlink }: Chann
             </p>
             <div className="shop-actions">
               <button type="submit" className="button primary">
-                {current ? 'บันทึก' : `เชื่อม ${channel.name}`}
+                {current ? t('บันทึก') : t`เชื่อม ${channel.name}`}
               </button>
               {current && (
                 <button type="button" className="button" onClick={() => backToView(current)}>
-                  ยกเลิก
+                  {t('ยกเลิก')}
                 </button>
               )}
             </div>
@@ -108,10 +109,10 @@ export function ChannelShop({ channel, bot, findOwner, onSave, onUnlink }: Chann
             <p className="shop-account">{current}</p>
             {step === 'unlink' ? (
               <div className="shop-confirm" role="group" aria-labelledby={`unlink-${channel.id}`}>
-                <p id={`unlink-${channel.id}`}>ลูกค้าจะทักบอททางนี้ไม่ได้อีก ยืนยันไหม</p>
+                <p id={`unlink-${channel.id}`}>{t('ลูกค้าจะทักบอททางนี้ไม่ได้อีก ยืนยันไหม')}</p>
                 <div className="shop-actions">
                   <button type="button" className="button" autoFocus onClick={() => backToView(current)}>
-                    เก็บไว้
+                    {t('เก็บไว้')}
                   </button>
                   <button
                     type="button"
@@ -121,17 +122,17 @@ export function ChannelShop({ channel, bot, findOwner, onSave, onUnlink }: Chann
                       backToView('')
                     }}
                   >
-                    ยืนยันยกเลิก
+                    {t('ยืนยันยกเลิก')}
                   </button>
                 </div>
               </div>
             ) : (
               <div className="shop-actions">
-                <button type="button" className="button" aria-label={`เปลี่ยน ${channel.field}`} onClick={() => setStep('edit')}>
-                  เปลี่ยน
+                <button type="button" className="button" aria-label={t`เปลี่ยน ${channel.field}`} onClick={() => setStep('edit')}>
+                  {t('เปลี่ยน')}
                 </button>
-                <button type="button" className="text-button steady" aria-label={`ยกเลิกการเชื่อม ${channel.name}`} onClick={() => setStep('unlink')}>
-                  ยกเลิกการเชื่อม
+                <button type="button" className="text-button steady" aria-label={t`ยกเลิกการเชื่อม ${channel.name}`} onClick={() => setStep('unlink')}>
+                  {t('ยกเลิกการเชื่อม')}
                 </button>
               </div>
             )}
@@ -139,11 +140,11 @@ export function ChannelShop({ channel, bot, findOwner, onSave, onUnlink }: Chann
               <div className="shop-embed">
                 <div>
                   <p>
-                    วางโค้ดนี้ก่อน <code>&lt;/body&gt;</code> ของเว็บ <span className="tag">โค้ดตัวอย่าง</span>
+                    {t('วางโค้ดนี้ก่อน')} <code>&lt;/body&gt;</code> {t('ของเว็บ')} <span className="tag">{t('โค้ดตัวอย่าง')}</span>
                   </p>
-                  <CopyButton text={getEmbedCode(bot.name)} subject="โค้ดสำหรับวางในเว็บ" />
+                  <CopyButton text={getEmbedCode(bot.name)} subject={t('โค้ดสำหรับวางในเว็บ')} />
                 </div>
-                <pre tabIndex={0} role="region" aria-label="โค้ดสำหรับวางในเว็บ">
+                <pre tabIndex={0} role="region" aria-label={t('โค้ดสำหรับวางในเว็บ')}>
                   <code>
                     <CodeText code={getEmbedCode(bot.name)} />
                   </code>

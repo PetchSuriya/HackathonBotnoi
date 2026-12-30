@@ -3,6 +3,7 @@ import type { Call } from '../data/analysis'
 import { formatDuration } from '../data/dashboard'
 import { Highlight } from './Highlight'
 import { ResultLabel } from './ResultLabel'
+import { t } from '../i18n'
 
 interface CallListProps {
   calls: Call[]
@@ -33,8 +34,8 @@ export function CallList({ calls, selected, query, onSelect }: CallListProps) {
                 <span className="muted call-length">{formatDuration(call.seconds)}</span>
                 <span className="call-state">
                   <ResultLabel result={call.result} />
-                  {call.analysis === 'waiting' && <span className="muted">รอวิเคราะห์</span>}
-                  {call.analysis === 'failed' && <span className="muted">วิเคราะห์ไม่สำเร็จ</span>}
+                  {call.analysis === 'waiting' && <span className="muted">{t('รอวิเคราะห์')}</span>}
+                  {call.analysis === 'failed' && <span className="muted">{t('วิเคราะห์ไม่สำเร็จ')}</span>}
                 </span>
               </button>
             </li>
