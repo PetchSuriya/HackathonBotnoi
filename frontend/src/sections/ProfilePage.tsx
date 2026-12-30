@@ -7,6 +7,7 @@ import { Dialog } from '../components/Dialog'
 import { NavIcon } from '../components/Icons'
 import { getLinkedMode } from '../components/linkedMode'
 import { Logo } from '../components/Logo'
+import { PhotoPicker } from '../components/PhotoPicker'
 import { Switch } from '../components/SimCard'
 import { TwoFactorDialog } from '../components/TwoFactorDialog'
 import { DEMO_ACCOUNT } from '../data/content'
@@ -20,13 +21,13 @@ export function ProfilePage() {
   useReloadOnReturn()
   const [profile, setProfile] = useState(loadProfile)
   const [{ workspace, members }] = useState(loadTeam)
-  const [draft, setDraft] = useState({ name: profile.name, phone: profile.phone, tone: profile.tone })
+  const [draft, setDraft] = useState({ name: profile.name, phone: profile.phone, tone: profile.tone, photo: profile.photo })
   const [errors, setErrors] = useState({ name: '', phone: '' })
   const [dialog, setDialog] = useState<'enable' | 'disable' | null>(null)
   const nameInput = useRef<HTMLInputElement>(null)
   const phoneInput = useRef<HTMLInputElement>(null)
   const role = members.find((member) => member.email === DEMO_ACCOUNT.email)?.role
-  const changed = draft.name !== profile.name || draft.phone !== profile.phone || draft.tone !== profile.tone
+  const changed = draft.name !== profile.name || draft.phone !== profile.phone || draft.tone !== profile.tone || draft.photo !== profile.photo
 
   useEffect(() => saveProfile(profile), [profile])
   // เนื้อหาเพิ่งวาดเสร็จ เบราว์เซอร์จึงเลื่อนไปตาม # ให้เองไม่ได้
@@ -51,7 +52,7 @@ export function ProfilePage() {
               <div className="badge-hanger">
                 <div className="id-badge">
                   <Logo />
-                  <Avatar name={draft.name} tone={draft.tone} />
+                  <Avatar name={draft.name} tone={draft.tone} photo={draft.photo} />
                   <p className="badge-name">{draft.name.trim() || 'ชื่อของคุณ'}</p>
                   <p>
                     {role} · {workspace.name}
@@ -85,6 +86,7 @@ export function ProfilePage() {
                       notify('บันทึกโปรไฟล์แล้ว')
                     }}
                   >
+                    <PhotoPicker photo={draft.photo} onChange={(photo) => setDraft((current) => ({ ...current, photo }))} />
                     <div className="profile-fields">
                       <div>
                         <label className="field">
@@ -128,14 +130,17 @@ export function ProfilePage() {
                         </p>
                       </div>
                     </div>
-                    <fieldset className="tone-picker">
-                      <legend>สีประจำตัว</legend>
-                      {AVATAR_TONES.map((tone) => (
-                        <label key={tone.id} className={`tone-${tone.id}`} title={tone.label}>
-                          <input type="radio" name="tone" aria-label={tone.label} checked={draft.tone === tone.id} onChange={() => setDraft({ ...draft, tone: tone.id })} />
-                        </label>
-                      ))}
-                    </fieldset>
+                    {/* สีเห็นเฉพาะตอนใช้ตัวอักษร */}
+                    {!draft.photo && (
+                      <fieldset className="tone-picker">
+                        <legend>สีประจำตัว</legend>
+                        {AVATAR_TONES.map((tone) => (
+                          <label key={tone.id} className={`tone-${tone.id}`} title={tone.label}>
+                            <input type="radio" name="tone" aria-label={tone.label} checked={draft.tone === tone.id} onChange={() => setDraft({ ...draft, tone: tone.id })} />
+                          </label>
+                        ))}
+                      </fieldset>
+                    )}
                     <button type="submit" className="button primary" disabled={!changed}>
                       บันทึก
                     </button>

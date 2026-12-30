@@ -23,6 +23,8 @@ export interface Profile {
   name: string
   phone: string
   tone: AvatarTone
+  /** รูปแบบ data URL ว่างคือใช้ตัวอักษร */
+  photo: string
   twoFactor: boolean
   alerts: Record<AlertId, { app: boolean; email: boolean }>
 }
@@ -31,6 +33,7 @@ export const { load: loadProfile, save: saveProfile } = createStore<Profile>('bo
   name: 'ใจดี ตัวอย่าง',
   phone: '',
   tone: 'blue',
+  photo: '',
   twoFactor: false,
   alerts: {
     credit: { app: true, email: true },

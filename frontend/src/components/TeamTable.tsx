@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { SEATS } from '../data/members'
 import type { Member } from '../data/members'
-import { getTone } from './teamTone'
+import { getPhoto, getTone } from './teamTone'
 import { Avatar } from './Avatar'
 import { NavIcon } from './Icons'
 
@@ -34,7 +34,7 @@ export function TeamTable({ members, selected, workspaceName, onSelect, onInvite
               <li key={member.email} style={style}>
                 <button type="button" className={`seat ${member.status === 'ใช้งาน' ? '' : 'pending'}`} aria-pressed={member === selected} onClick={() => onSelect(member.email)}>
                   {member.name ? (
-                    <Avatar name={member.name} tone={getTone(member)} />
+                    <Avatar name={member.name} tone={getTone(member)} photo={getPhoto(member)} />
                   ) : (
                     <span className="avatar" aria-hidden="true">
                       <NavIcon name="clock" />

@@ -8,7 +8,7 @@ import { NavIcon } from '../components/Icons'
 import { InviteMemberDialog } from '../components/InviteMemberDialog'
 import { getLinkedMode } from '../components/linkedMode'
 import { TeamTable } from '../components/TeamTable'
-import { getTone } from '../components/teamTone'
+import { getPhoto, getTone } from '../components/teamTone'
 import { DEMO_ACCOUNT } from '../data/content'
 import { BUSINESS_TYPES, INVITE_ROLES, ROLE_DETAILS, SEATS, loadTeam, saveTeam } from '../data/members'
 import type { Role, Team } from '../data/members'
@@ -74,7 +74,7 @@ export function Members() {
 
               <section className="team-card member-card" aria-labelledby="member-heading">
                 {selected.name ? (
-                  <Avatar name={selected.name} tone={getTone(selected)} />
+                  <Avatar name={selected.name} tone={getTone(selected)} photo={getPhoto(selected)} />
                 ) : (
                   <span className="avatar" aria-hidden="true">
                     <NavIcon name="clock" />
